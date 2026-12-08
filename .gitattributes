@@ -1,8 +1,8 @@
-# Classify installers as vendored so GitHub Languages bar stays clean
+# Hide only the Windows installer from the Languages bar
+# Shell (quick-install.sh and scripts/*.sh) stays visible as a signal of Unix support
 install.ps1 linguist-vendored
-quick-install.sh linguist-vendored
 
-# Classify reference docs and generated agent files as documentation
+# Classify generated/reference content as documentation so Python stays dominant
 references/** linguist-documentation
 dist/** linguist-documentation
 agents/** linguist-documentation

@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>one-for-all - the polymath cortex for AI coding agents</title>
+<meta name="description" content="Turn any AI into a team of 33 experts. Builds, audits, debugs, designs, documents - automatically. Works on Claude, ChatGPT, Codex, Gemini, Cursor, Zed.">
+<meta property="og:title" content="one-for-all">
+<meta property="og:description" content="The polymath cortex for AI coding agents. 33 specialists, any AI, 2-line install.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://mayureshkhamkar16-arch.github.io/one-for-all/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%237c5cff'/%3E%3Ctext x='50' y='70' text-anchor='middle' font-family='sans-serif' font-size='60' font-weight='800' fill='white'%3E1%3C/text%3E%3C/svg%3E">
+<style>
+:root {
+  --bg: #0a0a0f;
+  --bg-2: #12121a;
+  --fg: #e8e8f0;
+  --muted: #8b8ba3;
+  --accent: #7c5cff;
+  --accent-2: #00d4ff;
+  --line: rgba(255,255,255,0.08);
+  --code-bg: #15151f;
+  --radius: 14px;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --sans: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, system-ui, sans-serif;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: var(--sans);
+  background: var(--bg);
+  color: var(--fg);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+.container { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+
+/* Ambient background glow */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background:
+    radial-gradient(circle at 20% 0%, rgba(124,92,255,0.12), transparent 50%),
+    radial-gradient(circle at 80% 100%, rgba(0,212,255,0.08), transparent 50%);
+  pointer-events: none;
+  z-index: 0;
+}
+main, nav, footer { position: relative; z-index: 1; }
+
+/* Nav */
+nav {
+  padding: 24px 0;
+  border-bottom: 1px solid var(--line);
+  backdrop-filter: blur(12px);
+  position: sticky;
+  top: 0;
+  background: rgba(10,10,15,0.7);
+  z-index: 10;
+}
+nav .container { display: flex; justify-content: space-between; align-items: center; }
+nav .brand { font-weight: 700; font-size: 18px; letter-spacing: -0.3px; }
+nav .brand span { background: linear-gradient(135deg, var(--accent), var(--accent-2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+nav .links { display: flex; gap: 24px; font-size: 14px; }
+nav .links a { color: var(--muted); text-decoration: none; transition: color 0.15s; }
+nav .links a:hover { color: var(--fg); }
+nav .cta { background: var(--fg); color: var(--bg); padding: 8px 16px; border-radius: 8px; font-weight: 600; font-size: 14px; text-decoration: none; transition: transform 0.15s; }
+nav .cta:hover { transform: translateY(-1px); }
+
+/* Hero */
+.hero { padding: 120px 0 80px; text-align: center; }
+.hero .tag {
+  display: inline-block;
+  padding: 6px 14px;
+  background: rgba(124,92,255,0.12);
+  border: 1px solid rgba(124,92,255,0.3);
+  border-radius: 100px;
+  font-size: 13px;
+  color: var(--accent);
+  margin-bottom: 24px;
+  font-family: var(--mono);
+}
+.hero h1 {
+  font-size: clamp(42px, 7vw, 72px);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+  margin-bottom: 20px;
+  background: linear-gradient(180deg, #fff 0%, #a0a0b8 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.hero h1 .accent {
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.hero p {
+  font-size: clamp(16px, 2vw, 20px);
+  color: var(--muted);
+  max-width: 640px;
+  margin: 0 auto 40px;
+}
+.hero .buttons { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+.btn {
+  padding: 14px 24px;
+  border-radius: 10px;
+  font-weight: 600;
+  font-size: 15px;
+  text-decoration: none;
+  transition: all 0.15s;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.btn-primary { background: var(--fg); color: var(--bg); }
+.btn-primary:hover { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(255,255,255,0.1); }
+.btn-ghost { background: transparent; color: var(--fg); border: 1px solid var(--line); }
+.btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+
+/* Install */
+.install { padding: 40px 0 80px; }
+.install-box {
+  background: var(--code-bg);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 24px;
+  max-width: 720px;
+  margin: 0 auto;
+  font-family: var(--mono);
+  font-size: 14px;
+  position: relative;
+}
+.install-box .label {
+  color: var(--muted);
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: 12px;
+  font-family: var(--sans);
+}
+.install-box code {
+  display: block;
+  padding: 10px 0;
+  color: var(--fg);
+}
+.install-box code .prompt { color: var(--accent); }
+
+/* Features */
+.features { padding: 80px 0; border-top: 1px solid var(--line); }
+.features h2 {
+  font-size: clamp(28px, 4vw, 40px);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  margin-bottom: 12px;
+  text-align: center;
+}
+.features .sub { text-align: center; color: var(--muted); margin-bottom: 56px; }
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 16px;
+}
+.card {
+  background: var(--bg-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 24px;
+  transition: transform 0.2s, border-color 0.2s;
+}
+.card:hover { transform: translateY(-4px); border-color: rgba(124,92,255,0.4); }
+.card .num {
+  font-size: 32px;
+  font-weight: 800;
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  margin-bottom: 8px;
+}
+.card .label { font-weight: 600; margin-bottom: 4px; }
+.card .desc { color: var(--muted); font-size: 14px; }
+
+/* Runs-on */
+.runs { padding: 80px 0; border-top: 1px solid var(--line); text-align: center; }
+.runs h2 {
+  font-size: clamp(28px, 4vw, 40px);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  margin-bottom: 12px;
+}
+.runs .sub { color: var(--muted); margin-bottom: 40px; }
+.runs .list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  justify-content: center;
+}
+.pill {
+  padding: 10px 20px;
+  background: var(--bg-2);
+  border: 1px solid var(--line);
+  border-radius: 100px;
+  font-family: var(--mono);
+  font-size: 14px;
+  color: var(--fg);
+  transition: all 0.15s;
+}
+.pill:hover { border-color: var(--accent); color: var(--accent); transform: translateY(-2px); }
+
+/* Why */
+.why { padding: 80px 0; border-top: 1px solid var(--line); }
+.why h2 {
+  font-size: clamp(28px, 4vw, 40px);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  margin-bottom: 40px;
+  text-align: center;
+}
+.why-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 24px;
+}
+.why-item {
+  padding: 20px 0;
+  border-top: 1px solid var(--line);
+}
+.why-item .h {
+  font-weight: 700;
+  font-size: 17px;
+  margin-bottom: 8px;
+  color: var(--fg);
+}
+.why-item .p { color: var(--muted); font-size: 15px; }
+
+/* CTA */
+.cta-section { padding: 120px 0; text-align: center; border-top: 1px solid var(--line); }
+.cta-section h2 {
+  font-size: clamp(32px, 5vw, 48px);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  margin-bottom: 16px;
+}
+.cta-section p { color: var(--muted); margin-bottom: 32px; font-size: 18px; }
+
+/* Footer */
+footer {
+  padding: 40px 0;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 14px;
+  text-align: center;
+}
+footer a { color: var(--fg); text-decoration: none; }
+footer a:hover { color: var(--accent); }
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; }
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="container">
+    <div class="brand">one-for-<span>all</span></div>
+    <div class="links">
+      <a href="#install">Install</a>
+      <a href="#features">Features</a>
+      <a href="#runs">Runs on</a>
+      <a href="https://github.com/mayureshkhamkar16-arch/one-for-all">GitHub</a>
+    </div>
+    <a class="cta" href="#install">Get started</a>
+  </div>
+</nav>
+
+<main>
+
+<section class="hero">
+  <div class="container">
+    <div class="tag">v2.4.1 - zero dependencies</div>
+    <h1>The polymath <span class="accent">cortex</span><br>for AI coding agents.</h1>
+    <p>Turn any AI into a team of 33 experts. Builds, audits, debugs, designs, documents - automatically. One skill, any runtime, 2-line install.</p>
+    <div class="buttons">
+      <a class="btn btn-primary" href="#install">Install now</a>
+      <a class="btn btn-ghost" href="https://github.com/mayureshkhamkar16-arch/one-for-all">View on GitHub</a>
+    </div>
+  </div>
+</section>
+
+<section class="install" id="install">
+  <div class="container">
+    <div class="install-box">
+      <div class="label">Install in Claude Code</div>
+      <code><span class="prompt">&gt;</span> /plugin marketplace add mayureshkhamkar16-arch/one-for-all</code>
+      <code><span class="prompt">&gt;</span> /plugin install one-for-all@one-for-all</code>
+    </div>
+  </div>
+</section>
+
+<section class="features" id="features">
+  <div class="container">
+    <h2>Everything your AI needs, in one skill.</h2>
+    <p class="sub">33 specialist agents routed to your task, automatically.</p>
+    <div class="grid">
+      <div class="card">
+        <div class="num">33</div>
+        <div class="label">Expert agents</div>
+        <div class="desc">Build, audit, debug, design, document - one per domain.</div>
+      </div>
+      <div class="card">
+        <div class="num">37+</div>
+        <div class="label">Legal packs</div>
+        <div class="desc">Privacy, consumer, employment law for 37+ jurisdictions.</div>
+      </div>
+      <div class="card">
+        <div class="num">14</div>
+        <div class="label">UML diagrams</div>
+        <div class="desc">System, sequence, class, deployment - ready to drop in.</div>
+      </div>
+      <div class="card">
+        <div class="num">12</div>
+        <div class="label">Doc templates</div>
+        <div class="desc">PRD, RFC, ADR, runbook, changelog - professional out of the box.</div>
+      </div>
+      <div class="card">
+        <div class="num">6</div>
+        <div class="label">AI runtimes</div>
+        <div class="desc">Claude, ChatGPT, Codex, Gemini, Cursor, Zed - all supported.</div>
+      </div>
+      <div class="card">
+        <div class="num">0</div>
+        <div class="label">Dependencies</div>
+        <div class="desc">Python stdlib only. No npm, no pip, no venv hell.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="runs" id="runs">
+  <div class="container">
+    <h2>Runs on every AI that reads a file.</h2>
+    <p class="sub">Markdown skills + Python scripts. Any runtime can read both.</p>
+    <div class="list">
+      <div class="pill">Claude Code</div>
+      <div class="pill">ChatGPT</div>
+      <div class="pill">OpenAI Codex</div>
+      <div class="pill">Google Gemini</div>
+      <div class="pill">Cursor</div>
+      <div class="pill">Zed</div>
+      <div class="pill">Windsurf</div>
+      <div class="pill">Continue</div>
+    </div>
+  </div>
+</section>
+
+<section class="why">
+  <div class="container">
+    <h2>Why one-for-all.</h2>
+    <div class="why-grid">
+      <div class="why-item">
+        <div class="h">Auto-routing brain</div>
+        <div class="p">You type a task. OFA picks the right experts, in the right order, with the right model for each stage.</div>
+      </div>
+      <div class="why-item">
+        <div class="h">GAN plan review</div>
+        <div class="p">Every plan is critiqued by a cheaper model and scored before you run it. Bad plans die early.</div>
+      </div>
+      <div class="why-item">
+        <div class="h">Multi-model council</div>
+        <div class="p">For big decisions, OFA calls Anthropic + OpenAI + Google in parallel and shows you where they agree.</div>
+      </div>
+      <div class="why-item">
+        <div class="h">Zero lock-in</div>
+        <div class="p">Pure stdlib Python + Markdown. Nothing to install, nothing to update, nothing to break.</div>
+      </div>
+      <div class="why-item">
+        <div class="h">Adaptive profile</div>
+        <div class="p">OFA learns from your receipts and nudges you to the commands you underuse.</div>
+      </div>
+      <div class="why-item">
+        <div class="h">37+ jurisdictions</div>
+        <div class="p">Legal guidance built in - not legal advice, but a lot of what your product needs at launch.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="cta-section">
+  <div class="container">
+    <h2>Install in 2 lines. Uninstall in 1.</h2>
+    <p>Zero commitment. Try it on your next coding task.</p>
+    <a class="btn btn-primary" href="https://github.com/mayureshkhamkar16-arch/one-for-all">Get it on GitHub</a>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="container">
+    Made by <a href="https://github.com/mayureshkhamkar16-arch">Mayuresh Khamkar</a> - MIT License - <a href="https://github.com/mayureshkhamkar16-arch/one-for-all">Source on GitHub</a>
+  </div>
+</footer>
+
+</body>
+</html>
