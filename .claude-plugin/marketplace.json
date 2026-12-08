@@ -1,0 +1,49 @@
+{
+  "$schema": "https://claude.ai/schemas/marketplace/v1.json",
+  "name": "one-for-all",
+  "displayName": "one-for-all",
+  "description": "Master orchestrator skill for any software or hardware project in any country. Picks data structures before loops, writes receipts for every stage, blocks destructive commands, ships ten slash-command verbs, and bundles legal packs for India, EU, UK, US, and Gulf.",
+  "author": {
+    "name": "mayureshkhamkar16"
+  },
+  "license": "MIT",
+  "homepage": "https://github.com/mayureshkhamkar16/one-for-all",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/mayureshkhamkar16/one-for-all.git"
+  },
+  "keywords": [
+    "orchestrator",
+    "agent",
+    "subagents",
+    "skill",
+    "claude-code",
+    "codex",
+    "dsa",
+    "big-o",
+    "complexity",
+    "release-gates",
+    "audit-trail",
+    "receipts",
+    "hooks",
+    "destructive-guard",
+    "legal-compliance",
+    "dpdp",
+    "gdpr",
+    "responsive",
+    "accessibility",
+    "security",
+    "seo",
+    "hardware",
+    "voice-agent"
+  ],
+  "runtimes": ["claude-code", "codex"],
+  "plugins": [
+    {
+      "name": "one-for-all",
+      "source": "./",
+      "description": "The full skill, including agents, references, commands, hooks, scripts, and sector legal packs.",
+      "category": "productivity"
+    }
+  ]
+}

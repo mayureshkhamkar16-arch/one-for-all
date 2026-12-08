@@ -1,0 +1,29 @@
+{
+  "name": "one-for-all",
+  "version": "2.4.1",
+  "description": "Master orchestrator skill. Operating loop with approval gates, 21 specialist agents, DSA coach, 14 release gates, receipts audit trail, opt-in hooks (destructive guard, compact nudge, text lint, session resume), 10 slash-command verbs, legal packs for India, EU, UK, US, Gulf, plus health, fintech, and children sector packs.",
+  "author": "mayureshkhamkar16",
+  "homepage": "https://github.com/mayureshkhamkar16/one-for-all",
+  "repository": "https://github.com/mayureshkhamkar16/one-for-all",
+  "license": "MIT",
+  "skills": ["./"],
+  "commands": ["./commands/"],
+  "userConfig": {
+    "hook_profile": {
+      "type": "string",
+      "enum": ["off", "minimal", "standard"],
+      "default": "standard",
+      "description": "Hook profile. standard: guard + compact + text lint + session resume + stop receipt. minimal: guard + session resume + stop receipt. off: no hooks."
+    },
+    "guard_allow": {
+      "type": "boolean",
+      "default": false,
+      "description": "Disable the destructive-command guard for this session."
+    },
+    "work_dir": {
+      "type": "string",
+      "default": ".ofa",
+      "description": "Working folder for brief, plan, receipts, reports."
+    }
+  }
+}

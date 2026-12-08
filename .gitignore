@@ -1,0 +1,31 @@
+# working folder
+.ofa/
+
+# user-local personal defaults
+profile/profile.local.md
+
+# python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+
+# os
+.DS_Store
+Thumbs.db
+
+# editors
+.vscode/
+.idea/
+*.swp
+
+# node (if a user adds a sidecar)
+node_modules/
+dist/node/
+
+# backups from install_hooks.py
+settings.json.bak-*
+
+# session-local counter files written by compact_check.py
+tool_call_count

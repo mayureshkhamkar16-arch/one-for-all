@@ -1,0 +1,59 @@
+{
+  "_comment": "One-for-All hooks. Merged into ~/.claude/settings.json by scripts/install_hooks.py. Env toggle: OFA_HOOK_PROFILE=off|minimal|standard (default standard). The installer picks the matching subset.",
+  "profile": "standard",
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": ".*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh -c 'test -f .ofa/brief.md && echo \"[OFA] Resuming: $(head -1 .ofa/brief.md)\" || true; test -f .ofa/plan-canvas.md && python3 \"$OFA_SKILL_DIR/scripts/plan_canvas.py\" banner 2>/dev/null || true; test -f .ofa/receipts.jsonl && python3 \"$OFA_SKILL_DIR/scripts/learn.py\" suggest 2>/dev/null | head -5 || true'"
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$OFA_SKILL_DIR/scripts/guard_destructive.py\" \"$CLAUDE_TOOL_INPUT_command\""
+          }
+        ]
+      },
+      {
+        "matcher": "Bash|Edit|Write|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$OFA_SKILL_DIR/scripts/compact_check.py\" --threshold 50"
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh -c 'f=\"$CLAUDE_TOOL_INPUT_file_path\"; case \"$f\" in *.md|*.txt) python3 -I \"$OFA_SKILL_DIR/scripts/lint_text.py\" \"$f\" 2>&1 | head -5 ;; esac'"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "matcher": ".*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$OFA_SKILL_DIR/scripts/receipt.py\" --stage session-end --command \"session stop\" --note \"auto\""
+          }
+        ]
+      }
+    ]
+  }
+}

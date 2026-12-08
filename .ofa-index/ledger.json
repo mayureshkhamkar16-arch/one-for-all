@@ -1,0 +1,60 @@
+{
+  "entries": [
+    {
+      "domain": "dsa",
+      "title": "2026-11 \u00b7 membership check in hot loop",
+      "preview": "<!-- seed entries so the ledger reads like an active one; add real incidents as they happen -->  ## 2026-11 \u00b7 membership check in hot loop  **Context:** Dedupe of imported rows, ~200k rows per batch. **Mistake:** `if row.email in seen_list:",
+      "full": "<!-- seed entries so the ledger reads like an active one; add real incidents as they happen -->\n\n## 2026-11 \u00b7 membership check in hot loop\n\n**Context:** Dedupe of imported rows, ~200k rows per batch.\n**Mistake:** `if row.email in seen_list:` with `seen_list: list[str]`. O(n\u00b2) wall-clock, 11-minute batch.\n**Fix:** `seen: set[str]`. Same code shape, O(n), 0.8s.\n**Rule:** `in list` inside a loop is a bug. Use a set the moment membership is tested more than once.",
+      "hash": "6600ae6a67e1",
+      "file": "knowledge/mistakes/dsa.md"
+    },
+    {
+      "domain": "dsa",
+      "title": "2026-10 \u00b7 union-find without compression",
+      "preview": "## 2026-10 \u00b7 union-find without compression  **Context:** Social graph components, 1.2M nodes, 4M edges. **Mistake:** Plain `parent[x] = find(parent[x])` without path compression; no union-by-rank. **Fix:** Added both. Build time 42s \u2192 1.3s",
+      "full": "## 2026-10 \u00b7 union-find without compression\n\n**Context:** Social graph components, 1.2M nodes, 4M edges.\n**Mistake:** Plain `parent[x] = find(parent[x])` without path compression; no union-by-rank.\n**Fix:** Added both. Build time 42s \u2192 1.3s.\n**Rule:** DSU without path compression + rank is wrong, not slow.",
+      "hash": "08e3a71cb1f3",
+      "file": "knowledge/mistakes/dsa.md"
+    },
+    {
+      "domain": "dsa",
+      "title": "2026-09 \u00b7 dijkstra with queue",
+      "preview": "## 2026-09 \u00b7 dijkstra with queue  **Context:** Route pricing service, non-negative weights. **Mistake:** `queue.Queue` instead of `heapq`. Produced valid paths that were not shortest. **Fix:** `heapq` with `(dist, node)` tuples, lazy deleti",
+      "full": "## 2026-09 \u00b7 dijkstra with queue\n\n**Context:** Route pricing service, non-negative weights.\n**Mistake:** `queue.Queue` instead of `heapq`. Produced valid paths that were not shortest.\n**Fix:** `heapq` with `(dist, node)` tuples, lazy deletion of stale entries.\n**Rule:** Dijkstra is only Dijkstra with a priority queue. FIFO gives you BFS.",
+      "hash": "dad67008a005",
+      "file": "knowledge/mistakes/dsa.md"
+    },
+    {
+      "domain": "dsa",
+      "title": "2026-08 \u00b7 DP with the wrong state",
+      "preview": "## 2026-08 \u00b7 DP with the wrong state  **Context:** Coin change variant with a cap on coin reuse per denomination. **Mistake:** State was `dp[amount]`. Missed the per-denom cap. **Fix:** State `dp[amount][denom_index]`. Four-line change. **R",
+      "full": "## 2026-08 \u00b7 DP with the wrong state\n\n**Context:** Coin change variant with a cap on coin reuse per denomination.\n**Mistake:** State was `dp[amount]`. Missed the per-denom cap.\n**Fix:** State `dp[amount][denom_index]`. Four-line change.\n**Rule:** The state must be big enough that transitions are deterministic. Write the recurrence on paper first.",
+      "hash": "6a834c25073a",
+      "file": "knowledge/mistakes/dsa.md"
+    },
+    {
+      "domain": "dsa",
+      "title": "2026-07 \u00b7 regex compiled in loop",
+      "preview": "## 2026-07 \u00b7 regex compiled in loop  **Context:** Log parser, 50M lines. **Mistake:** `re.match(pattern, line)` with a string pattern compiled per call. **Fix:** `re.compile(...)` once at module load. **Rule:** Compile regex once. Cache any",
+      "full": "## 2026-07 \u00b7 regex compiled in loop\n\n**Context:** Log parser, 50M lines.\n**Mistake:** `re.match(pattern, line)` with a string pattern compiled per call.\n**Fix:** `re.compile(...)` once at module load.\n**Rule:** Compile regex once. Cache anything pure in a hot loop.",
+      "hash": "0c1de5c273bd",
+      "file": "knowledge/mistakes/dsa.md"
+    },
+    {
+      "domain": "dsa",
+      "title": "2026-06 \u00b7 N+1 in ORM",
+      "preview": "## 2026-06 \u00b7 N+1 in ORM  **Context:** Admin page listing 500 orders with customer and line items. **Mistake:** 500 orders \u00d7 2 relations = 1001 queries. **Fix:** `selectInLoad` / `prefetch_related` / `.Preload(\"Customer\").Preload(\"Items\")`. ",
+      "full": "## 2026-06 \u00b7 N+1 in ORM\n\n**Context:** Admin page listing 500 orders with customer and line items.\n**Mistake:** 500 orders \u00d7 2 relations = 1001 queries.\n**Fix:** `selectInLoad` / `prefetch_related` / `.Preload(\"Customer\").Preload(\"Items\")`.\n**Rule:** Any loop that triggers a query is a bug until proven otherwise. EXPLAIN the page's queries before it ships.",
+      "hash": "2bc5276fa3a2",
+      "file": "knowledge/mistakes/dsa.md"
+    },
+    {
+      "domain": "dsa",
+      "title": "template - copy below for new entries",
+      "preview": "## template - copy below for new entries  ## YYYY-MM \u00b7 short title  **Context:** what the system was doing and the size of `n`. **Mistake:** the wrong structure or algorithm, in one line. **Fix:** the one-line fix and the observed effect (t",
+      "full": "## template - copy below for new entries\n\n## YYYY-MM \u00b7 short title\n\n**Context:** what the system was doing and the size of `n`.\n**Mistake:** the wrong structure or algorithm, in one line.\n**Fix:** the one-line fix and the observed effect (time, memory, correctness).\n**Rule:** the generalization, phrased as a reflex.",
+      "hash": "716bc066d738",
+      "file": "knowledge/mistakes/dsa.md"
+    }
+  ]
+}
