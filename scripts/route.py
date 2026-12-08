@@ -30,7 +30,7 @@ SPECIALISTS = {
     "docs-master":            ("docs-master", True, "references/domains/sdlc-docs.md"),
     "motion-master":          ("motion-master", True, "references/06-motion-3d-sfx-playbook.md"),
     "creative-studio":        ("creative-studio", True, "references/domains/graphics.md"),
-    "prompt-forge":           ("prompt-forge", True, "(none - write the prompt with the 5-part format by hand)"),
+    "prompt-forge":           ("prompt-forge", True, "references/domains/prompt-forge.md"),
     "lenisap-bits":           ("lenisap-bits", True, "references/domains/lenisap-bits.md"),
     "mobile-master":          ("mobile-master", False, "references/domains/mobile-apps.md"),
     "ai-engineering-master":  ("ai-engineering-master", False, "references/domains/ai-engineering.md"),

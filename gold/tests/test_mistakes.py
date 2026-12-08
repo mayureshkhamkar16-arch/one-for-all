@@ -33,8 +33,16 @@ class MistakesTests(unittest.TestCase):
             self.assertEqual(run(d, "add", "--domain", "../x", "--title", "t").returncode, 2)
 
     def test_every_agent_has_ledger_domains_and_seed_files(self):
+        # Meta-agents (pure orchestration, routing, planning, consensus, reviewing)
+        # do not own a domain ledger; only domain specialists do.
+        META = {
+            "README.md", "orchestrator.md", "model-router.md",
+            "plan-generator.md", "plan-critic.md", "plan-evaluator.md", "council.md",
+            "diagram-maker.md", "archify.md", "understand-anything.md",
+            "build-error-resolver.md", "unslop.md", "brag.md", "dsa-coach.md",
+        }
         for f in (ROOT / "agents").glob("*.md"):
-            if f.name in ("README.md", "orchestrator.md"):
+            if f.name in META:
                 continue
             text = f.read_text(encoding="utf-8")
             self.assertIn("**Ledger domains:**", text, f.name)

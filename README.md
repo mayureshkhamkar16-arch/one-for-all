@@ -46,24 +46,52 @@ Small 3B to 8B local models read the same files; they will not reason like Opus 
 
 ## Quick start
 
+**Inside Claude Code.** Two lines, any OS:
+
+```
+/plugin marketplace add mayureshkhamkar16-arch/one-for-all
+/plugin install one-for-all@one-for-all
+```
+
+That is it. All 24 slash commands, 33 agents, 67 references and 10 rule packs load in place. Restart Claude Code, then type:
+
+```
+/ofa-plan build a landing page
+```
+
+Uninstall:
+
+```
+/plugin uninstall one-for-all
+```
+
+### Alternative one-line installers (outside Claude Code)
+
+Mac or Linux:
+
 ```bash
-git clone https://github.com/mayureshkhamkar16/one-for-all.git
+curl -sSL https://raw.githubusercontent.com/mayureshkhamkar16-arch/one-for-all/main/quick-install.sh | bash
+```
+
+Windows (PowerShell):
+
+```powershell
+iwr -useb https://raw.githubusercontent.com/mayureshkhamkar16-arch/one-for-all/main/install.ps1 | iex
+```
+
+Both copy the skill into `~/.claude/skills/one-for-all`, enable commands and agents, touch nothing else. Uninstall by deleting the folder.
+
+### Advanced
+
+Clone and run the full installer (hooks, custom profile, dry run, uninstall):
+
+```bash
+git clone https://github.com/mayureshkhamkar16-arch/one-for-all.git
 cd one-for-all
-./install.sh --project .
-```
-
-That is the whole installation. It copies 24 slash commands, 33 agents, 67 references, 10 rule packs, and four opt-in hooks. It never touches `/usr/local`, never installs packages, never reaches the network. The uninstaller (`./install.sh --uninstall`) is a single pass.
-
-Prefer a dry run first:
-
-```bash
-./install.sh --dry-run --project .
-```
-
-Minimal install, no hooks, no slash commands, just the Markdown brain:
-
-```bash
-./install.sh --minimal --project .
+./install.sh --project .           # per-project install
+./install.sh --minimal --project . # just the Markdown brain, no hooks
+./install.sh --dry-run --project . # preview, no writes
+./install.sh --uninstall           # remove
 ```
 
 ## What you can tell it to do
@@ -87,6 +115,13 @@ Minimal install, no hooks, no slash commands, just the Markdown brain:
 - **Caveman, ADHD, ponytail, impeccable**: four output modes; ADHD is the default.
 
 Full list: `commands/`. Full behaviour: `SKILL.md`.
+
+## Is one-for-all self-contained?
+
+**Yes.** Every specialist agent ships with a bundled fallback reference inside OFA. If you also have the standalone `anthropic-skills` bundle (security-master, design-master, motion-master, etc.) installed, OFA detects and prefers the full specialist versions for extra depth. Without them, OFA uses its own inline references which cover ~80% of the specialist's job. Nothing breaks. Nothing silently requires a second install.
+
+- Agents OFA ships natively, no external dependency ever: orchestrator, model-router, plan-generator, plan-critic, plan-evaluator, council, dsa-coach, diagram-maker, archify, understand-anything, build-error-resolver, unslop, brag, legal-compliance, mobile-master, ai-engineering-master, cloud-finops-master, hardware-master, growth-master, voice-agent-master.
+- Agents with external-preferred + bundled-fallback refs: security-master, backend-data-master, ecommerce-master, design-master, devops-master, qa-perf-a11y-master, seo-playbook, docs-master, motion-master, creative-studio, prompt-forge, lenisap-bits.
 
 ## What makes it different
 
@@ -153,7 +188,7 @@ MIT. See [LICENSE](LICENSE).
 
 ## Credits
 
-Built by [Mayuresh Khamkar](https://github.com/mayureshkhamkar16). Pattern ideas drawn from Claude-BugHunter, unslop, obsidian-skills, i-have-adhd, marketingskills, memsearch, brag, last30days-skill, Emil Kowalski's design engineering work, and the Impeccable design playbook. None of their code; all of their lessons, credited where used.
+Built by [Mayuresh Khamkar](https://github.com/mayureshkhamkar16-arch). Pattern ideas drawn from Claude-BugHunter, unslop, obsidian-skills, i-have-adhd, marketingskills, memsearch, brag, last30days-skill, Emil Kowalski's design engineering work, and the Impeccable design playbook. None of their code; all of their lessons, credited where used.
 
 ## Star history
 

@@ -4,13 +4,13 @@
   "displayName": "one-for-all",
   "description": "Master orchestrator skill for any software or hardware project in any country. Picks data structures before loops, writes receipts for every stage, blocks destructive commands, ships ten slash-command verbs, and bundles legal packs for India, EU, UK, US, and Gulf.",
   "author": {
-    "name": "mayureshkhamkar16"
+    "name": "mayureshkhamkar16-arch"
   },
   "license": "MIT",
-  "homepage": "https://github.com/mayureshkhamkar16/one-for-all",
+  "homepage": "https://github.com/mayureshkhamkar16-arch/one-for-all",
   "repository": {
     "type": "git",
-    "url": "https://github.com/mayureshkhamkar16/one-for-all.git"
+    "url": "https://github.com/mayureshkhamkar16-arch/one-for-all.git"
   },
   "keywords": [
     "orchestrator",
