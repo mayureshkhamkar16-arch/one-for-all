@@ -1,0 +1,14 @@
+{
+  "session": "example-01",
+  "created": "2026-12-08T09:50:00Z",
+  "stages": [
+    {"stage": "design", "agent": "design-master", "command": "/ofa-design-3", "output": "3 directions written, user picked direction 2 (editorial magazine)"},
+    {"stage": "design", "agent": "design-critic", "output": "score 84/100, verdict approve"},
+    {"stage": "design", "agent": "design-jury", "output": "avg 8.0, 9-1, verdict ship"}
+  ],
+  "file_changes": [
+    {"path": "examples/01-landing-page/index.html", "before": null, "after": "<new>"},
+    {"path": "examples/01-landing-page/palette.md", "before": null, "after": "<new>"}
+  ],
+  "findings": []
+}

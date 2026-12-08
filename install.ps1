@@ -1,5 +1,16 @@
 # one-for-all: one-line Windows installer for Claude Code
-# Usage: iwr -useb https://raw.githubusercontent.com/mayureshkhamkar16-arch/one-for-all/main/install.ps1 | iex
+# Usage:
+#   iwr -useb https://raw.githubusercontent.com/mayureshkhamkar16-arch/one-for-all/main/install.ps1 | iex
+#   (local) .\install.ps1 -NoHooks            # commands only
+#   (local) .\install.ps1 -HookProfile minimal
+#   (local) .\install.ps1 -HookProfile off
+
+[CmdletBinding()]
+param(
+  [switch]$NoHooks,
+  [ValidateSet("standard","minimal","off")]
+  [string]$HookProfile = "standard"
+)
 
 $ErrorActionPreference = "Stop"
 $repo = "mayureshkhamkar16-arch/one-for-all"
@@ -44,6 +55,25 @@ if (Test-Path "$dest\skills\one-for-all\dist\claude-agents") {
 
 Remove-Item -Recurse -Force $tmp
 
+$hooksMsg = "skipped"
+if (-not $NoHooks -and $HookProfile -ne "off") {
+  $python = Get-Command python -ErrorAction SilentlyContinue
+  if (-not $python) { $python = Get-Command python3 -ErrorAction SilentlyContinue }
+  if ($python) {
+    $pyVer = & $python.Source -c "import sys;print(sys.version_info[0]*100+sys.version_info[1])" 2>$null
+    if ([int]$pyVer -ge 308) {
+      Write-Host "[hooks] Installing $HookProfile profile..." -ForegroundColor Yellow
+      & $python.Source "$dest\skills\one-for-all\scripts\install_hooks.py" --profile $HookProfile
+      if ($LASTEXITCODE -eq 0) { $hooksMsg = "$HookProfile profile" }
+      else { $hooksMsg = "install_hooks.py exited $LASTEXITCODE; run manually" }
+    } else {
+      $hooksMsg = "python < 3.8 found; run install_hooks.py manually after upgrading"
+    }
+  } else {
+    $hooksMsg = "python not on PATH; run scripts\install_hooks.py manually (3.8+)"
+  }
+}
+
 Write-Host ""
 Write-Host "================================================" -ForegroundColor Green
 Write-Host "  Install done" -ForegroundColor Green
@@ -52,6 +82,7 @@ Write-Host ""
 Write-Host "  Skill:    $dest\skills\one-for-all"
 Write-Host "  Commands: $dest\commands  (/ofa-plan, /ofa-build, ...)"
 Write-Host "  Agents:   $dest\agents"
+Write-Host "  Hooks:    $hooksMsg"
 Write-Host ""
 Write-Host "  Next: restart Claude Code, then try /ofa-plan build a landing page"
 Write-Host ""

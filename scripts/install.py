@@ -55,6 +55,17 @@ def main(argv):
                 shutil.copy2(f, target)
             copied += 1
     print(f"{copied} copied, {skipped} skipped" + (" (dry run)" if dry else ""))
+
+    if "--no-hooks" not in argv and not dry:
+        try:
+            import subprocess
+            hook_args = [sys.executable, "-I", str(ROOT / "scripts" / "install_hooks.py")]
+            if "--project" in argv:
+                hook_args += ["--project"]
+            print("installing hooks (opt out with --no-hooks on install)")
+            subprocess.run(hook_args, check=False)
+        except Exception as e:
+            print(f"hooks step skipped: {e}")
     return 0
 
 

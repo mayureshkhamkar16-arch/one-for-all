@@ -2,7 +2,7 @@
 
 **One skill. The job of ten. Any AI, any stack, any country.**
 
-[![version](https://img.shields.io/badge/version-2.4.1-black)](CHANGELOG.md)
+[![version](https://img.shields.io/badge/version-2.9.0-black)](CHANGELOG.md)
 [![license](https://img.shields.io/badge/license-MIT-black)](LICENSE)
 [![install](https://img.shields.io/badge/install-stdlib_only-black)](INSTALL.md)
 [![size](https://img.shields.io/badge/size-419_KB-black)](#footprint)
@@ -53,7 +53,7 @@ Small 3B to 8B local models read the same files; they will not reason like Opus 
 /plugin install one-for-all@one-for-all
 ```
 
-That is it. All 24 slash commands, 33 agents, 67 references and 10 rule packs load in place. Restart Claude Code, then type:
+That is it. All 62 slash commands, 60 agents, 46 references and one consolidated 23-language rulebook (`rules/languages.md` plus `rules/common.md`) load in place. Restart Claude Code, then type:
 
 ```
 /ofa-plan build a landing page
@@ -141,19 +141,32 @@ Full list: `commands/`. Full behaviour: `SKILL.md`.
 
 ## Footprint
 
-| What | Count |
+Numbers from `scripts/bench.py` on 2026-12-08. Reproducible on your checkout.
+
+| What | Value |
 |---|---|
-| Tarball | 419 KB |
-| Files | 249 |
-| References | 67 |
-| Agents | 33 |
-| Slash commands | 24 |
-| Rule packs | 10 (common + 9 languages) |
-| Scripts | 26 (Python stdlib only) |
-| Harness adapters | 8 |
+| Tarball | ~520 KB |
+| Files | 356 |
+| References | 46 |
+| Agents | 57 |
+| Slash commands | 56 |
+| Scripts | 38 (Python stdlib only) |
 | Dependencies | 0 |
 | Network calls on install | 0 |
 | Telemetry | 0 |
+
+## Measured performance
+
+Runs cold on a shared cloud container; your machine likely faster.
+
+| Metric | Value |
+|---|---|
+| Route p50 | 35 ms |
+| Route p95 | 45 ms |
+| Lint full tree | 561 ms |
+| Gate pass rate | 247/327 (75.5%) |
+
+Regenerate with `python3 scripts/bench.py`. No comparisons with other tools; OFA competes on breadth.
 
 ## Install options
 

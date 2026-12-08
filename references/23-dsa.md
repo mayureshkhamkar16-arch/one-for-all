@@ -1,6 +1,6 @@
 # 23 - DSA (data structures and algorithms)
 
-Load when the code is algorithmic: any non-trivial loop, nested loop, graph traversal, search, sort, cache, dedupe, matching, path, interval, scheduling, counting, ranking, pagination, pipeline, parse or transform of a user-sized collection. Also load on any LeetCode-style, Codeforces, system-design-with-scale, or interview task.
+Load when the code is algorithmic: any non-trivial loop, nested loop, graph traversal, search, sort, cache, dedupe, matching, path, interval, scheduling, counting, ranking, pagination, pipeline, parse or transform of a user-sized collection. Also load on any system-design-with-scale problem where the structure choice drives latency or memory budget.
 
 ## The complexity reflex (run before writing code)
 
@@ -113,7 +113,7 @@ Train the eye on these smells:
 - **Rust**: `Vec`, `HashMap` (randomized hash), `BTreeMap`, `BinaryHeap`. Avoid cloning strings in loops.
 - **SQL**: index the columns you filter or join on; EXPLAIN every query that touches a user-sized table; prefer window functions over self-joins; use `EXISTS` instead of `IN` on big subqueries.
 
-## Interview and competitive form
+## Discipline when writing algorithmic code
 
 - State the problem back in your own words, then the brute force, then the target complexity, then the plan, then code.
 - Re-derive the recurrence on paper for any DP problem. Do not guess the transition.

@@ -40,6 +40,19 @@ class MistakesTests(unittest.TestCase):
             "plan-generator.md", "plan-critic.md", "plan-evaluator.md", "council.md",
             "diagram-maker.md", "archify.md", "understand-anything.md",
             "build-error-resolver.md", "unslop.md", "brag.md", "dsa-coach.md",
+            "design-critic.md", "design-jury.md",
+            "legal-jury.md", "security-jury.md", "product-jury.md",
+            "code-review-jury.md", "launch-jury.md", "translation-jury.md",
+            "pricing-jury.md", "ux-research-jury.md",
+            "qa-jury.md",
+            "reverse-engineer.md", "benchmark-suite.md",
+            "red-team-self.md", "mcp-server.md", "project-memory.md",
+            "figma-export.md", "research-streams.md", "changelog-auto.md",
+            "observability-watchdog.md", "brief-diff.md",
+            "competitor-radar.md", "legal-change-alerts.md",
+            "runbook-generator.md", "scaffold-from-screenshot.md",
+            "migration-safety.md",
+            "integrations.md", "offline-mode.md", "visual-receipts.md",
         }
         for f in (ROOT / "agents").glob("*.md"):
             if f.name in META:

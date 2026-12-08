@@ -1,8 +1,10 @@
 ---
-description: Multi-model consensus for high-stakes decisions (architecture, legal, launch go/no-go). Builds the round folder, collects answers, tallies by majority/weighted/compose.
+description: Multi-model consensus for high-stakes decisions (architecture, launch go/no-go, migrations). For persona-jury voting, use /ofa-<jury>-jury commands instead.
 ---
 
 Load `one-for-all`. Follow `references/32-council.md`. Invoke `council` agent.
+
+For persona-based juries (design, legal, security, product, code, launch, translation, pricing, ux, vc, qa), use the dedicated `/ofa-<name>-jury` command. The council framework reference is `references/41-council-framework.md`.
 
 Steps:
 

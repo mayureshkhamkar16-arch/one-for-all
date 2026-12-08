@@ -1,6 +1,6 @@
 # 24 - Output styles
 
-How the skill talks. Pick one. Default is ADHD. The user can override per session with an env toggle or a slash command. The style never changes the correctness, the gates, or the agent plan; it only changes the words the user reads.
+How the skill talks. Pick one. Default is combo (ADHD reply + ponytail code + caveman density). The user can override per session with an env toggle or a slash command. The style never changes the correctness, the gates, or the agent plan; it only changes the words the user reads.
 
 ## Default: ADHD
 
@@ -73,6 +73,18 @@ Rules:
 
 Use for: public-facing copy, design specs, pitch narratives, legal advice drafts, ADRs.
 
+## Mode: combo
+
+The token-save stack. ADHD reply shape + ponytail code + caveman density, all at once. Ships inside OFA, no separate skill install needed.
+
+Rules:
+
+- Reply shape (from ADHD): answer first in one line, max five bullets per section, max three sections, end with skipped and risk.
+- Code (from ponytail): smallest complete change, reuse what the codebase has, diff-only, no "for later" code.
+- Density (from caveman): no marketing adjectives, no "Let me" or "In summary", say in the fewest tokens that still carry the facts.
+
+Use for: everyday coding work where every token counts. Falls back to ADHD alone if the density rule gets in the way of a long explanation the user asked for.
+
 ## Toggles
 
 | How | Effect |
@@ -80,8 +92,9 @@ Use for: public-facing copy, design specs, pitch narratives, legal advice drafts
 | `/ofa-adhd` | ADHD mode for the rest of the session (default) |
 | `/ofa-caveman` | caveman mode |
 | `/ofa-ponytail` | ponytail mode (code work) |
+| `/ofa-combo` | combo mode (ADHD + ponytail + caveman at once) |
 | `/ofa-impeccable` | impeccable mode (public writing) |
-| `OFA_STYLE=adhd\|caveman\|ponytail\|impeccable` env var | set at session start |
+| `OFA_STYLE=adhd\|caveman\|ponytail\|combo\|impeccable` env var | set at session start |
 
 The orchestrator picks `impeccable` for release notes and design specs even when a shorter mode is on, then returns to the chosen mode.
 

@@ -49,3 +49,37 @@ Stages, waves, dependencies and mode rules are encoded in `scripts/route.py` (un
 | `hardware-master` | firmware, PCB, BOM, bring-up, safety | build | `domains/hardware-firmware.md` |
 | `growth-master` | analytics, experiments, lifecycle email, localization | launch | `domains/growth-lifecycle-i18n.md` |
 | `voice-agent-master` | real-time voice agents and telephony | build | `domains/voice-agents.md` |
+
+## Meta agents added in v2.5 to v2.9 (each is `agents/<id>.md`, no sibling skill folder)
+
+| Agent id | Use it when | Stage |
+|---|---|---|
+| `design-critic` | adversarial design review, 10-axis score, max 3 revision rounds | design |
+| `design-jury` | 10-persona voting council on any design output | design |
+| `legal-jury` | 10-jurisdiction voting council on policies, contracts, consent | discover + harden |
+| `security-jury` | 8-persona security voting council, ship bar greater than or equal to 8.0 | harden gate |
+| `product-jury` | 6 PM archetypes voting on specs and PRDs | discover + design |
+| `code-review-jury` | 6 dev personas on PR diffs with line findings | build + harden |
+| `launch-jury` | 6 GTM personas on launch assets with risk register | launch |
+| `pricing-jury` | 6 pricing strategists on pricing pages | design + launch |
+| `ux-research-jury` | 6 user types on UI flow with friction log (also A/B prediction mode) | design + harden |
+| `qa-jury` | 6 fake customers driving Playwright on a live URL | harden + ship |
+| `reverse-engineer` | infer stack, infra, data model from a public URL | discover |
+| `benchmark-suite` | measure OFA self-metrics for README | ship |
+| `red-team-self` | 6 attack lenses on OFA output before ship | harden |
+| `mcp-server` | expose OFA as MCP server to Cursor, Claude Desktop, VS Code | ship |
+| `project-memory` | learn this repo over time (stack, risky files, patterns, wins) | intake |
+| `figma-export` | HTML plus Tailwind to Figma JSON for designer handoff | design |
+| `research-streams` | on-demand HN / GitHub / Awwwards / PH / Mobbin digest | discover |
+| `changelog-auto` | commits to keep-a-changelog entry, Conventional Commits aware | ship |
+| `observability-watchdog` | post-ship error, latency, cost, complaint nudges | launch |
+| `brief-diff` | three interpretations of the prompt as concrete diffs | intake |
+| `competitor-radar` | weekly diff of 5 competitor pages | discover |
+| `legal-change-alerts` | watch public legal registers, suggest PR on change | harden |
+| `runbook-generator` | on-call runbook per S1 alert with copy-paste commands | ship |
+| `scaffold-from-screenshot` | layout spec to semantic HTML or React, via unslop plus critic plus jury | design |
+| `migration-safety` | DB migration reversibility, locking, online DDL, expand-contract | harden |
+| `integrations` | native GitHub, Slack, Linear, Notion via env-only keys | ship |
+| `offline-mode` | air-gapped mode via `OFA_OFFLINE=1`; every public network call refuses | intake |
+| `visual-receipts` | PNG screenshot per design output via headless chromium | harden |
+

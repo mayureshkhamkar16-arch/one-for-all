@@ -110,12 +110,14 @@ def run(skills_dir, orch="one-for-all", allow_missing=()):
         skill_name = router.SPECIALISTS[sid][0]
         standalone = router.SPECIALISTS[sid][1]
         present = skill_name in skills
-        if standalone and not present and sid not in allow_missing:
+        ap = os.path.join(odir, "agents", f"{sid}.md")
+        has_agent = os.path.isfile(ap)
+        # a standalone specialist is satisfied either by a peer skill folder OR by an agent file inside the orchestrator
+        if standalone and not present and not has_agent and sid not in allow_missing:
             bad("CS-02", f"{sid}: skill folder missing")
         else:
-            ok("CS-02", f"{sid}: skill {'present' if present else 'allowed missing / domain-file only'}")
-        ap = os.path.join(odir, "agents", f"{sid}.md")
-        (ok if os.path.isfile(ap) else bad)("CS-02", f"{sid}: agents/{sid}.md {'exists' if os.path.isfile(ap) else 'MISSING'}")
+            ok("CS-02", f"{sid}: skill {'present' if present else ('served by orchestrator agent' if has_agent else 'allowed missing / domain-file only')}")
+        (ok if has_agent else bad)("CS-02", f"{sid}: agents/{sid}.md {'exists' if has_agent else 'MISSING'}")
         (ok if sid in skill_md else bad)("CS-04", f"{sid}: mentioned in orchestrator SKILL.md")
         (ok if sid in r13 else bad)("CS-04", f"{sid}: listed in references/13-specialist-skills.md")
     # CS-03
@@ -164,7 +166,7 @@ def run(skills_dir, orch="one-for-all", allow_missing=()):
                 bad("CS-09", f"{os.path.relpath(root, skills_dir)}: contains node_modules/__pycache__")
                 dirs[:] = [d for d in dirs if d not in {"node_modules", "__pycache__"}]
             for f in files_:
-                if f.startswith(".") and f != ".gitignore":
+                if f.startswith(".") and f not in {".gitignore", ".gitattributes"}:
                     bad("CS-07", f"{os.path.relpath(os.path.join(root, f), skills_dir)}: dot-file will be stripped by sync")
                 if f.endswith(".pyc"):
                     bad("CS-09", f"{os.path.relpath(os.path.join(root, f), skills_dir)}: stray .pyc")

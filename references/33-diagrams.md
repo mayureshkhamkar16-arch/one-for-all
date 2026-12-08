@@ -1,6 +1,6 @@
 # 33 - Diagrams and system design
 
-One reference, every common diagram. Load before ADR writing, system-design interviews, architecture handoffs, onboarding docs, or any "draw me a picture" request. Pair with `references/34-professional-docs.md` for the surrounding document.
+One reference, every common diagram. Load before ADR writing, architecture reviews, architecture handoffs, onboarding docs, or any "draw me a picture" request. Pair with `references/34-professional-docs.md` for the surrounding document.
 
 Default rendering language is **Mermaid** because it renders on GitHub, GitLab, Notion, Obsidian, Bitbucket, and VS Code. Use **PlantUML** when a diagram shape Mermaid does not cover is needed. Use **D2** when a graph exceeds 60 nodes. Never ship a PNG of a diagram when the source renders; ship the source.
 

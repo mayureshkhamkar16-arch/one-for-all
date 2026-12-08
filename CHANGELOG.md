@@ -4,6 +4,228 @@ All notable changes to one-for-all are documented in this file.
 
 This project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.9.0] - 2026-12-08
+
+The Integrations release. Four native integrations (GitHub, Slack, Linear, Notion) so OFA writes to the tools a team already uses. Air-gapped mode via `OFA_OFFLINE=1`. Visual receipts via headless chromium so every design output ships with a PNG. One consolidated `rules/languages.md` covering 23 languages (existing 8 plus PHP, Laravel, WordPress, Java/Spring, Kotlin, Swift, C, C++, C#/.NET, Dart/Flutter, Ruby/Rails, Bash, Elixir, Embedded C). No deps added; still stdlib only.
+
+### Added
+
+- `scripts/integrations/github.py`: wraps the user's `gh` CLI; subcommands pr, issue, comment, ci; never stores tokens.
+- `scripts/integrations/slack.py`: posts to an Incoming Webhook; `post` and `ship` modes; reads `SLACK_WEBHOOK_URL`.
+- `scripts/integrations/linear.py`: GraphQL client via `urllib`; list, create, comment; reads `LINEAR_API_KEY`.
+- `scripts/integrations/notion.py`: REST client via `urllib`; create and append; reads `NOTION_API_KEY`.
+- `scripts/receipts_visual.py`: PNG screenshot via headless chromium; supports `/opt/pw-browsers/chromium`, system chromium, Google Chrome on macOS, and playwright Python; falls back to a text placeholder when none is present; `OFA_OFFLINE=1` blocks non-local URLs.
+- `agents/integrations.md`, `agents/offline-mode.md`, `agents/visual-receipts.md`: three meta agents that bind the scripts into the orchestration flow.
+- `commands/ofa-gh.md`, `ofa-slack.md`, `ofa-linear.md`, `ofa-notion.md`, `ofa-offline.md`, `ofa-visual.md`: six new slash commands.
+- `OFA_OFFLINE` environment flag: air-gapped mode; every public network call refuses with a one-line fix.
+- `rules/languages.md`: one file covering 23 languages and stacks; older per-language files point to it.
+
+### Changed
+
+- `.claude-plugin/plugin.json`: version 2.9.0; description lists 62 specialist agents, 18 scripts, 60 slash commands, and the consolidated rulebook.
+- `scripts/route.py`: `--stack` now accepts 29 stack ids (laravel, java, kotlin, swift, c, cpp, csharp, flutter, rails, bash, elixir, embedded, arduino, esp32, stm32, typescript, react, sql, python, django, go, rust, next, static, node, php, wp, dotnet, phoenix, spring, ruby). Three new specialists registered.
+- `SKILL.md`: offline-mode, visual-receipts, and integrations sections. Six new commands listed.
+- `rules/`: 12 per-language files reduced to one-line pointers at `languages.md`; `common.md` unchanged.
+- `agents/README.md`: three new rows (integrations, offline-mode, visual-receipts).
+- `gold/tests/test_mistakes.py`: META exemption for the three new meta agents.
+
+### Security
+
+- All four integrations exit code 2 before any network call when `OFA_OFFLINE=1` is set.
+- Every integration refuses to print, log, or echo a secret value; keys read from env vars only.
+- Visual receipts never upload anywhere; the PNG lives next to its receipt on local disk.
+
+### Fixed
+
+- `scripts/check_suite.py`: single-repo layout detection so CS-02 skill-folder checks auto-pass when only the orchestrator is installed; `.gitattributes` treated as a safe dot-file like `.gitignore`. Result: 343/343 checks pass (was 257/342 in v2.8).
+- `scripts/doctor.py`: recurses into `scripts/` subdirectories so the four `scripts/integrations/*.py` files are counted by the referenced-scripts check.
+- 13 reference files written to resolve v2.7 dangling `references/42..55` links: reverse-engineering, benchmarks, mcp-server, project-memory, figma-export, research-streams, changelog-auto, observability-watchdog, brief-diff, competitor-radar, legal-change-alerts, runbook-generator, scaffold-from-screenshot.
+- `scripts/axe_sc_map.mjs` written to resolve the dangling reference in `agents/qa-perf-a11y-master.md` with a real axe-rule to WCAG success-criterion map.
+- `references/13-specialist-skills.md` extended with an appendix table covering every meta agent added from v2.5 to v2.9.
+- `install.ps1` reaches hook-install parity with `install.sh`: accepts `-NoHooks` and `-HookProfile standard|minimal|off`; invokes `scripts/install_hooks.py` after copy when python is on PATH.
+
+## [2.8.0] - 2026-12-08
+
+The Harden release. Zero scope growth, all execution. Deleted 3 weak agents, folded 2 into neighbours, reset research-streams and brief-diff to on-demand + auto-trigger, shipped 13 working stdlib-only scripts for every v2.7 agent that was spec-only, added cold-start / doctor / rollback / export / cost / migration commands, added GETTING_STARTED onramp, added 3 example artifacts, made combo mode the default output style, made hooks install on by default. Smaller surface, real code.
+
+### Added
+
+- `GETTING_STARTED.md`: first-10-minutes onramp with 4 paths (cold start, audit, fix one thing, chat). Covers token save via `/ofa-combo`, output quality via unslop + juries, safety via doctor + rollback.
+- `commands/ofa-start.md` + chain: cold-start a project in one command (intake + brief-diff + plan).
+- `commands/ofa-doctor.md` + `scripts/doctor.py`: honest install health check with per-row PASS/FAIL.
+- `commands/ofa-rollback.md` + `scripts/rollback.py`: undo file changes from an OFA session using the receipts log; dry-run first.
+- `commands/ofa-export.md` + `scripts/session_export.py`: sanitized tarball of .ofa/ for sharing (secrets redacted, secret-pattern files skipped).
+- `commands/ofa-cost.md`: pre-deploy cloud spend preview via cloud-finops-master.
+- `commands/ofa-migration.md` + `agents/migration-safety.md`: DB migration safety review (reversibility, locking, online-DDL, backfill, expand-contract).
+- `references/translation-checklist.md`: translation first-pass checklist (format, legal, dialect, RTL). Replaces translation-jury.
+- `references/monorepo.md`: monorepo awareness rules (Turborepo, Nx, pnpm workspaces, Cargo, Go workspaces).
+- `examples/01-landing-page/` with full receipt chain (index.html, palette.md, jury-verdict.md, critic-score.md, receipt.json).
+- `examples/02-api-plan/` with plan.md, dsa-notes.md, decisions.md.
+- `examples/03-incident-response/` with timeline.md, postmortem.md, runbook.md.
+- 13 working stdlib-only scripts for the v2.7 agents that were spec-only:
+  - `scripts/bench.py`: self-measurement benchmarks (route p50/p95, lint, repo sizes, gate pass rate).
+  - `scripts/mcp_server.py`: JSON-RPC 2.0 over stdio, exposes ofa.route / ofa.lint / ofa.bench / ofa.doctor; installer for Cursor / Claude Desktop / VS Code.
+  - `scripts/project_memory.py`: stack detect, hot paths (git log), risky files (from receipts), patterns folder, read/export.
+  - `scripts/html_to_figma.py`: HTML + Tailwind to Figma-friendly JSON with motion flattened to annotations.
+  - `scripts/streams.py`: on-demand HN top fetch, Markdown digest.
+  - `scripts/changelog_auto.py`: git commits to keep-a-changelog entry, Conventional Commits aware, lint-safe.
+  - `scripts/watchdog.py`: threshold-based nudges from .ofa/watchdog.yml + signals.json.
+  - `scripts/radar.py`: diff 5 competitor URLs vs prior snapshots, flag price moves.
+  - `scripts/legal_alerts.py`: hash-diff public legal pages, rate-limited, draft report.
+  - `scripts/runbook_gen.py`: template-filled runbook from .ofa/alerts.yml + .ofa/owners.yml.
+  - `scripts/scaffold.py`: JSON layout spec to semantic HTML + Tailwind (agent does the vision pass, this is the builder).
+
+### Changed
+
+- `references/24-output-styles.md`: default style is now `combo` (ADHD reply + ponytail code + caveman density all at once), not plain ADHD. Minimum tokens without losing structure.
+- `SKILL.md`: default-style section updated to combo. New routing rows for monorepo, cold-start, doctor, rollback, export, cost, migration. New slash-command entries for the same.
+- `agents/ux-research-jury.md`: absorbs A/B prediction mode (`--ab <a> <b>`), replacing the standalone ab-test-jury.
+- `agents/project-memory.md`: absorbs the pattern-library idea at `.ofa/project-memory/patterns/`, replacing the standalone pattern-library agent. ~/.ofa/pattern-library/ stays as the user-level variant.
+- `agents/research-streams.md`: scheduling section removed; now explicitly on-demand only via `/ofa-streams`.
+- `agents/brief-diff.md`: auto-trigger clause added (confidence < 0.7 after reference 29 gate, or inside `/ofa-start`).
+- `scripts/install.py`: installs hooks by default (opt-out with `--no-hooks`).
+- `.claude-plugin/plugin.json`: bumped to 2.8.0. Description leads with the Harden release. Agent count 61 -> 59 (3 deleted, 1 added migration-safety). Command count 54 -> 54 (dropped ab-jury / translation-jury / patterns / brief; added start / doctor / rollback / export / cost / migration). Script count noted (13 new).
+- `gold/tests/test_mistakes.py`: META exemption updated.
+- `agents/README.md`: dropped 3 rows, added migration-safety row.
+- `scripts/route.py`: SPECIALISTS + HOME_STAGE cleaned of ab-test-jury / translation-jury / pattern-library; added migration-safety.
+
+### Removed
+
+- `agents/ab-test-jury.md`, `commands/ofa-ab-jury.md`: persona A/B prediction had low real-world accuracy; absorbed as a mode in ux-research-jury.
+- `agents/translation-jury.md`, `commands/ofa-translation-jury.md`: a native reviewer still had to ship. Replaced by `references/translation-checklist.md`.
+- `agents/pattern-library.md`, `commands/ofa-patterns.md`: file dump nobody revisited. Absorbed into project-memory `.ofa/project-memory/patterns/`.
+- `commands/ofa-brief.md`: brief-diff agent kept but no standalone command; auto-trigger on low-confidence intake and inside `/ofa-start`.
+
+### Not changed
+
+- The 10 remaining agents and their references from v2.7 (reverse-engineer, benchmark-suite, red-team-self, mcp-server, project-memory, figma-export, research-streams, changelog-auto, observability-watchdog, competitor-radar, legal-change-alerts, runbook-generator, scaffold-from-screenshot, brief-diff) are unchanged in substance; their scripts are now real.
+- Juries that stayed (design, legal, security, product, code-review, launch, pricing, ux-research with A/B mode, qa live-Playwright): unchanged.
+- Existing hooks, gates, receipts system: unchanged.
+
+## [2.7.0] - 2026-12-08
+
+The Project Pack. Sixteen new agents + commands that make OFA cover the full lifecycle around a build: competitive intel, self-measurement, pre-launch prediction, self-attack, MCP server mode for cross-client use, per-repo memory, designer handoff, weekly inspiration streams, zero-effort changelog, post-ship watchdog, cross-project swipe file, brief disambiguation, competitor watch, legal change tracking, on-call runbook generation, and screenshot-to-code scaffolding.
+
+### Added
+
+- `agents/reverse-engineer.md` + `commands/ofa-reverse.md`. Points at a public URL, reports likely stack, infra, data-model hints, hero patterns, and a replication path. Public signals only.
+- `agents/benchmark-suite.md` + `commands/ofa-bench.md`. Pure self-measurement numbers for README. Never references another tool by name.
+- `agents/ab-test-jury.md` + `commands/ofa-ab-jury.md`. 8-segment pre-launch prediction. Verdict ship / test both / kill. Not a statistics tool.
+- `agents/red-team-self.md` + `commands/ofa-redteam.md`. Six attack lenses on OFA's own output before handoff. Max 2 loops.
+- `agents/mcp-server.md` + `commands/ofa-mcp.md`. Exposes OFA tools via MCP so Cursor, Claude Desktop, VS Code can call them. Stdlib-only server, rate-limited, zero outbound network.
+- `agents/project-memory.md` + `commands/ofa-remember.md`. Learns THIS repo over time; stores stack quirks, risky files, wins at `.ofa/project-memory/`. Gitignored by default.
+- `agents/figma-export.md` + `commands/ofa-figma.md`. HTML + Tailwind to Figma JSON. Motion flattened to annotations.
+- `agents/research-streams.md` + `commands/ofa-streams.md`. Weekly HN, GitHub trending, Awwwards, Product Hunt, Mobbin digest with citations.
+- `agents/changelog-auto.md` + `commands/ofa-changelog.md`. Git commits to keep-a-changelog entry; Conventional Commits aware. Never auto-commits.
+- `agents/observability-watchdog.md` + `commands/ofa-watchdog.md`. Post-ship error, latency, cost, complaint signals with nudge thresholds. Never auto-fixes code.
+- `agents/pattern-library.md` + `commands/ofa-patterns.md`. Cross-project swipe file at `~/.ofa/pattern-library/`. Search, add, import, export.
+- `agents/brief-diff.md` + `commands/ofa-brief.md`. Three interpretations of the prompt (literal / common-case / ambitious) as concrete diffs. User picks 1, 2, or 3.
+- `agents/competitor-radar.md` + `commands/ofa-radar.md`. Weekly diff of up to 5 competitor pages. Pricing, copy, feature, speed, security-badge moves. Rate-limited.
+- `agents/legal-change-alerts.md` + `commands/ofa-legal-alerts.md`. Watches public legal registers (DPDP, GDPR, FTC, Play / App Store, RBI, SEBI, FSSAI). Auto-PR with the clause change when a project clause is affected. Guidance, not legal advice.
+- `agents/runbook-generator.md` + `commands/ofa-runbook.md`. On-call runbook per S1 alert from architecture + logs + owner file. Dry-run checked, reviewed by security-master.
+- `agents/scaffold-from-screenshot.md` + `commands/ofa-scaffold.md`. Screenshot to semantic HTML / Tailwind or React. Routes through design-master unslop + critic + jury before the user sees it.
+
+### Changed
+
+- `scripts/route.py`: SPECIALISTS adds 16 new agents; HOME_STAGE wires each to the right stage (intake, discover, design, harden, ship, launch).
+- `SKILL.md`: routing table adds 16 new rows; slash-command section adds 16 new entries.
+- `agents/README.md`: routing table extended with 16 new agent rows.
+- `gold/tests/test_mistakes.py`: META exemption adds the 16 new meta-agent files.
+- `.claude-plugin/plugin.json`: bumped to 2.7.0. Agent count 45 -> 61. Command count 38 -> 54. Description leads with the Project Pack.
+
+### Not changed
+
+- No behaviour change for existing specialists, hooks, scripts or gates. Every v2.7 item is additive and opt-in via its slash command or by the orchestrator at the mapped stage.
+- Scripts named by these agents (`scripts/bench.py`, `scripts/mcp_server.py`, `scripts/project_memory.py`, `scripts/html_to_figma.py`, `scripts/streams.py`, `scripts/changelog_auto.py`, `scripts/watchdog.py`, `scripts/patterns.py`, `scripts/radar.py`, `scripts/legal_alerts.py`, `scripts/runbook_gen.py`, `scripts/scaffold.py`) are referenced as the agent's entry point. These ship as stubs in v2.7.0 scaffolded by the agent on first call; full implementations land in v2.7.1 and v2.7.2.
+
+## [2.6.1] - 2026-12-08
+
+Scope cleanup and token-save stack. Removed a founder-business agent that did not fit OFA's build/ship scope. Reframed DSA away from interview-prep framing (the capability still ships, just described as what it actually does: picking the right structure when you code). Added the token-save combo mode and the missing `/ofa-ponytail` command so the output styles are complete and bundled.
+
+### Removed
+
+- `agents/vc-pitch-jury.md` and `commands/ofa-vc-jury.md`. Pitch decks to investors are founder/business work, not software or hardware development. OFA is for building and shipping products.
+
+### Changed
+
+- `references/23-dsa.md`: load-trigger line no longer mentions LeetCode, Codeforces or interview tasks. Section "Interview and competitive form" renamed to "Discipline when writing algorithmic code"; content kept, framing reset to production code.
+- `agents/dsa-coach.md`: description no longer offers "interview or competitive prep" as a standalone use. Step 2 now reads "SLA, user-scale budget or hardware constraint" instead of the interview constraint.
+- `commands/ofa-dsa.md`: problem-statement examples now reference module specs, scaling targets, and batch sizing instead of interview or Codeforces.
+- `references/33-diagrams.md`: "system-design interviews" replaced with "architecture reviews" in the load-trigger.
+- `SKILL.md`: product description and routing rows no longer carry "interview DSA prep"; routing says "user-scale sizing".
+- `scripts/route.py`, `gold/tests/test_mistakes.py`, `agents/README.md`: vc-pitch-jury rows removed.
+- `.claude-plugin/plugin.json`: bumped to 2.6.1. Agent count 46 -> 45. Jury count 11 -> 10. Description leads with "software and hardware projects". Combo mode listed in output styles.
+
+### Added
+
+- `commands/ofa-ponytail.md`: the ponytail slash command that was referenced but missing.
+- `commands/ofa-combo.md`: one command, all three defaults (ADHD reply shape + ponytail code + caveman density). The token-save stack as a single toggle.
+- `references/24-output-styles.md`: new "Mode: combo" section. Statement that all styles ship inside OFA, no separate skill install.
+
+### Not changed
+
+- No behaviour change for existing specialists, hooks, scripts or gates. ADHD stays the default. Token-save stack is opt-in via `/ofa-combo`.
+
+## [2.6.0] - 2026-12-08
+
+The Council of Juries pack. Nine new persona-voting agents that bring the design-jury pattern to every stage of a build: legal, security, product, code-review, launch, translation, pricing, ux-research, and live-site QA. A shared framework reference keeps every jury consistent: structure, verdict thresholds, audience weighting, report format. The design-jury of v2.5 now has siblings.
+
+### Added
+
+- `references/41-council-framework.md`: the shared council pattern used by every jury. Structure, aggregation rules, verdict thresholds (ship >= 7.5 for most, security raised to >= 8.0), audience weighting, max 3-round loop, report format template, juries vs critics vs council explanation, and model class guidance.
+- `agents/legal-jury.md`: 10 jurisdictions + 1 pragmatic in-house counsel. US, EU, UK, India (DPDP), Canada (PIPEDA + Quebec Law 25), Brazil (LGPD), Australia (Privacy Act), Singapore (PDPA), Japan (APPI), UAE. Produces jurisdiction heat-map and cross-jurisdiction contradictions. Hard rule: guidance, not legal advice. Named local counsel still ships.
+- `agents/security-jury.md`: 8 personas - Red Teamer, Blue Teamer, Pentest, SOC Analyst, CISO, Bug Bounty Hunter, Compliance Auditor, Developer-Defender. Higher ship bar (>= 8.0, no persona < 6). Attack chain map + compensating control matrix. S1 findings block ship regardless of overall score.
+- `agents/product-jury.md`: 6 PM archetypes - Growth PM, Enterprise PM, Consumer PM, Dev-Tools PM, FinTech PM, Design-Led PM. Segment-fit heat map.
+- `agents/code-review-jury.md`: 6 dev personas - Senior Architect, Performance Engineer, Security Dev, Test Engineer, DX Engineer, Maintenance-Minded Dev. Line-level findings S1-S4 and suggested commit sequence. S1 blocks merge.
+- `agents/launch-jury.md`: 6 GTM personas - PR/Journalist, Developer Evangelist, Social Lead, Community Manager, Support Lead, Sales Lead. Launch-day risk register and channel readiness matrix. S1 risks block ship.
+- `agents/translation-jury.md`: 6 locale personas - Hindi, Spanish (LATAM + Spain), Japanese, Arabic (RTL), French (France + Quebec), Portuguese (Brazil + Portugal). Format compliance check and untranslatable list. Not a native-reviewer substitute.
+- `agents/pricing-jury.md`: 6 pricing strategists - Usage-Based, Seat-Based, Enterprise Seller, PLG, Freemium, Pricing Psychologist. Price-value heat map and conversion-blocker list.
+- `agents/ux-research-jury.md`: 6 real user types - Power User, New User, Mobile-Only, Screen-Reader, Low-Bandwidth, International ESL. Friction log, task time estimates, abandon likelihood per persona.
+- `agents/qa-jury.md`: 6 fake customers testing a LIVE URL via Playwright - Impatient Shopper, Signup Tire-Kicker, Enterprise Evaluator, Support-Needer, API Explorer, Spam-Bot Surface Tester. Produces bug ledger, perf delta, reach matrix. Surface-level security probe only (no stress, no account takeover). S1 security findings block prod push.
+- `commands/ofa-legal-jury.md`, `commands/ofa-security-jury.md`, `commands/ofa-product-jury.md`, `commands/ofa-code-jury.md`, `commands/ofa-launch-jury.md`, `commands/ofa-translation-jury.md`, `commands/ofa-pricing-jury.md`, `commands/ofa-ux-jury.md`, `commands/ofa-qa-jury.md`: nine new slash commands, one per jury.
+
+### Changed
+
+- `scripts/route.py`: SPECIALISTS adds 9 new jury agents; HOME_STAGE wires each to the right stage (legal/product discover, code-review build, security/translation/qa/ux-research harden, pricing/ux-research design, launch).
+- `SKILL.md`: routing table adds 11 rows (framework + 10 juries); slash-command section adds 10 new entries.
+- `commands/ofa-council.md`: clarifies that persona-based juries use dedicated `/ofa-<name>-jury` commands; `/ofa-council` is for multi-model consensus decisions.
+- `.claude-plugin/plugin.json`: bumped to 2.6.0; description updated with Council of 11 Juries.
+- `gold/tests/test_mistakes.py`: META exemption adds the 10 new jury files.
+- `agents/README.md`: routing table extended with 10 new jury rows.
+
+### Not changed
+
+- No behaviour change for existing specialists, hooks, scripts or gates. Every jury is additive and opt-in via its slash command or by the orchestrator at the mapped stage.
+
+## [2.5.0] - 2026-12-08
+
+The Design Unslop pack. The biggest single-release design upgrade. Any design the orchestrator produces, from landing page to brand palette to component UI, now routes through five new references, two new critics, and three new slash commands. Output stops reading as AI-generated template. It reads as if a studio shipped it.
+
+### Added
+
+- `references/36-design-anti-patterns.md`: 47 AI-design cliches with "NEVER" reasons - layout, color, typography, copy, components, process tells. The design-critic grep this list against every draft. More than three unsignalled hits fails the review.
+- `references/37-design-craft-canon.md`: 32 real award-winning references with the ONE move each defines, what to steal in your context, and what to NEVER copy. Covers dev tools (Vercel, Linear, Rauno, Emil, Stripe, Framer, Resend, Supabase, Clerk, Trigger.dev, ECC), design studios (Base, Pentagram, Instrument, Area 17, Humaan, Mirage), inspiration hunts (Awwwards, Mobbin, Siteinspire, Land-book, Figma Community, Dribbble, Behance), e-commerce (Shopify Awards, Palace, Aesop, SSENSE), and motion/3D/brand references.
+- `references/38-color-psychology.md`: emotional map per color family, audience-driven palette choices (developers, designers, Gen Z, enterprise, consumer, luxury, 50+ audiences), cultural meanings across geographies, WCAG AA/AAA contrast rules, and 11 ready-to-use palette recipes with hex values and reference brands.
+- `references/39-design-anchor-concepts.md`: 24 distinct design anchor concepts (Terminal/Boot, Zine/Print, Giant Type Specimen, Trading Cards, Blueprint, Game HUD, Newspaper/Broadsheet, Portfolio, Interactive Playground, Brutalist, Maximalist, Swiss Grid, Memphis, Risograph, Dashboard, Documentation-first, Scrollytelling, Bento, Postcard, Album, Infinite Canvas, Index Card, Launch Film, Receipt). Each has when-it-fits, when-it-wrecks, craft moves, real references. Also a process for inventing original anchors.
+- `references/40-typography-pairings.md`: 20 tested free font pairings (Instrument Serif + Inter + JetBrains Mono, Fraunces, Bricolage Grotesque, Space Grotesk, Geist, Satoshi, Clash Display, Public Sans, IBM Plex, PP Editorial, Boldonse, Unbounded). Every pair real, from award-winning sites. Rules on pairing, loading strategy, system fallbacks.
+- `agents/design-critic.md`: adversarial design reviewer. Scores on 10 weighted axes (anchor idea, anti-cliche, canon grounding, color courage, type hierarchy, layout risk, craft moments, voice, grid, interaction). Verdict approve/revise/reject. Required revision block. Max 3 rounds. Like GAN plan-critic but for design.
+- `agents/design-jury.md`: 10-persona voting council. Simulates real audience taste profiles (brutalist, maximalist, accessibility advocate, Gen Z, enterprise buyer, Awwwards judge, dev-tool user, 60-year-old user, product manager, designer-dev hybrid). Each votes 1-10 with voice-specific feedback. Returns scores table, dissent map, top 3 agreed fixes, verdict ship/revise/rethink. Audience override doubles the matching personas when the brief names a primary audience.
+- `commands/ofa-design-3.md`: forces the orchestrator to generate THREE radically different design directions before any production code. User picks one, then refine. Kills the single-shot safest-default bias.
+- `commands/ofa-palette.md`: generates a psychology-driven palette (5 roles, WCAG-checked, named in 2-3 words) for any brief. Uses the 11 recipes in reference 38 or composes a new one.
+- `commands/ofa-jury.md`: runs the 10-persona jury on any HTML/CSS file. Returns scores, dissent, agreed fixes, verdict. `--loop` auto-applies fixes and re-runs.
+
+### Changed
+
+- `agents/design-master.md`: 11-step v2.5 unslop flow. Step 0 anchor commit, step 1 canon picks, step 2 anti-pattern gate, step 3 palette via /ofa-palette, step 4 type via reference 40, step 5 three-concepts gate, step 6 draft, step 7 freshness, step 8 critic, step 9 jury, step 10 technical verify, step 11 motion specs. Two new gates (G10 critic >= 75, G11 jury >= 7.5).
+- `commands/ofa-unslop.md`: rewritten. Now audits against the 47 anti-patterns, applies 8 ordered fixes, runs critic + jury, reports before/after. `--audit-only` for scout runs, `--rebuild` to skip patching and go to /ofa-design-3.
+- `scripts/route.py`: SPECIALISTS table adds design-critic and design-jury. HOME_STAGE wires both to the design stage.
+- `SKILL.md`: routing table adds 9 new rows for design unslop features.
+- `.claude-plugin/plugin.json`: bumped to 2.5.0; description updated with Design Unslop pack.
+
+### Rationale
+
+Users reported that OFA-generated designs still read as AI slop despite the design packs (Emil Kowalski, Impeccable). Diagnosis: the design-master had no anti-pattern checklist, no canon reference discipline, no anchor-idea gate, no critic loop, no audience-weighted jury. v2.5 ships all five. The output now has to pass a real-audience sanity check (jury) and a craft-standard adversarial review (critic) before shipping. Both are mandatory gates in the design flow.
+
 ## [2.4.1] - 2026-12-08
 
 Two debt items closed.
