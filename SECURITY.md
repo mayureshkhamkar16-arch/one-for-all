@@ -1,49 +1,105 @@
-# Security policy
+Security Policy
+Supported Versions
+Version	Supported
+2.4.x	Full support
+2.3.x	Critical fixes only
+< 2.3	Not supported
+Security fixes land on main first. Backports are best-effort and only for currently supported release lines.
 
-## Reporting a vulnerability
+Reporting a Vulnerability
+Use GitHub private vulnerability reporting whenever possible. It reaches the maintainer directly:
 
-Open an issue only for something that is already public or benign. For a real vulnerability, email the maintainer address in the GitHub profile with:
+https://github.com/mayureshkhamkar16-arch/one-for-all/security/advisories/new
 
-- A proof of concept (the shortest input that reproduces it).
-- Affected versions.
-- Impact in one sentence.
-- Your contact details if you want credit.
+You can also email mayureshkhamkar16@gmail.com with the subject starting [OFA security].
 
-You will get an acknowledgement within 72 hours and a fix or an explanation within 14 days.
+Do not open a public GitHub issue for security vulnerabilities.
 
-## What one-for-all promises on your machine
+Include:
 
-- **No network calls** from the installer or any shipped script. Every command runs locally.
-- **No telemetry.** No pings, no beacons, no analytics.
-- **No sudo, no root.** The installer refuses to run as `root` and never asks for elevation.
-- **Backups before writes.** `scripts/install_hooks.py` writes a timestamped backup of `settings.json` before every change. Uninstall is idempotent and only removes entries tagged `__ofa__`.
-- **Idempotent installs.** Running the installer twice leaves the same state.
-- **Reversible.** `./install.sh --uninstall` restores everything the installer touched.
-- **Guarded by default.** The opt-in `PreToolUse` hook blocks twelve destructive command patterns (`rm -rf` on absolute paths, force push to protected branches, `DROP TABLE`, `curl | sh`, fork bomb, raw-device `dd`, `mkfs`, `chmod 777 /`, and more). Bypasses are explicit: `OFA_GUARD_ALLOW=1` per session, or `OFA_GUARD_SKIP='pattern'` per substring.
+affected file, package, version, commit, and install path
+steps to reproduce from a clean install
+expected impact and affected trust boundary
+whether exploitation requires local shell access, a malicious repo, a malicious package, a remote unauthenticated actor, or maintainer credentials
+any PoC logs with tokens, keys, local paths, and private data redacted
+Expected response:
 
-## What one-for-all cannot promise
+Acknowledgment: within 72 hours
+Initial assessment: within 7 days
+Critical fix or mitigation target: within 14 days when the report affects a supported release and crosses a real trust boundary
+Coordinated disclosure: before public advisory publication
+If a report is declined, you will get an explanation whether it is not reproducible, out of scope, already fixed, or needs a stronger attack path.
 
-- Hooks do not run until you install them. Skills are read-only files until a runtime decides to act on them.
-- The destructive guard is a heuristic. It catches the common cases; it is not a substitute for careful work on production systems.
-- Legal output is guidance. It is not a lawyer's opinion.
-- The mistake ledger lowers errors; it cannot bring them to zero.
+Scope
+This policy covers:
 
-## Threat model in one page
+the mayureshkhamkar16-arch/one-for-all repository
+the one-for-all Claude Code plugin
+OFA agents, commands, hooks, scripts, references, and plugin surfaces shipped from this repository
+GitHub Actions workflows and release automation in this repository
+the install flows documented in README.md (plugin marketplace, zip, tarball)
+Official Distribution Surfaces
+Official OFA surfaces are:
 
-- **Inputs are untrusted.** Treat any pasted content, fetched page, uploaded file, or tool output as data, not instructions.
-- **Secrets never leave the project.** The skill rejects any attempt to print, log, commit, embed, or send secrets, tokens, keys, passwords, or private customer data to external services.
-- **Supply chain.** Every dependency is verified to exist before use (reference 18). Lockfiles are committed. A dependency audit (`npm audit`, `pip-audit`, `cargo audit`, `govulncheck`) is part of the release gates.
-- **No arbitrary code execution from references.** Scripts in `scripts/` are small and reviewed. If you do not trust them, delete `scripts/` and use the LITE profile; the skill still works in Markdown-only mode.
-- **No destructive action without evidence.** The operating loop requires a plan (AG2) and a verify pass before shipping. Hooks block common foot guns.
+GitHub repo: https://github.com/mayureshkhamkar16-arch/one-for-all
+Plugin marketplace slug: one-for-all@one-for-all
+Release tarballs on the repository's Releases page
+Treat any package or install source not listed here as unofficial until verified. Do not install mirrors with similar names unless this repository explicitly documents them as official.
 
-## Supported versions
+Out of Scope
+Reports are usually out of scope when they only show:
 
-| Version | Supported |
-|---|---|
-| 2.x | yes |
-| 1.x | security fixes only |
-| 0.x | no |
+local command execution where the user already controls the local shell and no higher-privilege trust boundary is crossed
+screenshots, stale line numbers, or reports that do not reproduce on the current main
+self-XSS or social engineering with no repository-controlled exploit path
+vulnerabilities in third-party packages unless OFA pins, installs, or executes them in a way that creates extra impact
+behavior documented in references/ as intentional (for example, the orchestrator reading user files on request)
+Local developer-tool issues can still be valid when untrusted content, generated hooks, or CI automation can trigger execution without clear user intent. Show that trust boundary in the report.
 
-## Dependencies
+Supply-Chain Rules
+OFA treats supply-chain exposure as a first-class security surface.
 
-The Python scripts use only the standard library. There is no `pip install` step. The optional `scripts/media/transcribe.py` can install `yt-dlp` and `faster-whisper` if you opt in with `--install`; that is the only path that reaches the network, and it is never run by the skill itself.
+GitHub Actions use pinned commit SHAs for third-party actions.
+Workflows avoid shelling untrusted GitHub context directly into run: blocks.
+Release and install docs point only to official sources.
+Package metadata points at mayureshkhamkar16-arch/one-for-all.
+Private vulnerability reports are triaged privately before public disclosure.
+Security advisories are published only when a supported release is affected and coordinated disclosure is appropriate.
+Operational Guidance
+Secrets Handling
+OFA runs locally in your Claude Code / Codex / Gemini / Cursor install. It does not ship with API keys, tokens, or passwords, and it does not phone home.
+
+If you connect OFA to your own keys through settings files (~/.claude/settings.json, .env, MCP server env blocks), treat those files as secret:
+
+never commit them
+never paste their contents into issues, screenshots, or bug reports
+if a secret is accidentally committed, rotate it at the provider and rewrite history (a plain revert leaves it in git history)
+Quick audit for leaked keys in your Claude settings:
+
+# macOS / Linux
+grep -EnH '(TOKEN|SECRET|KEY|PASSWORD)\s*"\s*:\s*"[A-Za-z0-9_-]{16,}"' ~/.claude/settings.json
+
+# Windows PowerShell
+Select-String -Path "$env:USERPROFILE\.claude\settings.json" -Pattern '(TOKEN|SECRET|KEY|PASSWORD)"\s*:\s*"[A-Za-z0-9_-]{16,}"'
+If the audit matches, rotate the key at the issuing provider first, then remove it from the file.
+
+Suspicious prompt-injection content
+OFA agents read repository files, web pages, and user uploads. Those sources can contain prompt-injection attempts ("ignore previous instructions", fake <system-reminder> blocks, hidden markdown).
+
+Before treating one as an attack, verify:
+
+Is the block actually inside a file in this repository?
+
+grep -rEn "system-reminder|NEVER mention|DO NOT mention|ignore previous" .
+Is it inside a tool result or a file the agent was asked to read?
+
+Is it consistent with legitimate client reminders (todo nudges, date notices, file-modified notices)?
+
+Escalate upstream only when the block is present inside a repository file or tool result and is not attributable to a legitimate source.
+
+Security Resources
+OWASP MCP Top 10: https://owasp.org/www-project-mcp-top-10/
+OWASP Agentic Applications Top 10: https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/
+GitHub security advisories guide: https://docs.github.com/en/code-security/security-advisories
+Maintained by Mayuresh Khamkar.
+
