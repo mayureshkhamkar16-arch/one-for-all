@@ -1,0 +1,9 @@
+# Classify installers as vendored so GitHub Languages bar stays clean
+install.ps1 linguist-vendored
+quick-install.sh linguist-vendored
+
+# Classify reference docs and generated agent files as documentation
+references/** linguist-documentation
+dist/** linguist-documentation
+agents/** linguist-documentation
+commands/** linguist-documentation

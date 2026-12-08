@@ -166,11 +166,12 @@ See [INSTALL.md](INSTALL.md) for the eight runtime sections, hook toggles, and t
 
 ## Security promises
 
-- No network calls during install.
-- No telemetry at run time.
+- Zero dependencies - standard library only, no `node_modules`, no `pip install`, no venv.
+- No telemetry at run time - nothing phones home.
 - No root execution unless `OFA_ALLOW_ROOT=1` is set.
 - Destructive commands guarded by a PreToolUse hook.
 - Credentials never written to logs.
+- Quick-install scripts fetch the repo tarball from GitHub once, then run offline. Audit the two files (`quick-install.sh`, `install.ps1`) before running; they are short.
 
 Full threat model: [SECURITY.md](SECURITY.md).
 
