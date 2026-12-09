@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "note": "Hub components a profile can turn on. Paths are relative to the one-for-all skill root. 'install' says where ofa.py apply copies the component for a real Claude Code / Codex setup.",
+  "components": {
+    "agents": {
+      "role": "Field subagent specs (single source in agents/*.md; exported to dist/ per harness).",
+      "source": "agents",
+      "export": "scripts/export_agents.py",
+      "install": {"claude": "~/.claude/agents", "codex": "~/.codex/agents"}
+    },
+    "hooks": {
+      "role": "Runtime hooks: secrets block, gate enforcement, cost/context log, session save.",
+      "source": "hooks/hooks.json",
+      "scripts": "scripts/hooks",
+      "install": {"claude": "~/.claude/hooks"}
+    },
+    "rules": {
+      "role": "Per-language coding rules loaded when the task touches that language.",
+      "source": "rules",
+      "registry": "rules/registry.json",
+      "install": {"claude": "~/.claude/rules", "codex": "AGENTS.md include"}
+    },
+    "dist-claude": {"role": "Claude Code subagents (Markdown + YAML).", "source": "dist/claude-agents", "install": {"claude": "~/.claude/agents"}},
+    "dist-codex": {"role": "Codex custom agents (TOML).", "source": "dist/codex-agents", "install": {"codex": "~/.codex/agents"}},
+    "dist-gemini": {"role": "Gemini CLI agents (generated on demand).", "source": "dist/gemini-agents", "optional": true, "generate": "scripts/export_agents.py --gemini dist/gemini-agents", "install": {"gemini": ".gemini/agents"}},
+    "dist-copilot": {"role": "GitHub Copilot agents (generated on demand).", "source": "dist/copilot-agents", "optional": true, "generate": "scripts/export_agents.py --copilot dist/copilot-agents", "install": {"copilot": ".github/agents"}}
+  }
+}

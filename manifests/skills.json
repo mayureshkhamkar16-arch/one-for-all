@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "note": "Catalog of every installable unit in the one-for-all suite. The hub is this skill; fields are separate .skill packages; bundled fields live inside the hub. ofa.py reads this file; do not hand-edit counts, run scripts/ofa.py audit to refresh them.",
+  "hub": {
+    "id": "one-for-all",
+    "title": "one-for-all orchestrator",
+    "kind": "hub",
+    "role": "Runs the pipeline (intake, plan, waves, gates, jury, customer panel, ship, learn) and routes each field to one skill.",
+    "components": ["agents", "hooks", "rules", "dist-claude", "dist-codex", "dist-gemini", "dist-copilot"]
+  },
+  "skills": [
+    {"id": "prompt-forge", "kind": "field", "role": "Refines any request into a model-specific prompt. Runs first on every request.", "requires": []},
+    {"id": "design-master", "kind": "field", "role": "UI, web-motion, web-3d, creative. Design, redesign, review, motion and 3D.", "requires": []},
+    {"id": "architecture-master", "kind": "field", "role": "System design, code craft, backend and data engineering.", "requires": []},
+    {"id": "security-master", "kind": "field", "role": "AppSec, LLM security, incident response, learning labs.", "requires": []},
+    {"id": "seo-playbook", "kind": "field", "role": "Technical SEO, AI search (GEO/AEO), local and e-commerce SEO, growth.", "requires": []},
+    {"id": "legal-master", "kind": "field", "role": "India-first plus all-country compliance packs. Not legal advice.", "requires": []},
+    {"id": "docs-master", "kind": "field", "role": "SDLC docs, diagrams (UML, DFD, C4), academic synopsis and project report.", "requires": []},
+    {"id": "dsa-master", "kind": "field", "role": "Data structures and algorithms coach and solver.", "requires": []},
+    {"id": "motion-director", "kind": "field", "role": "Finished videos from an idea: motion graphics, 3D, reel edit.", "requires": []},
+    {"id": "qa-perf-a11y-master", "kind": "field", "role": "QA, performance, accessibility, load testing, CI gates.", "requires": []},
+    {"id": "devops-master", "kind": "field", "role": "CI/CD, deployment, Docker, hosting, DNS/TLS, IaC, monitoring.", "requires": []},
+    {"id": "ecommerce-master", "kind": "field", "role": "Store engineering, payments, inventory, order state machine, India-first.", "requires": []}
+  ],
+  "bundled": [
+    {"id": "mobile-master", "in": "one-for-all", "ref": "references/domains/mobile-apps.md", "agent": "agents/mobile-master.md"},
+    {"id": "ai-engineering-master", "in": "one-for-all", "ref": "references/domains/ai-engineering.md", "agent": "agents/ai-engineering-master.md"},
+    {"id": "hardware-master", "in": "one-for-all", "ref": "references/domains/hardware-firmware.md", "agent": "agents/hardware-master.md"}
+  ]
+}

@@ -4,14 +4,14 @@
   responsive_lint.py PATH [PATH ...] [--fail-on error|warn|never] [--ignore RL-03,RL-12] [--json]
 
 Scans .html .htm .css .scss .sass .less .js .jsx .ts .tsx .vue .svelte .php files. It checks SOURCE patterns that commonly
-break layouts on some devices (references/15-universal-contracts.md UC-01). It cannot see computed layout: pair it with the
+break layouts on some devices (the universal contracts, UC-01). It cannot see computed layout: pair it with the
 Playwright viewport sweep (qa-perf-a11y-master). Exit: 0 ok · 1 findings at/above --fail-on (default error) · 2 usage.
 
 RL-01 error  HTML page without viewport meta            RL-08 warn  overflow-x:hidden on html/body (masks overflow bugs)
 RL-02 error  viewport blocks zoom (user-scalable=no,    RL-09 warn  <img>/<iframe>/<video> without width+height/aspect
              maximum-scale<5)                           RL-10 warn  backdrop-filter without -webkit- prefix (plain CSS)
 RL-03 warn   100vh without dvh/svh alternative          RL-11 warn  fixed bottom bar without safe-area env()
-RL-04 error  width:100vw (horizontal-scroll bug)        RL-12 warn  inline style attribute (project rule: Tailwind only)
+RL-04 error  width:100vw (horizontal-scroll bug)        RL-12 warn  static inline style attribute (prefer your styling system)
 RL-05 warn   fixed px width > 360 (not max-/min-)       RL-13 warn  userAgent sniffing (use feature detection)
 RL-06 warn   :hover rules not gated by (hover:hover)    RL-14 warn  html/body font-size in px (blocks user text scaling)
 RL-07 warn   input/select/textarea font-size < 16px (iOS zoom-on-focus)
@@ -110,7 +110,7 @@ def lint_text(path, raw):
                 add("RL-09", m.start(), f"<{m.group(1).lower()}> without width+height (or aspect-ratio) causes layout shift")
         for m in re.finditer(r"\sstyle\s*=\s*(\"[^\"]*\"|'[^']*'|\{\{)", t):
             if not re.match(r"\s*style\s*=\s*[\"']\s*--", m.group(0)):
-                add("RL-12", m.start(), "inline style attribute - use Tailwind utilities / classes (owner rule)")
+                add("RL-12", m.start(), "static inline style attribute - prefer your styling system (classes, modules, tokens); runtime values are fine")
     if re.search(r"navigator\s*\.\s*userAgent|\buser-agent\b.*sniff", t):
         m = re.search(r"navigator\s*\.\s*userAgent", t)
         if m:

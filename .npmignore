@@ -1,0 +1,4 @@
+node_modules/
+.ofa/
+*.log
+__pycache__/

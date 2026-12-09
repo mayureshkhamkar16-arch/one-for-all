@@ -37,35 +37,35 @@ INTAKE  → ROUTE → [DISCOVER] → [DESIGN] → [BUILD] → [HARDEN] → [SHIP
 ## OF-04 File ownership (prevents clobbering)
 | Agent | Owns |
 |---|---|
-| design-master | tokens, theme CSS, layout/components markup & styles |
-| lenisap-bits / motion-master (web) | animation modules (`src/motion/**`), scroll setup; motion-master also video projects |
-| creative-studio | creative assets/specs (outside app source) |
-| backend-data-master | `src/server|api|lib|db/**`, migrations, queue workers |
+| design-master | tokens, theme CSS, layout and component markup and styles; animation modules (`src/motion/**`) and scroll setup; creative assets and specs (outside app source) |
+| motion-director | video projects and exports |
+| architecture-master | `src/server|api|lib|db/**`, migrations, queue workers, `docs/ARCHITECTURE.md` |
 | ecommerce-master | cart/checkout/payment/order modules (calls backend contracts), catalogue data |
 | security-master | security config (headers, CSP, rate-limit policy files), reviews; patches via PR-style suggestions to owners unless HARDEN/INCIDENT |
 | devops-master | CI/CD, Dockerfile, infra, env templates, monitoring |
 | qa-perf-a11y-master | `tests/**`, `qa/**`, budgets; reports a11y/perf defects to owners |
 | seo-playbook | metadata, sitemap/robots, schema, redirects (via owners for templates) |
-| docs-master | `docs/**` |
-| legal-compliance | policy/legal pages content, consent text |
+| docs-master | `docs/**`, college documents (synopsis, report, UML) |
+| dsa-master | algorithm files, test generators, complexity notes |
+| legal-master | policy/legal pages content, consent text |
 | prompt-forge | prompt/system-prompt files |
 Overlap → the owner edits; others send `needs`. Same-file collisions are resolved by running owners in different waves.
 
 ## OF-05 Stage content (what runs when)
 | Stage | Agents (typical) | Output |
 |---|---|---|
-| intake | orchestrator | context packet, risk list, assumption list |
+| intake | orchestrator, prompt-forge (always) | refined brief `.ofa/brief.md`, context packet, risk list, assumption list |
 | discover | security (threat model), legal, docs (PRD/ERD/law register), research | requirements, threat model, compliance list |
-| design | design, lenisap-bits/motion, creative | tokens, components, motion spec w/ reduced-motion + device tiers |
-| build | backend, ecommerce, prompt-forge | working code, APIs, DB, payments, tests-first for money/auth |
+| design | design-master (ui, web-motion, web-3d, creative areas), architecture-master (decisions), motion-director (video) | tokens, components, motion spec with reduced-motion and device tiers, decision log |
+| build | architecture-master (backend-data area), ecommerce, dsa-master, mobile, ai-engineering, hardware | working code, APIs, DB, payments, tests-first for money/auth |
 | harden | qa-perf-a11y, security (gate), seo, legal (gate) | test results, a11y/perf/device matrix, vuln fixes, SEO/legal checks |
 | ship | devops | CI/CD, env, deploy, rollback proof, monitoring |
 | launch | docs (launch checklist), seo (GSC/sitemaps), qa (prod smoke), orchestrator ledger | go/no-go + runbook |
 
 ## OF-06 Modes
 - **BUILD / UPGRADE / AUDIT / GUIDE / RESEARCH**: as in SKILL.md.
-- **HARDEN** ("hacker se bachana", "secure karo", rate limiting): security leads → backend (authz, validation, rate limits) → qa (security regression + device/a11y/perf non-regression) → devops (WAF, headers, backups, alerts). Output includes a residual-risk list.
-- **INCIDENT** (site hacked/defaced/malware/credential leak): `security-master` runs **alone first**: isolate (maintenance mode/WAF block), preserve evidence (copy logs/files read-only before cleaning), identify entry point, rotate **all** secrets (DB, admin, API, deploy keys, salts), restore from clean backup or rebuild, patch root cause, scan for persistence (cron, `.htaccess`, backdoors, rogue admin users), then devops redeploys, legal-compliance checks reporting duties (CERT-In 6-hour rule - verify current text via UC-03), qa re-verifies. Never delete evidence first.
+- **HARDEN** ("protect my site from attackers", "secure this", rate limiting): security leads → backend (authz, validation, rate limits) → qa (security regression + device/a11y/perf non-regression) → devops (WAF, headers, backups, alerts). Output includes a residual-risk list.
+- **INCIDENT** (site hacked/defaced/malware/credential leak): `security-master` runs **alone first**: isolate (maintenance mode/WAF block), preserve evidence (copy logs/files read-only before cleaning), identify entry point, rotate **all** secrets (DB, admin, API, deploy keys, salts), restore from clean backup or rebuild, patch root cause, scan for persistence (cron, `.htaccess`, backdoors, rogue admin users), then devops redeploys, legal-master checks reporting duties (CERT-In 6-hour rule - verify current text via UC-03), qa re-verifies. Never delete evidence first.
 
 ## OF-07 Failure handling
 Agent timeout/partial → re-run once with narrower scope; still partial → mark `partial`, list gaps in final. Missing skill → router fallback file, say so. Conflicting agents → UC-06 priority, log decision. Tool unavailable (e.g. no browser) → mark gate "not executed", never "pass".

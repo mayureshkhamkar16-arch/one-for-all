@@ -33,29 +33,8 @@ class MistakesTests(unittest.TestCase):
             self.assertEqual(run(d, "add", "--domain", "../x", "--title", "t").returncode, 2)
 
     def test_every_agent_has_ledger_domains_and_seed_files(self):
-        # Meta-agents (pure orchestration, routing, planning, consensus, reviewing)
-        # do not own a domain ledger; only domain specialists do.
-        META = {
-            "README.md", "orchestrator.md", "model-router.md",
-            "plan-generator.md", "plan-critic.md", "plan-evaluator.md", "council.md",
-            "diagram-maker.md", "archify.md", "understand-anything.md",
-            "build-error-resolver.md", "unslop.md", "brag.md", "dsa-coach.md",
-            "design-critic.md", "design-jury.md",
-            "legal-jury.md", "security-jury.md", "product-jury.md",
-            "code-review-jury.md", "launch-jury.md", "translation-jury.md",
-            "pricing-jury.md", "ux-research-jury.md",
-            "qa-jury.md",
-            "reverse-engineer.md", "benchmark-suite.md",
-            "red-team-self.md", "mcp-server.md", "project-memory.md",
-            "figma-export.md", "research-streams.md", "changelog-auto.md",
-            "observability-watchdog.md", "brief-diff.md",
-            "competitor-radar.md", "legal-change-alerts.md",
-            "runbook-generator.md", "scaffold-from-screenshot.md",
-            "migration-safety.md",
-            "integrations.md", "offline-mode.md", "visual-receipts.md",
-        }
         for f in (ROOT / "agents").glob("*.md"):
-            if f.name in META:
+            if f.name in ("README.md", "orchestrator.md"):
                 continue
             text = f.read_text(encoding="utf-8")
             self.assertIn("**Ledger domains:**", text, f.name)

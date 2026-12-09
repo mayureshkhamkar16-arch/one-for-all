@@ -1,64 +1,51 @@
 # 10: Registry, Coverage Map & Gap-Fill (how this skill extends itself)
 
-## 1. What's inside (domain references = the owner's own skills, preserved intact)
-| File | Origin | Covers |
-|---|---|---|
-| domains/design.md | skill `design` | 3D (R3F), Motion/Framer, mobile animation, Lottie/Rive, native CSS motion, typography, color (evidence vs folk), transitions, library matrix, device-support checklist, WCAG 2.2 deep dive |
-| domains/graphics.md | skill `graphics` | 2026 visual trends, typography trends, color grading, social/print specs, sector-fit, restraint |
-| domains/lenisap-bits.md | skill `lenisap-bits` (standalone, superseded; kept as fallback) | GSAP core/ScrollTrigger/SplitText/plugins, GSAP+React, Lenis, React Bits, state mgmt (server vs client), device support |
-| domains/motion-design-pro.md (+ -refs/) | skill `motion-design-pro` | Remotion prompt-to-MP4, GSAP motion, FFmpeg export, scene blueprints, visual effects |
-| domains/security.md | skill `security` | OWASP 2025, auth, sessions/CSRF, injection, validation, headers, rate limiting, secrets, DB safety, supply chain, legal/privacy |
-| domains/backend-architecture.md | skill `backend-architecture` | architecture choice, REST design, caching, queues, observability |
-| domains/database.md | skill `database` | SQL vs NoSQL, keys, normalization, JSONB, indexing, audit/soft delete, multi-tenancy, migrations |
-| domains/devops-deployment.md | skill `devops-deployment` | CI stages, environments, deployment patterns, rollback, DevSecOps, failure modes |
-| domains/seo-master.md | skill `seo-master` | technical/on-page/schema SEO, AEO/GEO, international, audit checklist |
-| domains/ecommerce.md | skill `ecommerce` | payments/PCI, checkout UX, inventory concurrency, order state machine, cart/catalog model |
-| domains/sdlc-docs.md | skill `sdlc-docs` | BRD/PRD/SRS, C4, ADR, test cases, test automation tooling, transactional email |
-Do not edit these casually; improve them through the learning loop (08) with dated notes, or replace a section when a verified fact changes.
+## 1. What lives where (one skill per field)
+This skill is a thin hub. Field knowledge lives in the field skills; the hub keeps the lifecycle checklists (01a to 01d), the pipeline, the gates and a few domains that have no field skill yet.
 
-## 1b. Specialist skills (separate, installed alongside; auto-routed by scripts/route.py; router doc 13)
-| Skill | Covers | Light version inside this skill |
+| Field | Skill (areas) | Related hub domain notes |
 |---|---|---|
-| security-master | threat model, OWASP 2025, rate limiting, headers/CSP, secrets, incident response | domains/security.md |
-| legal-compliance | DPDP, IT/CERT-In, consumer rules, dark patterns, Legal Metrology, FSSAI, GST, export | 09 |
-| backend-data-master | APIs, Postgres/MySQL, migrations, queues, caching, observability | domains/backend-architecture.md, domains/database.md |
-| ecommerce-master | catalogue, cart, checkout, Razorpay/COD/UPI, inventory, orders | domains/ecommerce.md |
-| design-master | UX/UI, tokens, components, responsive system | domains/design.md |
-| devops-master | CI/CD, hosting, DNS/TLS/WAF, rollback, backups | domains/devops-deployment.md |
-| qa-perf-a11y-master | tests, WCAG 2.2, CWV, load, device matrix, release QA | 01c, 01d |
-| seo-playbook | evidence-graded SEO engine, 2026 trends, change catalogue, audit scripts | domains/seo-master.md |
-| docs-master | docs, diagrams, wiring, law register, mistake checklist | domains/sdlc-docs.md, 09 |
-| motion-master | motion-graphics video pipeline | domains/motion-design-pro.md, 06 |
-| prompt-forge | prompts for any AI, per-model adapters, linter | none |
-| creative-studio | static creatives + realistic image-AI prompts | domains/graphics.md |
-| lenisap-bits | GSAP/Lenis/React Bits web motion | domains/lenisap-bits.md |
-Agent specs: `agents/`. Consistency gate after every change: `python3 scripts/check_suite.py`.
+| Design (UI, motion, 3D, creatives) | `design-master` (ui, web-motion, web-3d, creative) | none |
+| Architecture and backend | `architecture-master` (craft, backend-data) | none |
+| Security | `security-master` (appsec, llm, learning) | none |
+| SEO and growth | `seo-playbook` (seo, growth) | none |
+| Legal and compliance | `legal-master` (india, global) | legal-master:references/global/payments-tax-global.md |
+| Documents and diagrams | `docs-master` (core, academic) | none |
+| Data structures and algorithms | `dsa-master` | none |
+| Video | `motion-director` | none |
+| Prompts | `prompt-forge` | none |
+| QA, DevOps, e-commerce | `qa-perf-a11y-master`, `devops-master`, `ecommerce-master` | `domains/devops-deployment.md`, `domains/ecommerce.md` |
+| Mobile, AI engineering, hardware | bundled agents | `domains/mobile-apps.md`, `domains/ai-engineering.md`, `domains/hardware-firmware.md` |
+
+Improve field references through the learning loop (08) with dated notes, or replace a section when a verified fact changes. Agent specs: `agents/`. Consistency gate after every change: `python3 scripts/check_suite.py`.
 
 ## 2. Coverage map (topic -> where it lives)
-| Topic | Primary location | Notes |
+| Topic | Primary location | Deep detail |
 |---|---|---|
-| Planning, scope, personas, IA | 01a §1-2, 02 | + sdlc-docs templates |
-| Design system, UI states, forms | 01a §3, 05 | + design.md |
-| Psychology/PNS/color/culture | 04 | + design.md Part 7 |
-| Frontend engineering | 01a §4, 12 | + lenisap-bits Part 9-10 |
-| Content/UX writing | 01a §5, 04-S3 | + design:ux-copy skill |
-| Media pipeline | 01a §6 | |
-| Motion/3D/SFX | 06 | + lenisap-bits, design.md, motion-design-pro |
-| Backend/API/DB | 01b §7-8, 10 | + backend-architecture, database |
-| Rate limiting & bot defense | 01b §9 | + security Part 6 |
-| Auth/security | 01b §11-12 | + security.md |
-| Realtime/WebRTC, files, messaging, payments, AI features | 01b §13-17 | + ecommerce, sdlc-docs 6C |
-| Performance | 01c §18 | |
-| SEO + AI search + local | 01c §19-23 | + seo-master |
-| Accessibility, i18n, PWA | 01c §24-26 | + design.md Part 11 |
-| Testing/QA | 01d §27 | + sdlc-docs 5, 6B |
-| Git/quality, DevOps, observability | 01d §28-30 | + devops-deployment |
-| Legal/privacy/compliance | 01d §31, 09 | + security Part 12 |
-| Analytics/CRO | 01d §32 | |
-| Docs/handoff, launch, maintenance, agency | 01d §33-37 | |
-| PHP/MySQL/WordPress/Hostinger/React/Next specifics | 12 | |
+| Planning, scope, personas, IA | 01a section 1-2, 02 | docs-master |
+| Design system, UI states, forms | 01a section 3 | design-master ui area |
+| Psychology, PNS, colour, culture | design-master ui/21 | design-master ui area |
+| Frontend engineering | 01a section 4, 12 | design-master web-motion area |
+| Content and UX writing | 01a section 5 | design:ux-copy plugin skill |
+| Media pipeline | 01a section 6 | |
+| Motion, 3D, SFX | design-master web-motion and web-3d areas | motion-director for video |
+| Backend, API, DB | 01b section 7-8, 10 | architecture-master |
+| Rate limiting and bot defence | 01b section 9 | security-master appsec area |
+| Auth and security | 01b section 11-12 | security-master |
+| Realtime, files, messaging, payments, AI features | 01b section 13-17 | architecture-master, ecommerce-master, security-master llm area |
+| Performance | 01c section 18 | qa-perf-a11y-master |
+| SEO, AI search, local | 01c section 19-23 | seo-playbook |
+| Accessibility, i18n, PWA | 01c section 24-26 | design-master ui/09, qa-perf-a11y-master |
+| Testing and QA | 01d section 27 | qa-perf-a11y-master, docs-master core |
+| Git, DevOps, observability | 01d section 28-30 | devops-master |
+| Legal, privacy, compliance | 01d section 31 | legal-master |
+| Analytics and CRO | 01d section 32 | seo-playbook growth area |
+| Docs, handoff, launch, maintenance, agency | 01d section 33-37 | docs-master |
+| College documents (synopsis, report, UML) | docs-master academic area | |
+| Algorithms and data structures | dsa-master | |
+| PHP, MySQL, WordPress, Hostinger, React, Next specifics | 12 | |
 | Research, learning, metacognition | 07, 08, 03 | |
-| Any specialist domain | 13 (router) + 14 (flow) + 15 (contracts) | specialist skills via agents/ |
+| Any specialist domain | 13 (router), 14 (flow), 15 (contracts) | agents/ |
 
 ## 3. Known gaps to keep an eye on (fill when a project needs them)
 Native mobile apps (React Native/Flutter store releases) · data/ML pipelines · game development · desktop apps (Electron/Tauri) · CMS-specific deep dives (Shopify Liquid, headless CMS modelling) · payment-gateway-specific SDK recipes (Razorpay/Stripe/PayU/Cashfree) · ERP/accounting integrations (Tally, Zoho) · logistics APIs (Shiprocket, Delhivery) · WhatsApp Business API recipes · video/streaming infra · accessibility audits with real assistive-tech test scripts · cloud-specific (AWS/GCP/Azure) hardening. Build these as new reference files or separate skills when first needed.

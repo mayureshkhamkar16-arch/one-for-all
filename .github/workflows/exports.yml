@@ -1,0 +1,13 @@
+name: exports-current
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: dist agents match agents/ sources
+        run: python3 scripts/export_agents.py --check
+      - name: instincts match the ledger
+        run: python3 scripts/instincts.py --check

@@ -1,0 +1,34 @@
+{
+  "name": "one-for-all-suite",
+  "version": "2.0.0",
+  "description": "one-for-all: a thin orchestrator skill plus field skills for any software or hardware project. CLI installs agents, hooks and rules for Claude Code, Codex, Gemini and Copilot.",
+  "type": "module",
+  "bin": {
+    "one-for-all": "bin/cli.mjs"
+  },
+  "files": [
+    "bin/",
+    "scripts/",
+    "manifests/",
+    "hooks/",
+    "rules/",
+    "agents/",
+    "dist/",
+    "references/",
+    "templates/",
+    "knowledge/",
+    "gold/",
+    "SKILL.md",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "doctor": "node bin/cli.mjs doctor",
+    "test": "python3 -m unittest discover -s gold/tests"
+  },
+  "keywords": ["claude-code", "codex", "agents", "skills", "orchestrator", "ai", "cli"],
+  "license": "MIT"
+}

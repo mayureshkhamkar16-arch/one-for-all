@@ -49,21 +49,19 @@ class RouterTests(unittest.TestCase):
     CASES = {
         "ship an ios and android app with flutter to the app store": "mobile-master",
         "add a rag chatbot with evals and pgvector": "ai-engineering-master",
-        "design aws architecture with terraform and cut cloud cost": "cloud-finops-master",
+        "design aws architecture with terraform and cut cloud cost": "architecture-master",
         "esp32 firmware and pcb schematic in kicad": "hardware-master",
-        "email lifecycle, ab test experiments and localization": "growth-master",
-        "build a realtime voice agent with twilio": "voice-agent-master",
+        "email lifecycle, ab test experiments and localization": "seo-playbook",
     }
 
     def test_new_specialists_route(self):
         for text, sid in self.CASES.items():
             self.assertIn(sid, RT.plan(text)["specialists"], text)
 
-    def test_new_specialists_are_bundled(self):
-        for sid in self.CASES.values():
-            self.assertIn(sid, RT.BUNDLED)
-            self.assertTrue((ROOT / "agents" / f"{sid}.md").is_file())
-            self.assertTrue((ROOT / RT.SPECIALISTS[sid][2].split(" ")[0]).is_file())
+    def test_bundled_specialists_have_agent_and_domain_file(self):
+        for sid in RT.BUNDLED:
+            self.assertTrue((ROOT / "agents" / f"{sid}.md").is_file(), sid)
+            self.assertTrue((ROOT / RT.SPECIALISTS[sid][2].split(" ")[0]).is_file(), sid)
 
 
 if __name__ == "__main__":

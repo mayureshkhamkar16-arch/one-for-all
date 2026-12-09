@@ -36,3 +36,27 @@ Transcripts contain errors. Echo back numbers, product names and homophones befo
 ## Quality check
 
 The refined prompt has one goal, testable acceptance checks, no contradictions, and is shorter than a rambling original.
+
+## Always-on intake with prompt-forge
+
+Every request, whatever its quality, passes through `prompt-forge` before any other agent starts. People send one-word asks, long rambles, mixed languages, voice transcripts and contradictory instructions; the pipeline needs one clean brief so the AI can act without guessing.
+
+Procedure:
+1. Classify the prompt: clear, vague, overloaded (several tasks), contradictory, missing context, non-English or mixed language, voice transcript, pasted error or log, or a prompt written for another AI.
+2. Repair by class:
+
+| Class | Repair |
+|---|---|
+| vague ("make it better") | pick the most likely goal from context (repo, files, earlier turns), state it as an assumption, and list at most 3 questions that would change the result |
+| overloaded | split into numbered tasks with an order and an owner field each; keep the owner's priorities |
+| contradictory | name the conflict in one line, propose the resolution that keeps the owner's stated priority, ask only if both readings are costly |
+| missing context | fetch it (read the repo, search, open the link) before asking; ask only for facts nobody else holds |
+| mixed language | keep names, strings and code exact; write the brief in English; reply in the owner's language |
+| voice transcript | echo back numbers, names and homophones |
+| pasted error | extract the first real error, the command that produced it, and the environment |
+| prompt for another AI | hand to `prompt-forge` fully: 5-part format adapted to that model |
+
+3. Write `.ofa/brief.md` with these fields: goal, audience, inputs, constraints, acceptance checks (testable), non-goals, assumptions, open questions, target stack and market, deadline.
+4. Pass the brief, not the raw message, to every later agent. Keep the raw message in `.ofa/raw-request.md` so nothing is lost.
+5. Show the brief to the owner only when the assumptions change cost, scope or risk; otherwise proceed and list the assumptions in the delivery.
+6. Never drop a constraint, name, number or deadline the owner wrote. Compression removes filler, not facts.

@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security report
+    url: https://github.com/mayureshkhamkar16-arch/one-for-all/security/advisories/new
+    about: Do not file security issues publicly. See SECURITY.md for private reporting.

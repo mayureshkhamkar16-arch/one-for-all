@@ -12,7 +12,7 @@ Target: any screen, any OS, any mainstream browser - Indian and foreign, low-end
 | Input | touch, mouse, keyboard, stylus, screen reader, voice control, switch; hover-less devices |
 | Conditions | slow 3G/4G, offline-ish, Save-Data, low RAM, 4-6× CPU slowdown, battery saver, dark/light, reduced motion, high contrast/forced colors, large font scale, print |
 
-**Width range:** 280px to 5120px must look intentional (details, matrix and audit: references/21). Ultra-wide screens (2560, 2680, 3440, 3840, 5120) get a capped, centered container and large-screen breakpoints, not a stretched phone or desktop layout.
+**Width range:** 280px to 5120px must look intentional (details, matrix and audit: design-master:references/ui/23-every-width-ultrawide-and-small-screens.md). Ultra-wide screens (2560, 2680, 3440, 3840, 5120) get a capped, centered container and large-screen breakpoints, not a stretched phone or desktop layout.
 
 ### Build rules (CSS/HTML/JS)
 1. **Mobile-first**, content-driven breakpoints; fluid type/space with `clamp()`; layouts in `rem/%/fr/ch`, never fixed px widths ≥ 320.
@@ -36,7 +36,7 @@ Target: any screen, any OS, any mainstream browser - Indian and foreign, low-end
 - Real-device pass before launch: ≥1 low-end Android (Chrome), ≥1 iPhone (Safari), ≥1 iPad, Windows Edge/Chrome, macOS Safari, Linux Firefox; BrowserStack/LambdaTest if budget allows. Record in `device-matrix.md`.
 - State plainly what was **not** tested ("no physical Samsung Fold tested").
 
-## UC-02 Security & abuse baseline (every build; `security-master` leads, `backend-data-master` + `devops-master` implement)
+## UC-02 Security & abuse baseline (every build; `security-master` leads, `architecture-master` + `devops-master` implement)
 Defence in depth; assume breach; least privilege. **Defaults below are starting points - tune from real traffic and state it.**
 | Surface | Minimum control |
 |---|---|

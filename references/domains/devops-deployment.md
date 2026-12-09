@@ -6,7 +6,7 @@ description: "Industry-standard DevOps, CI/CD, and deployment reference - pipeli
 DevOps / CI-CD / Deployment Master Reference
 
 Companion to `backend-architecture.md` (what's being deployed) and
-`security.md` (secrets management, dependency scanning - both directly
+`security-master:references/appsec/00-guide.md` (secrets management, dependency scanning - both directly
 enforced inside the pipeline this file defines). This file covers how code
 gets from a commit to running safely in production, repeatably.
 
@@ -31,7 +31,7 @@ before cheap ones that would have caught the problem first.
 | **Commit & Lint** | Type checking, ESLint/Prettier (or language equivalent), commit-message linting | Cheapest checks, catch syntax/style issues before anything expensive runs |
 | **Build & Compile** | Actual build, container image build if applicable, artifact generation | Confirms the code actually compiles/bundles before spending time testing it |
 | **Test Suite** | Unit tests, integration tests, E2E tests | Confirms behavior is correct |
-| **Security Scan** | SAST (static analysis), dependency/secret scanning (`security.md` Part 10) | Confirms nothing insecure ships - no longer optional in 2026, supply-chain attacks (Log4j-class incidents) made this standard practice |
+| **Security Scan** | SAST (static analysis), dependency/secret scanning (`security-master:references/appsec/07-supply-chain-and-js-frameworks.md`) | Confirms nothing insecure ships - no longer optional in 2026, supply-chain attacks (Log4j-class incidents) made this standard practice |
 | **Deploy** | Staging first, then production (Part 3) | Only after everything above passes |
 
 ### 1.2: Build once, deploy anywhere
@@ -83,7 +83,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - run: npm audit --audit-level=high
-      # or Snyk/Dependabot equivalent - see security.md Part 10
+      # or Snyk/Dependabot equivalent - see security-master:references/appsec/07-supply-chain-and-js-frameworks.md
 ```
 `concurrency` + `cancel-in-progress` is a small but real efficiency win - 
 if someone pushes twice quickly, the first (now-superseded) run cancels
@@ -115,7 +115,7 @@ production resources.
  - a variable set for Production should not silently leak into a Preview
   build, and vice versa
 - **Never commit `.env` files** - verify `.gitignore` includes them before
-  the first commit, not after (`security.md` Part 7)
+  the first commit, not after (`security-master:references/appsec/06-secrets-database.md`)
 - Changes to environment variables do **not** retroactively apply to
   already-built deployments - a new value takes effect on the *next*
   deployment/build. This is a *feature*, not a bug: it's what makes
@@ -128,7 +128,7 @@ production resources.
   with dashboard access, which matters for credential hygiene
 - **If a secret is ever exposed unmarked/in a log/in a client-readable
   bundle, rotate it immediately** - this is the same non-negotiable rule as
-  `security.md` Part 7; a secret that was ever exposed is treated as
+  `security-master:references/appsec/06-secrets-database.md`; a secret that was ever exposed is treated as
   compromised regardless of whether it's since been "fixed"
 
 ### 2.3: Platform-specific: Vercel (primary deployment target for this stack)
@@ -174,7 +174,7 @@ production resources.
   read by PHP, or cPanel's environment variable support if the hosting
   plan provides it - never hardcoded directly in a committed PHP config file
 - Database migrations on a shared-hosting MySQL setup still deserve the
-  same discipline as Part 8 of `database.md` - forward-only, tested against
+  same discipline as Part 8 of `architecture-master:references/backend-data/00-guide.md` - forward-only, tested against
   a staging copy first, no manual untracked schema changes made directly in
   phpMyAdmin without a corresponding migration file recording the change
 
@@ -224,7 +224,7 @@ during an incident.
   check - don't rely solely on a human noticing
 - **Database migrations are the hard part of rollback** - code can roll
   back to a previous artifact instantly; a destructive schema change
-  generally cannot be un-run cleanly. This is exactly why `database.md`
+  generally cannot be un-run cleanly. This is exactly why `architecture-master:references/backend-data/00-guide.md`
   Part 8 mandates forward-only, additive-first migrations gated by feature
   flags - it makes the *code* rollback-safe even when the *schema* isn't
   trivially reversible
@@ -248,7 +248,7 @@ users are actively affected if a known-good rollback target exists.
 
 ## PART 5: SECURITY IN THE PIPELINE (DevSecOps - enforced automatically, not a manual review step)
 
-This section is the CI/CD-specific application of `security.md` - the
+This section is the CI/CD-specific application of `security-master:references/appsec/00-guide.md` - the
 practices exist there in detail; this is where they get *enforced*
 mechanically:
 
@@ -256,13 +256,13 @@ mechanically:
   platform's own secrets store (GitHub Actions Secrets, etc.), referenced
   by name, never pasted as a literal value anywhere in a committed file
 - **Dependency/vulnerability scanning runs as a pipeline stage** (Part 1.1)
- - not a quarterly manual review; `security.md` Part 10's dependency
+ - not a quarterly manual review; `security-master:references/appsec/07-supply-chain-and-js-frameworks.md`'s dependency
   scanning discipline is enforced here, automatically, on every push
 - **Secret scanning** - scan the diff of every commit/PR for
   accidentally-committed credentials (many CI platforms and GitHub itself
   offer this natively) - catching a leaked secret in the PR before merge is
   far cheaper than rotating a credential that's already been live in git
-  history (`security.md` Part 7)
+  history (`security-master:references/appsec/06-secrets-database.md`)
 - Production deployments require **environment protection rules** - a
   dedicated production environment configuration with required reviewers
   and branch protections, so a production deploy can't happen from an
@@ -300,9 +300,9 @@ mechanically:
 - What gets deployed (the backend's actual structure) is defined in
   `backend-architecture.md`
 - The database migrations that run as part of a deployment follow
-  `database.md` Part 8's forward-only discipline
+  `architecture-master:references/backend-data/08-migrations-and-orms.md`'s forward-only discipline
 - Every security practice enforced in this pipeline (secrets, dependency
-  scanning, no hardcoded credentials) is defined in full in `security.md`
+  scanning, no hardcoded credentials) is defined in full in `security-master:references/appsec/00-guide.md`
 - Frontend build/deploy specifics (asset optimization, CDN, image
   formats) connect to the performance discipline in `design-master.md`
   and `seo-master.md` Part 1.3 (SSR/SSG for crawlability)

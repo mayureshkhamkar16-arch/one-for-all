@@ -9,7 +9,7 @@ Format: item - what it does. One line each. Filter by project type, close every 
 - [M] Target audience + personas (age, device, income, region, tech comfort) - decides tone, UI density, payment methods
 - [M] Market/country + language + currency + legal region - drives law, SEO, color culture, payments
 - [M] Competitor teardown (5-10) - finds table stakes, gaps, positioning
-- [M] Scope doc / PRD with explicit non-goals - stops scope creep (templates in domains/sdlc-docs.md)
+- [M] Scope doc / PRD with explicit non-goals - stops scope creep (templates in docs-master:references/core/01-sdlc-lifecycle-and-docset.md)
 - [M] User stories + acceptance criteria (Given/When/Then) - each feature has a testable "done"
 - [M] Sitemap / information architecture - page hierarchy, nav, URL plan
 - [M] Key user flows (signup, checkout, inquiry, search) - maps friction before design
@@ -41,7 +41,7 @@ Format: item - what it does. One line each. Filter by project type, close every 
 - [O] Accessibility needs of audience (elderly, low-vision, low-bandwidth) - informs defaults
 
 ## 3. UI Design & Design System
-- [M] Brand + concept direction (PNS brief: references/04, 05) - one idea the whole site expresses
+- [M] Brand + concept direction (PNS brief: design-master:references/ui/21-psychology-and-direction-pns.md and 22-direction-and-anti-slop-gate.md) - one idea the whole site expresses
 - [M] Wireframes of key pages (mobile first) - structure before skin
 - [M] Design tokens: color, type, spacing, radius, shadow, z-index, motion - single source of truth (CSS vars/Tailwind theme)
 - [M] Neutral scale (warm or cool, 9-11 steps) + one accent + semantic colors (success/warn/error/info) - palette that scales
@@ -55,14 +55,14 @@ Format: item - what it does. One line each. Filter by project type, close every 
 - [M] Empty, error (404/500), offline, maintenance, no-results pages - dead-ends handled
 - [M] Iconography + imagery rules (style, ratio, alt policy) - visual consistency
 - [S] Dark mode (prefers-color-scheme + toggle, no pure-black glare, re-checked contrast) - expected in 2026
-- [S] Motion spec (durations, easings, choreography, reduced-motion fallback) - see references/06
+- [S] Motion spec (durations, easings, choreography, reduced-motion fallback) - see design-master:references/web-motion/13-motion-3d-sfx-playbook.md
 - [S] Microcopy for buttons, errors, empty states, confirmations - see design:ux-copy skill
 - [S] Prototype + 5-user quick test - catches obvious friction pre-code
 - [S] Handoff specs (Figma Dev Mode / tokens JSON) - pixel parity
 - [S] Favicon set, app icons, OG/social image templates - brand everywhere
 - [S] Print stylesheet for invoices/docs (E/B) - receipts and quotes print correctly
 - [O] Illustration/3D asset system - ownable visuals instead of stock
-- [O] Sound design guide (opt-in only) - see references/06
+- [O] Sound design guide (opt-in only) - see design-master:references/web-motion/13-motion-3d-sfx-playbook.md
 - [O] Design system documentation / Storybook - scale across projects
 
 ## 4. Frontend Engineering
@@ -84,7 +84,7 @@ Format: item - what it does. One line each. Filter by project type, close every 
 - [M] Security in the client: no `dangerouslySetInnerHTML` without sanitizing, escape output, CSP-compatible code - XSS defense
 - [M] Keyboard navigation, focus management (modals, route change), ARIA only where needed - accessibility
 - [M] Browser support matrix declared and tested (latest 2 Chrome/Edge/Firefox/Safari + iOS Safari + Android Chrome + low-end Android) - realistic reach
-- [S] Scroll libs (Lenis) + GSAP ScrollTrigger cleaned up on unmount; refresh on layout change - see domains/lenisap-bits.md
+- [S] Scroll libs (Lenis) + GSAP ScrollTrigger cleaned up on unmount; refresh on layout change - see design-master:references/web-motion/00-guide.md
 - [S] View Transitions API / page transitions with fallback - app-like feel
 - [S] CSS scroll-driven animations, `:has()`, `@layer`, `@property`, `dialog`, `popover`, anchor positioning where supported - less JS
 - [S] Virtualized lists/tables for 500+ rows - keeps INP healthy
@@ -96,7 +96,7 @@ Format: item - what it does. One line each. Filter by project type, close every 
 - [S] Typed API client generated from OpenAPI/schema - drift-proof
 - [S] i18n scaffolding (ICU messages, locale routing, RTL logical properties) - future-proofs (I)
 - [S] Print/share/copy-link/QR utilities where relevant - real-world usage
-- [O] WebGL/WebGPU/3D with fallback + pause offscreen - see references/06
+- [O] WebGL/WebGPU/3D with fallback + pause offscreen - see design-master:references/web-motion/13-motion-3d-sfx-playbook.md
 - [O] Web Components for embeddable widgets - framework-agnostic
 - [O] WASM for heavy compute (image/PDF/crypto) - offload CPU
 - [O] Speculation Rules prefetch/prerender for likely next pages - instant navigations (verify support)

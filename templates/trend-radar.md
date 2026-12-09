@@ -2,7 +2,7 @@
 Columns: item | type (visual/interaction/tech) | maturity (fad/rising/stable) | perf cost | support/risk | verdict (adopt/trial/hold/avoid) | source + date
 
 Seed (verify before use; re-check support tables):
-- CSS scroll-driven animations (`animation-timeline`) | tech | rising | low | check caniuse; keep IntersectionObserver fallback | trial | design.md Part 5
+- CSS scroll-driven animations (`animation-timeline`) | tech | rising | low | check caniuse; keep IntersectionObserver fallback | trial | design-master:references/ui/11-trends-2026-and-directions.md
 - View Transitions API (SPA + cross-document) | interaction | rising | low-med | progressive enhancement only | trial | MDN
 - Bento grids with per-tile micro-interactions | visual | stable | low | easy to overuse | adopt (with restraint) | graphics.md
 - Kinetic/variable typography, oversized type | visual | stable | low | check font loading/CLS | adopt | graphics.md

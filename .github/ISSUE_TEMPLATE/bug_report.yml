@@ -1,0 +1,28 @@
+name: Bug report
+description: Something in the suite behaves wrong
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, what you got.
+    validations:
+      required: true
+  - type: input
+    id: where
+    attributes:
+      label: Where
+      description: Which skill, script, agent or hook (e.g. scripts/route.py, security-master).
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to reproduce
+      description: Commands or prompts. Include the output of any failing gate.
+  - type: input
+    id: env
+    attributes:
+      label: Environment
+      description: OS, Python version, Node version, harness (Claude Code / Codex / Gemini / Copilot).

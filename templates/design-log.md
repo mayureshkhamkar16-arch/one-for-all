@@ -2,7 +2,7 @@
 Format per project (<= 6 lines):
 ```
 DATE | PROJECT | industry | market
-Direction: <from references/05 pool> (+ secondary)
+Direction: <from design-master:references/ui/22-direction-and-anti-slop-gate.md pool> (+ secondary)
 Layout archetype: <e.g. asymmetric split + sticky story rail>
 Type pair / scale: <display + text> / <ratio>
 Palette: neutral <family> + accent <hex> (+ semantic)

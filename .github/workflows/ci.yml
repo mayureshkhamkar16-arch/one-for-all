@@ -1,0 +1,32 @@
+name: one-for-all CI
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      # Pin to a commit SHA before real use (DK/WF rule); tag kept here for template clarity.
+      - uses: actions/checkout@v4
+      - name: Text hygiene (no em/en dash, no emoji, no Hinglish in content)
+        run: python3 scripts/lint_text.py .
+      - name: Harness exports current
+        run: python3 scripts/export_agents.py --check
+      - name: Routing eval (thresholds)
+        run: python3 scripts/route_eval.py
+      - name: Instincts in sync with ledger
+        run: python3 scripts/instincts.py --check
+      - name: CLI self-test
+        run: python3 scripts/ofa.py selftest
+      - name: Hook self-tests
+        run: |
+          for h in secrets_block gate_guard cost_context_log session_save; do
+            python3 scripts/hooks/$h.py --selftest
+          done
+      - name: Rules picker self-test
+        run: python3 scripts/rules_pick.py --selftest
+      - name: Unit tests
+        run: python3 -m unittest discover -s gold/tests -v

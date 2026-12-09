@@ -9,6 +9,7 @@ Honest mechanics: Claude does not remember across chats by itself. Learning pers
 4. **Conversation fallback:** if no writable store exists, end the final message with a 3-line "Lessons to save" block the owner can paste into the ledger.
 
 ## 2. Read-at-start routine (<= 3 reads, cheap)
+- `knowledge/instincts.md` -> the always-on reflexes (core + cross-domain, mined from the ledgers by `scripts/instincts.py`). Apply before domain work.
 - `.one-for-all/ledger.md` -> apply relevant "never again" rules.
 - `.one-for-all/design-log.md` -> last 5 projects' archetype/motion/palette; avoid repeating.
 - `.one-for-all/taste-model.md` -> what the owner liked/rejected.

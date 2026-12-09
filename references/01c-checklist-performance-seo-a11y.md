@@ -1,6 +1,6 @@
 # 01c: Lifecycle Checklist: Performance, SEO (incl. AI search), Accessibility, International, PWA
 
-Legend as in 01a. Deep detail: domains/seo-master.md, lenisap-bits.md (perf of motion), design.md Part 10-11.
+Legend as in 01a. Deep detail: seo-playbook (seo area), design-master (web-motion area for motion performance, ui area for accessibility and responsive).
 Verify anything version- or policy-sensitive with a live search; search-engine rules change.
 
 ## 18. Performance

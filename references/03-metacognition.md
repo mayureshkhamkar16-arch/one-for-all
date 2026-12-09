@@ -57,7 +57,7 @@ Switch to the hostile reviewer for 2 minutes:
 2. **Attacker view:** where can I get in, see someone else's data, spam, or drain money?
 3. **Maintainer view:** could someone fix this at 2 a.m.? Names, structure, comments where needed, README?
 4. **Owner view:** does this move the business goal? Did I add anything they didn't ask for or need?
-5. **Slop view:** run the anti-slop gate (references/05). Would a designer sneer?
+5. **Slop view:** run the anti-slop gate (design-master:references/ui/22-direction-and-anti-slop-gate.md). Would a designer sneer?
 6. Score the rubric 0-2 each: correctness, security, performance, accessibility, responsiveness, SEO, clarity, originality, token-economy. Any 0 = fix now. Any 1 on money/auth/data = fix now.
 
 ## G. Decision method for forks

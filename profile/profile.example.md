@@ -10,7 +10,7 @@ Copy to `profile/profile.local.md` (gitignored) and edit. one-for-all loads it a
 - Depth: dense answers or step by step. Which words mean what ("detailed" means before and after snippets with exact steps).
 
 ## Build defaults
-- Preferred stack, CSS approach (for example utility classes only, no inline styles), hosting, package manager.
+- Preferred stack, styling approach (any: Tailwind, CSS Modules, SCSS, styled-components, plain CSS), hosting, package manager.
 - Design taste, references you like and dislike, accessibility and responsive bar.
 - SEO and analytics defaults.
 

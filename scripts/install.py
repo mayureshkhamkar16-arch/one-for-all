@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
 """Install the generated agents for Claude Code and Codex (stdlib only, works on Windows, macOS and Linux).
 
-  install.py [--claude] [--codex] [--project DIR] [--dry-run] [--force]
+  install.py [--claude] [--codex] [--gemini] [--copilot] [--all] [--project DIR] [--dry-run] [--force]
 
-Default: both tools, user level (~/.claude/agents and ~/.codex/agents).
---project DIR installs into DIR/.claude/agents and DIR/.codex/agents instead.
+Default: Claude Code and Codex, user level (~/.claude/agents and ~/.codex/agents).
+--gemini installs to .gemini/agents; --copilot installs to .github/agents and needs --project (repo level only).
+--all selects every tool. --project DIR installs into DIR/<tool folder> instead of the home folder.
+Generates dist/ first when it is missing.
 Existing files that differ are skipped unless --force. Run export_agents.py first if you edited agents/*.md.
 """
 import shutil
@@ -19,8 +21,14 @@ def main(argv):
         print(__doc__)
         return 0
     want_claude, want_codex = "--claude" in argv, "--codex" in argv
-    if not (want_claude or want_codex):
+    want_gemini, want_copilot = "--gemini" in argv, "--copilot" in argv
+    if "--all" in argv:
+        want_claude = want_codex = want_gemini = want_copilot = True
+    if not (want_claude or want_codex or want_gemini or want_copilot):
         want_claude = want_codex = True
+    if want_copilot and "--project" not in argv:
+        print("error: --copilot needs --project DIR (Copilot agents live in the repository)", file=sys.stderr)
+        return 2
     dry, force = "--dry-run" in argv, "--force" in argv
     base = Path.home()
     if "--project" in argv:
@@ -37,6 +45,16 @@ def main(argv):
         jobs.append((ROOT / "dist" / "claude-agents", base / ".claude" / "agents", "*.md"))
     if want_codex:
         jobs.append((ROOT / "dist" / "codex-agents", base / ".codex" / "agents", "*.toml"))
+    if want_gemini:
+        jobs.append((ROOT / "dist" / "gemini-agents", base / ".gemini" / "agents", "*.md"))
+    if want_copilot:
+        jobs.append((ROOT / "dist" / "copilot-agents", base / ".github" / "agents", "*.agent.md"))
+    if any(not list(s.glob(p)) for s, _, p in jobs):
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("export_agents", ROOT / "scripts" / "export_agents.py")
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        mod.main([])
     copied = skipped = 0
     for src, dest, pat in jobs:
         files = sorted(src.glob(pat))
@@ -55,17 +73,6 @@ def main(argv):
                 shutil.copy2(f, target)
             copied += 1
     print(f"{copied} copied, {skipped} skipped" + (" (dry run)" if dry else ""))
-
-    if "--no-hooks" not in argv and not dry:
-        try:
-            import subprocess
-            hook_args = [sys.executable, "-I", str(ROOT / "scripts" / "install_hooks.py")]
-            if "--project" in argv:
-                hook_args += ["--project"]
-            print("installing hooks (opt out with --no-hooks on install)")
-            subprocess.run(hook_args, check=False)
-        except Exception as e:
-            print(f"hooks step skipped: {e}")
     return 0
 
 

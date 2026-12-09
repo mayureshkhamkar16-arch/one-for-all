@@ -57,7 +57,7 @@ Use when the user is new, asks "what do I need / where do I start / what are the
 5. Business email on the domain (info@yourdomain). Add SPF, DKIM, DMARC records so mails don't land in spam.
 - Done when: opening https://yourdomain shows a "coming soon" or test page with a padlock. Trap: forgetting auto-renew; DNS typos; using free email (gmail) for invoices.
 
-## Phase 4: Design the look (use references/04 and 05)
+## Phase 4: Design the look (use design-master:references/ui/21-psychology-and-direction-pns.md and 22-direction-and-anti-slop-gate.md)
 - Choose mood words (3), colors (neutrals + one accent), fonts (max 2), and one memorable idea.
 - Mobile first: design the phone screen before desktop; most Indian visitors are on phones.
 - Trap: copying a template exactly, low contrast text, tiny buttons, too many fonts/colors.

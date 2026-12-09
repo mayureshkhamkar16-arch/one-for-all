@@ -1,72 +1,11 @@
-name: lint
-
-on:
-  push:
-    branches: ["**"]
-  pull_request:
-    branches: ["**"]
-
+name: text-hygiene
+on: [push, pull_request]
+permissions:
+  contents: read
 jobs:
-  text-hygiene:
+  lint:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.11"
-      - name: Run text hygiene linter
-        run: python3 -I scripts/lint_text.py .
-
-  agents-in-sync:
-    runs-on: ubuntu-latest
-    continue-on-error: true
-    steps:
-      - uses: actions/checkout@v4
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.11"
-      - name: Verify dist/ matches agents/ (warning only)
-        run: |
-          set +e
-          python3 scripts/export_agents.py --check
-          code=$?
-          if [ $code -ne 0 ]; then
-            echo "::warning title=agents out of sync::Run python3 scripts/export_agents.py locally and commit the result."
-          fi
-          exit 0
-
-  unit-tests:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.11"
-      - name: Run gold tests
-        run: python3 -m unittest discover -s gold/tests -p "test_*.py"
-
-  script-smoke:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.11"
-      - name: Guard blocks destructive commands
-        run: |
-          set +e
-          python3 scripts/guard_destructive.py "rm -rf /"
-          test $? -eq 2
-      - name: Guard passes safe commands
-        run: python3 scripts/guard_destructive.py "ls -la"
-      - name: Receipt writes an entry
-        run: |
-          echo "ci evidence" | python3 scripts/receipt.py --stage ci --command "lint" --note "github actions"
-          test -d .ofa/receipts
-          test "$(ls -1 .ofa/receipts | wc -l)" -ge 1
-      - name: Compact check runs without blocking
-        run: python3 scripts/compact_check.py --threshold 1
+      - name: No em/en dash, emoji or Hinglish in content
+        run: python3 scripts/lint_text.py .

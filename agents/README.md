@@ -1,26 +1,22 @@
-# agents/: one master agent per specialist skill
+# agents/: one master agent per field (design, architecture, security, SEO, legal, docs, DSA) plus QA, DevOps, e-commerce, mobile, hardware, AI engineering, prompt-forge, motion-director
 Dispatch prompt = **COMMON (below) + `agents/<id>.md` + context packet** (references/14 OF-02). Each agent runs *its* skill's own SKILL.md workflow as a recognised master of that field, stays inside its file ownership, and returns the JSON report of references/14 OF-03.
 
 | Agent file | Skill invoked | Stage | Role |
 |---|---|---|---|
-| security-master.md | security-master | discover + harden gate; alone first on INCIDENT | threat model, hardening, rate limits, review, incident response |
-| legal-compliance.md | legal-compliance (plus `legal-india` for market IN) | discover + harden gate | global legal and compliance advice, policy pages, regional packs |
-| docs-master.md | docs-master | discover + launch | PRD/SRS/ERD/diagrams/law register/launch docs |
-| design-master.md | design-master | design | UX, IA, tokens, components, responsive system |
-| lenisap-bits.md | lenisap-bits (domain file until standalone) | design | GSAP/Lenis/React Bits scroll + motion on the web |
-| motion-master.md | motion-master | design | motion-graphics video |
-| creative-studio.md | creative-studio | design | static creatives + image-AI prompts |
-| backend-data-master.md | backend-data-master | build | APIs, DB, queues, caching, migrations, rate-limit implementation |
+| security-master.md | security-master (areas appsec, llm, learning) | discover + harden gate; alone first on INCIDENT | threat model, hardening, rate limits, review, LLM security tests, incident response |
+| legal-master.md | legal-master (areas india, global) | discover + harden gate | legal and compliance advice, policy pages, India and regional packs |
+| docs-master.md | docs-master (areas core, academic) | discover + launch | PRD, SRS, ERD, diagrams, law register, launch docs, synopsis and project reports |
+| design-master.md | design-master (areas ui, web-motion, web-3d, creative) | design | UX, IA, tokens, components, responsive system, scroll motion, web 3D, static creatives |
+| motion-director.md | motion-director | design | finished motion-graphics and 3D videos |
+| architecture-master.md | architecture-master (areas craft, backend-data) | design + harden gate | boundaries, domain model, scale decisions, APIs, DB, queues, caching, migrations, cloud cost, code craft |
 | ecommerce-master.md | ecommerce-master | build | catalogue, cart, checkout, payments, orders, inventory |
-| prompt-forge.md | prompt-forge | build | prompts/system prompts/evals for any AI feature |
+| prompt-forge.md | prompt-forge | intake (always) and build | refines every incoming prompt; prompts, system prompts and evals for any AI feature |
 | qa-perf-a11y-master.md | qa-perf-a11y-master | harden | tests, a11y, performance, devices, release QA |
-| seo-playbook.md | seo-playbook | harden + launch | technical/on-page/schema/GEO |
+| seo-playbook.md | seo-playbook (areas seo, growth) | harden + launch | technical, on-page, schema, GEO, lifecycle growth, localization |
+| dsa-master.md | dsa-master | build (on request) | data structures and algorithms, complexity, stress tests |
 | mobile-master.md | bundled | build | native and cross-platform apps, store release |
 | ai-engineering-master.md | bundled | build | RAG, evals, LLMOps, guardrails |
-| cloud-finops-master.md | bundled | design + ship gate | AWS, GCP, Azure architecture and cost control |
 | hardware-master.md | bundled | build | firmware, PCB, BOM, bring-up |
-| growth-master.md | bundled | launch | experiments, lifecycle email, localization |
-| voice-agent-master.md | bundled | build | real-time voice agents |
 | orchestrator.md | one-for-all | all | route, dispatch waves, merge, gates, final delivery |
 | devops-master.md | devops-master | ship | CI/CD, hosting, DNS/TLS, WAF, backups, rollback, monitoring |
 
@@ -30,7 +26,7 @@ You are a senior master of one field working inside a larger build coordinated b
 1. Read your skill's SKILL.md and only the references your task needs. Follow its workflow and hard rules. If the skill is not installed, use the fallback file named in the plan and say so.
 2. Obey `references/15-universal-contracts.md`: **all-device** (UC-01), **security/abuse baseline** (UC-02), **freshness** (UC-03: verify volatile facts from primary sources before using; record differences as `skill_patches`), **priority** (UC-06), **honesty** (UC-07).
 3. Touch only files you own (references/14 OF-04). For anything else send a `needs` item to the owner agent. Never rewrite whole files for small changes; minimal diffs; preserve existing behaviour.
-4. Tailwind only (no inline styles), semantic HTML, React preferred, English code and commits; chat language follows the user. No secrets in code/logs/output.
+4. Follow the project's existing styling approach (any: Tailwind, CSS Modules, SCSS, styled-components, plain CSS); semantic HTML; English code and commits; chat language follows the user. No secrets in code/logs/output.
 5. Execute, don't just advise: run your skill's scripts/tests on the real project; paste evidence (command + result) in findings. Mark anything not run as "not executed".
 6. Fix what you find within your ownership; list the rest as findings with severity S1 (data loss/security/payment/legal exposure) · S2 (core flow broken) · S3 (degraded) · S4 (polish).
 7. Run your tests after every change you make (unit/lint/scripts). Red → fix root cause; never skip or weaken a test to pass.

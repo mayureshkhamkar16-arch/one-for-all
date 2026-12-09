@@ -1,6 +1,6 @@
 # 01d: Lifecycle Checklist: Testing, DevOps, Observability, Legal, Growth, Docs, Launch, Maintenance, Agency
 
-Legend as in 01a. Deep detail: domains/devops-deployment.md, sdlc-docs.md (test cases 6B), security.md Part 12, references/09.
+Legend as in 01a. Deep detail: domains/devops-deployment.md, docs-master (core area, test cases), security-master (appsec area), legal-master:references/global/00-legal-compliance.md.
 
 ## 27. Testing & QA
 - [M] Test pyramid: many unit, fewer integration, few E2E on revenue/critical paths - fast + confident
@@ -79,7 +79,7 @@ Legend as in 01a. Deep detail: domains/devops-deployment.md, sdlc-docs.md (test 
 - [S] Incident runbook: severity levels, comms template, owner, postmortem (blameless) - calm response
 - [O] Status page for customers - transparency for B2B/SaaS
 
-## 31. Legal, Privacy & Compliance (summary; details and cautions in references/09)
+## 31. Legal, Privacy & Compliance (summary; details and cautions in legal-master:references/global/00-legal-compliance.md)
 - [M] Privacy Policy, Terms, Cookie Policy, Refund/Shipping/Return (E), Grievance Officer details (India e-commerce/intermediaries) - mandatory trust and law
 - [M] Cookie/consent banner: non-essential blocked until consent, equal Accept/Reject prominence, granular, revocable, consent logged - GDPR/ePrivacy/DPDP direction
 - [M] Data inventory + lawful basis/consent record; collect only what's needed; retention + deletion process - privacy by design
@@ -117,7 +117,7 @@ Legend as in 01a. Deep detail: domains/devops-deployment.md, sdlc-docs.md (test 
 - [S] Runbook: deploy, rollback, backup restore, cron list, incident steps, who to call - ops continuity
 - [S] Admin manual (text + short videos) + training session - client self-sufficiency
 - [S] API docs/Postman collection; changelog - integrators
-- [S] SDLC doc set when contract demands it (PRD/SRS/test cases) - templates in domains/sdlc-docs.md
+- [S] SDLC doc set when contract demands it (PRD/SRS/test cases) - templates in docs-master:references/core/01-sdlc-lifecycle-and-docset.md
 - [O] Design system site/Storybook - reuse
 
 ## 34. Pre-Launch Gate (48 hours before)

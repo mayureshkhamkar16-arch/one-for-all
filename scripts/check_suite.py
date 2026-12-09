@@ -56,16 +56,18 @@ def load_router(orch_dir):
 
 
 SELF_TESTS = [
-    ("hacker ne site hack kar di", {"mode": "INCIDENT", "has": ["security-master", "devops-master", "legal-compliance"], "first_stage_sec": True}),
-    ("hacker se sites ko bachana hai rate limiting", {"mode": "HARDEN", "has": ["security-master", "backend-data-master", "devops-master", "qa-perf-a11y-master"]}),
-    ("build razorpay checkout store php", {"has": ["ecommerce-master", "backend-data-master", "legal-compliance", "security-master"]}),
-    ("make a premium landing page with gsap scrolltrigger", {"has": ["design-master", "lenisap-bits", "security-master", "qa-perf-a11y-master"]}),
+    ("hacker ne site hack kar di", {"mode": "INCIDENT", "has": ["security-master", "devops-master", "legal-master"], "lacks": ["prompt-forge"], "first_stage_sec": True}),
+    ("hacker se sites ko bachana hai rate limiting", {"mode": "HARDEN", "has": ["security-master", "architecture-master", "devops-master", "qa-perf-a11y-master"]}),
+    ("build razorpay checkout store php", {"has": ["prompt-forge", "ecommerce-master", "architecture-master", "legal-master", "security-master"]}),
+    ("make a premium landing page with gsap scrolltrigger", {"has": ["design-master", "security-master", "qa-perf-a11y-master"], "lacks": ["motion-director"]}),
     ("seo audit traffic drop sitemap", {"has": ["seo-playbook"]}),
     ("write a system prompt for chatbot", {"has": ["prompt-forge"]}),
-    ("make instagram post thumbnail", {"has": ["creative-studio"]}),
-    ("promo reel video voice-over", {"has": ["motion-master"]}),
-    ("dpdp privacy policy cookie consent", {"has": ["legal-compliance"]}),
+    ("make instagram post thumbnail", {"has": ["design-master"]}),
+    ("promo reel video voice-over", {"has": ["motion-director"]}),
+    ("dpdp privacy policy cookie consent", {"has": ["legal-master"]}),
     ("write prd srs and erd diagram", {"has": ["docs-master"]}),
+    ("write synopsis and uml diagrams for my mca project", {"has": ["docs-master", "prompt-forge"], "lacks": ["security-master"]}),
+    ("solve this leetcode dynamic programming problem", {"has": ["dsa-master"], "lacks": ["security-master"]}),
 ]
 
 
@@ -110,14 +112,12 @@ def run(skills_dir, orch="one-for-all", allow_missing=()):
         skill_name = router.SPECIALISTS[sid][0]
         standalone = router.SPECIALISTS[sid][1]
         present = skill_name in skills
-        ap = os.path.join(odir, "agents", f"{sid}.md")
-        has_agent = os.path.isfile(ap)
-        # a standalone specialist is satisfied either by a peer skill folder OR by an agent file inside the orchestrator
-        if standalone and not present and not has_agent and sid not in allow_missing:
+        if standalone and not present and sid not in allow_missing:
             bad("CS-02", f"{sid}: skill folder missing")
         else:
-            ok("CS-02", f"{sid}: skill {'present' if present else ('served by orchestrator agent' if has_agent else 'allowed missing / domain-file only')}")
-        (ok if has_agent else bad)("CS-02", f"{sid}: agents/{sid}.md {'exists' if has_agent else 'MISSING'}")
+            ok("CS-02", f"{sid}: skill {'present' if present else 'allowed missing / domain-file only'}")
+        ap = os.path.join(odir, "agents", f"{sid}.md")
+        (ok if os.path.isfile(ap) else bad)("CS-02", f"{sid}: agents/{sid}.md {'exists' if os.path.isfile(ap) else 'MISSING'}")
         (ok if sid in skill_md else bad)("CS-04", f"{sid}: mentioned in orchestrator SKILL.md")
         (ok if sid in r13 else bad)("CS-04", f"{sid}: listed in references/13-specialist-skills.md")
     # CS-03
@@ -166,7 +166,7 @@ def run(skills_dir, orch="one-for-all", allow_missing=()):
                 bad("CS-09", f"{os.path.relpath(root, skills_dir)}: contains node_modules/__pycache__")
                 dirs[:] = [d for d in dirs if d not in {"node_modules", "__pycache__"}]
             for f in files_:
-                if f.startswith(".") and f not in {".gitignore", ".gitattributes"}:
+                if f.startswith(".") and f not in (".gitignore", ".npmignore"):
                     bad("CS-07", f"{os.path.relpath(os.path.join(root, f), skills_dir)}: dot-file will be stripped by sync")
                 if f.endswith(".pyc"):
                     bad("CS-09", f"{os.path.relpath(os.path.join(root, f), skills_dir)}: stray .pyc")
@@ -192,12 +192,65 @@ def run(skills_dir, orch="one-for-all", allow_missing=()):
         for need in exp.get("has", []):
             if need not in p["specialists"]:
                 problems.append(f"missing {need}")
+        for no in exp.get("lacks", []):
+            if no in p["specialists"]:
+                problems.append(f"unexpected {no}")
         if exp.get("first_stage_sec"):
             stages = [s["stage"] for s in p["stages"]]
             disc = next((s for s in p["stages"] if s["stage"] == "discover"), None)
             if not disc or [i["id"] for i in disc["items"]] != ["security-master"]:
                 problems.append("security-master must run alone first on incident")
         (bad if problems else ok)("CS-08", f"route '{text}': " + ("; ".join(problems) or "ok"))
+
+    # CS-11 manifests valid JSON and the default profile resolves
+    try:
+        import json as _json
+        mans = {n: _json.load(open(os.path.join(odir, "manifests", n), encoding="utf-8"))
+                for n in ("skills.json", "profiles.json", "components.json")}
+        prof = mans["profiles.json"]
+        default = prof.get("default")
+        (ok if default in prof.get("profiles", {}) else bad)("CS-11", f"manifests ok, default profile '{default}'")
+    except Exception as e:  # noqa: BLE001
+        bad("CS-11", f"manifests invalid: {e}")
+
+    # CS-12 hooks.json valid and every referenced hook script exists
+    try:
+        import json as _json
+        hj = _json.load(open(os.path.join(odir, "hooks", "hooks.json"), encoding="utf-8"))
+        miss = []
+        for entries in hj.get("hooks", {}).values():
+            for e in entries:
+                for h in e.get("hooks", []):
+                    m = re.search(r"hooks/([A-Za-z0-9_]+\.py)", h.get("command", ""))
+                    if m and not os.path.isfile(os.path.join(odir, "scripts", "hooks", m.group(1))):
+                        miss.append(m.group(1))
+        (bad if miss else ok)("CS-12", "hooks: " + (f"missing {miss}" if miss else "all scripts present"))
+    except Exception as e:  # noqa: BLE001
+        bad("CS-12", f"hooks.json invalid: {e}")
+
+    # CS-13 rules registry valid and every file exists
+    try:
+        import json as _json
+        reg = _json.load(open(os.path.join(odir, "rules", "registry.json"), encoding="utf-8"))
+        miss = [m["file"] for m in reg["languages"].values() if not os.path.isfile(os.path.join(odir, m["file"]))]
+        (bad if miss else ok)("CS-13", f"rules: {len(reg['languages'])} languages, " + (f"missing {miss}" if miss else "all files present"))
+    except Exception as e:  # noqa: BLE001
+        bad("CS-13", f"rules registry invalid: {e}")
+
+    # CS-14 routing corpus meets its thresholds
+    try:
+        import json as _json
+        corpus = _json.load(open(os.path.join(odir, "gold", "routing-corpus.json"), encoding="utf-8"))
+        rows = corpus["prompts"]
+        th = corpus["thresholds"]
+        prim = sum(1 for r in rows if r["expect"][0] in set(router.plan(r["prompt"])["specialists"]))
+        wrong = sum(1 for r in rows for f in r.get("forbid", []) if f in set(router.plan(r["prompt"])["specialists"]))
+        pr = prim / len(rows)
+        (ok if pr >= th["primary_recall"] and wrong <= th["wrong_loads"] else bad)(
+            "CS-14", f"routing primary_recall {pr:.3f} (>= {th['primary_recall']}), wrong_loads {wrong}")
+    except Exception as e:  # noqa: BLE001
+        bad("CS-14", f"routing corpus check failed: {e}")
+
     return res
 
 

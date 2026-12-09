@@ -42,18 +42,19 @@ class Router(unittest.TestCase):
         for t in ("hacker ne site hack kar di", "my site got hacked", "website defaced with spam links"):
             p = self.ids(t)
             self.assertEqual(p["mode"], "INCIDENT", t)
-            self.assertTrue({"security-master", "devops-master", "legal-compliance"} <= set(p["specialists"]), t)
+            self.assertTrue({"security-master", "devops-master", "legal-master"} <= set(p["specialists"]), t)
+            self.assertNotIn("prompt-forge", p["specialists"], t)
             disc = next(s for s in p["stages"] if s["stage"] == "discover")
             self.assertEqual([i["id"] for i in disc["items"]], ["security-master"])
 
     def test_harden_mode(self):
         p = self.ids("hacker se sites ko bachana hai, rate limiting bhi")
         self.assertEqual(p["mode"], "HARDEN")
-        self.assertTrue({"security-master", "backend-data-master", "devops-master", "qa-perf-a11y-master"} <= set(p["specialists"]))
+        self.assertTrue({"security-master", "architecture-master", "devops-master", "qa-perf-a11y-master"} <= set(p["specialists"]))
 
     def test_store_pulls_dependencies(self):
         p = self.ids("build razorpay checkout store php", stack="php")
-        self.assertTrue({"ecommerce-master", "backend-data-master", "legal-compliance", "security-master"} <= set(p["specialists"]))
+        self.assertTrue({"ecommerce-master", "architecture-master", "legal-master", "security-master", "prompt-forge"} <= set(p["specialists"]))
 
     def test_build_always_has_security_and_qa(self):
         p = self.ids("make a landing page website for my agency")
@@ -62,15 +63,31 @@ class Router(unittest.TestCase):
 
     def test_motion_stack(self):
         p = self.ids("premium site with gsap scrolltrigger and lenis smooth scroll")
-        self.assertIn("lenisap-bits", p["specialists"])
         self.assertIn("design-master", p["specialists"])
+        for gone in ("lenisap-bits", "motion-master", "creative-studio", "3d-master"):
+            self.assertNotIn(gone, p["specialists"])
 
     def test_single_domain_requests(self):
         cases = {"seo audit traffic drop sitemap": "seo-playbook", "write a system prompt for chatbot": "prompt-forge",
-                 "make instagram post thumbnail": "creative-studio", "promo reel video voice-over": "motion-master",
-                 "dpdp privacy policy cookie consent": "legal-compliance", "write prd srs and erd diagram": "docs-master"}
+                 "make instagram post thumbnail": "design-master", "promo reel video voice-over": "motion-director",
+                 "dpdp privacy policy cookie consent": "legal-master", "write prd srs and erd diagram": "docs-master",
+                 "write synopsis and uml diagrams for my mca project": "docs-master", "solve leetcode dynamic programming": "dsa-master"}
         for text, sid in cases.items():
             self.assertIn(sid, self.ids(text)["specialists"], text)
+
+    def test_prompt_forge_always_first(self):
+        for text in ("make a landing page", "solve leetcode dp", "write synopsis for mca project", "seo audit"):
+            p = self.ids(text)
+            self.assertIn("prompt-forge", p["specialists"], text)
+            self.assertEqual(p["stages"][0]["stage"], "intake")
+            self.assertEqual(p["stages"][0]["waves"][0], ["prompt-forge"], text)
+
+    def test_non_code_fields_skip_security_gate(self):
+        for text in ("solve leetcode dynamic programming", "write synopsis and uml diagrams for my mca project"):
+            self.assertNotIn("security-master", self.ids(text)["specialists"], text)
+
+    def test_voice_agent_removed(self):
+        self.assertNotIn("voice-agent-master", route.SPECIALISTS)
 
     def test_deterministic(self):
         t = "revamp my store checkout and make it secure"
@@ -80,8 +97,8 @@ class Router(unittest.TestCase):
         p = self.ids("build ecommerce store with backend api and tests")
         for st in p["stages"]:
             order = [i for w in st["waves"] for i in w]
-            if "ecommerce-master" in order and "backend-data-master" in order:
-                self.assertLess(order.index("backend-data-master"), order.index("ecommerce-master"))
+            if "ecommerce-master" in order and "architecture-master" in order:
+                self.assertLess(order.index("architecture-master"), order.index("ecommerce-master"))
 
     def test_not_installed_fallback(self):
         p = self.ids("seo audit", installed=["security-master"])
@@ -231,6 +248,9 @@ class AgentFiles(unittest.TestCase):
 @unittest.skipUnless(os.path.isdir(os.path.join(SUITE, "security-master")), "sibling skills not present")
 class WholeSuite(unittest.TestCase):
     def test_check_suite_passes(self):
+        # Suite-level checks need the sibling field skills; skip when the hub is checked out alone.
+        if not os.path.isdir(os.path.join(SUITE, "design-master")):
+            self.skipTest("field skills not present next to the hub")
         rc, out = run(os.path.join(S, "check_suite.py"), "--skills-dir", SUITE)
         self.assertEqual(rc, 0, out)
 

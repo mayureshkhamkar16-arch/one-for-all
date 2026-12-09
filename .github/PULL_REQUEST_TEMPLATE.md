@@ -1,27 +1,14 @@
-## Summary
-
-One paragraph. What changed, why now.
-
-## Scope
-
-- [ ] References (`references/`)
-- [ ] Agents (`agents/`)
-- [ ] Commands (`commands/`)
-- [ ] Rules (`rules/`)
-- [ ] Scripts (`scripts/`)
-- [ ] Hooks (`hooks/`)
-- [ ] Docs (README, INSTALL, SECURITY, CHANGELOG, CONTRIBUTING)
+## What and why
+<!-- One or two lines: what changed and the reason. -->
 
 ## Checklist
+- [ ] `scripts/lint_text.py .` clean (no dashes, emoji, Hinglish in content)
+- [ ] `scripts/export_agents.py --check` passes (if agents changed)
+- [ ] `scripts/route_eval.py` passes (if routing changed)
+- [ ] `scripts/instincts.py --check` passes (if ledgers changed)
+- [ ] `python3 -m unittest discover -s gold/tests` green
+- [ ] Added a test for any new non-trivial logic
+- [ ] One field, one skill: no field knowledge added to the hub
 
-- [ ] `python3 -I scripts/lint_text.py .` passes (no em-dashes, no emojis).
-- [ ] `python3 scripts/check_suite.py` passes.
-- [ ] `python3 scripts/export_agents.py` run if `agents/` changed.
-- [ ] CHANGELOG entry added under the matching version.
-- [ ] No new pip dependency.
-- [ ] No net-new network call at runtime.
-- [ ] Stayed inside the existing stage model.
-
-## Receipts
-
-Paste the output of any new or changed script, so the reviewer sees what the diff does.
+## Notes
+<!-- Anything a reviewer should know: trade-offs, follow-ups, risks. -->

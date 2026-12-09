@@ -1,6 +1,6 @@
 # 01b: Lifecycle Checklist: Backend, API, Database, Auth, Security, Realtime, Files, Messaging, Payments, AI
 
-Legend as in 01a. Details and code patterns: domains/backend-architecture.md, database.md, security.md, ecommerce.md.
+Legend as in 01a. Details and code patterns: architecture-master (backend-data area), security-master (appsec area), domains/ecommerce.md.
 
 ## 7. Backend Architecture
 - [M] Architecture sized to team/traffic (modular monolith by default; microservices only with a reason) - avoids premature complexity
@@ -67,7 +67,7 @@ Legend as in 01a. Details and code patterns: domains/backend-architecture.md, da
 - [O] Signed URLs/hotlink protection for media and downloads - stops bandwidth theft
 
 ## 10. Database
-- [M] Engine fit chosen deliberately (Postgres default, MySQL/MariaDB where host dictates, NoSQL with reason) - see domains/database.md
+- [M] Engine fit chosen deliberately (Postgres default, MySQL/MariaDB where host dictates, NoSQL with reason) - see architecture-master:references/backend-data/00-guide.md
 - [M] Schema normalized to 3NF unless measured need; constraints (PK, FK, UNIQUE, NOT NULL, CHECK) - integrity at the DB
 - [M] Key strategy (UUIDv7/ULID/BIGINT) consistent - no enumeration leaks, index-friendly
 - [M] Indexes for every frequent WHERE/JOIN/ORDER BY; composite order correct; no over-indexing - speed without write penalty
@@ -107,7 +107,7 @@ Legend as in 01a. Details and code patterns: domains/backend-architecture.md, da
 - [S] Service-to-service auth (mTLS/signed tokens), no shared static keys - internal trust
 - [O] SSO/SAML/SCIM for enterprise (A) - B2B requirement
 
-## 12. Security (OWASP Top 10:2025 + beyond): full code patterns in domains/security.md
+## 12. Security (OWASP Top 10:2025 + beyond): full code patterns in security-master:references/appsec/00-guide.md
 - [M] A01 Broken Access Control (includes SSRF): deny by default, enforce ownership, block internal-URL fetches - #1 risk
 - [M] A02 Security Misconfiguration: debug off, default creds removed, directory listing off, least-open ports, hardened headers - #2 risk
 - [M] A03 Software Supply Chain: lockfile, pinned versions, `npm audit`/`composer audit`/Dependabot/Renovate, SBOM, verify packages, minimal deps, CI secrets scoped - new in 2025
@@ -136,7 +136,7 @@ Legend as in 01a. Details and code patterns: domains/backend-architecture.md, da
 - [S] Third-party script governance (inventory, SRI, CSP, consent) - supply-chain XSS (Magecart-style)
 - [S] Admin actions audit-logged + alerts - insider/compromise detection
 - [S] Backups protected from ransomware (immutable/offline copy) - recovery
-- [S] Incident response runbook + contact tree; CERT-In 6-hour reporting awareness (India) - see references/09
+- [S] Incident response runbook + contact tree; CERT-In 6-hour reporting awareness (India) - see legal-master:references/global/00-legal-compliance.md
 - [S] Dependency license + vulnerability review on every PR - ongoing hygiene
 - [O] Bug bounty - mature products
 - [O] Web Application Firewall custom rules per endpoint - extra layer
@@ -162,7 +162,7 @@ Legend as in 01a. Details and code patterns: domains/backend-architecture.md, da
 
 ## 15. Email, SMS, WhatsApp & Notifications
 - [M] Transactional email via reputable provider; domain authenticated (SPF/DKIM/DMARC); separate from marketing - inbox delivery
-- [M] Templates responsive + plain-text; tested in major clients (templates in domains/sdlc-docs.md Part 6C) - render safely
+- [M] Templates responsive + plain-text; tested in major clients (templates in security-master:references/appsec/10-payments-uploads-email.md) - render safely
 - [M] Bounce/complaint webhooks suppress addresses - sender reputation
 - [M] Unsubscribe + preference center for marketing; consent logged - legal and trust
 - [M] Contact/inquiry form -> DB save first, then email/WhatsApp (never email-only) - leads never lost

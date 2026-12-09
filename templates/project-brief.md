@@ -5,7 +5,7 @@ AUDIENCE: ____ MARKET/LANG/CURRENCY: ____ DEVICES/NETWORK: ____
 STACK + HOSTING + DOMAIN/DNS/EMAIL: ____ CONSTRAINTS (budget/deadline/legal): ____
 LIKED REFERENCES (3) / DISLIKED (1): ____
 
-## PNS Brief (references/04)
+## PNS Brief (design-master:references/ui/21-psychology-and-direction-pns.md)
 P: ____ | N: ____ | S: ____ | B: ____ | SIGNATURE MOMENT: ____ | MOTION LEVEL: __ | 3D/SFX: ____
 
 ## Research Digest (references/07)

@@ -5,7 +5,7 @@ one-for-all serves any country. The core is market-neutral; regional knowledge l
 ## What a market changes
 | Area | Decide per market |
 |---|---|
-| Law | privacy regime, consumer rules, sector rules (references/09, legal packs) |
+| Law | privacy regime, consumer rules, sector rules (legal-master:references/global/00-legal-compliance.md, legal packs) |
 | Tax | price display tax-inclusive or tax-exclusive, VAT/GST/sales-tax registration, invoice fields |
 | Payments | local rails and cards, strong customer authentication rules, wallets, cash on delivery, recurring-payment rules |
 | Language and format | languages, RTL, number, date, currency, phone and address formats, name fields |
@@ -15,9 +15,9 @@ one-for-all serves any country. The core is market-neutral; regional knowledge l
 | Infra | data residency, CDN regions, latency to users, uptime expectations |
 
 ## Packs
-- India: `references/legal/india.md`, standalone skills `legal-india` and `ecommerce-master` (UPI, GST, COD), notes in `domains/ecommerce.md`.
-- EU, UK, US, Gulf starting points: `references/legal/other-regions.md`.
-- Everything else: global baseline in `references/09`, then a primary-source search per rule. Names to start from, all UNVERIFIED until checked (UC-03): Brazil LGPD, Canada PIPEDA, Singapore PDPA, Australia Privacy Act, Japan APPI, South Korea PIPA, China PIPL, South Africa POPIA, Switzerland nFADP, Saudi and UAE PDPL.
+- India: `legal-master:references/india/00-guide.md`, `legal-master` (india area) and `ecommerce-master` (UPI, GST, COD), notes in `domains/ecommerce.md`.
+- EU, UK, US, Gulf starting points: `legal-master:references/global/other-regions.md`.
+- Everything else: global baseline in `legal-master:references/global/00-legal-compliance.md`, then a primary-source search per rule. Names to start from, all UNVERIFIED until checked (UC-03): Brazil LGPD, Canada PIPEDA, Singapore PDPA, Australia Privacy Act, Japan APPI, South Korea PIPA, China PIPL, South Africa POPIA, Switzerland nFADP, Saudi and UAE PDPL.
 
 ## Global commerce defaults (verify per market)
 - Use a payment provider that supports the target market's methods; keep card data off your servers (hosted fields or redirect). Handle webhooks with signature checks, idempotency and reconciliation.

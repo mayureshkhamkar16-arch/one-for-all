@@ -1,57 +1,32 @@
 {
-  "_comment": "One-for-All hooks. Merged into ~/.claude/settings.json by scripts/install_hooks.py. Env toggle: OFA_HOOK_PROFILE=off|minimal|standard (default standard). The installer picks the matching subset.",
-  "profile": "standard",
+  "note": "Claude Code hook config for the one-for-all suite. Copy to ~/.claude/hooks/ (or .claude/hooks/ in a repo) along with the scripts in scripts/hooks/. Each hook reads the event JSON on stdin; a PreToolUse hook that exits 2 blocks the tool call and shows its stderr to the model. All hooks fail open (exit 0) on any internal error so they never wedge a session.",
   "hooks": {
-    "SessionStart": [
-      {
-        "matcher": ".*",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "sh -c 'test -f .ofa/brief.md && echo \"[OFA] Resuming: $(head -1 .ofa/brief.md)\" || true; test -f .ofa/plan-canvas.md && python3 \"$OFA_SKILL_DIR/scripts/plan_canvas.py\" banner 2>/dev/null || true; test -f .ofa/receipts.jsonl && python3 \"$OFA_SKILL_DIR/scripts/learn.py\" suggest 2>/dev/null | head -5 || true'"
-          }
-        ]
-      }
-    ],
     "PreToolUse": [
       {
-        "matcher": "Bash",
+        "matcher": "Write|Edit|MultiEdit|Bash",
         "hooks": [
-          {
-            "type": "command",
-            "command": "python3 \"$OFA_SKILL_DIR/scripts/guard_destructive.py\" \"$CLAUDE_TOOL_INPUT_command\""
-          }
+          {"type": "command", "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/secrets_block.py\""}
         ]
       },
       {
-        "matcher": "Bash|Edit|Write|MultiEdit",
+        "matcher": "Bash",
         "hooks": [
-          {
-            "type": "command",
-            "command": "python3 \"$OFA_SKILL_DIR/scripts/compact_check.py\" --threshold 50"
-          }
+          {"type": "command", "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/gate_guard.py\""}
         ]
       }
     ],
     "PostToolUse": [
       {
-        "matcher": "Edit|Write|MultiEdit",
+        "matcher": "*",
         "hooks": [
-          {
-            "type": "command",
-            "command": "sh -c 'f=\"$CLAUDE_TOOL_INPUT_file_path\"; case \"$f\" in *.md|*.txt) python3 -I \"$OFA_SKILL_DIR/scripts/lint_text.py\" \"$f\" 2>&1 | head -5 ;; esac'"
-          }
+          {"type": "command", "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/cost_context_log.py\""}
         ]
       }
     ],
     "Stop": [
       {
-        "matcher": ".*",
         "hooks": [
-          {
-            "type": "command",
-            "command": "python3 \"$OFA_SKILL_DIR/scripts/receipt.py\" --stage session-end --command \"session stop\" --note \"auto\""
-          }
+          {"type": "command", "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/session_save.py\""}
         ]
       }
     ]

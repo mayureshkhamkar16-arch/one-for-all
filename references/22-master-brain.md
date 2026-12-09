@@ -30,7 +30,7 @@ List the five to ten most likely ways this task fails (from the ledger and the s
 - The orchestrator lists new entries and skill patches in the final report so the owner can approve them.
 
 ## 6. Domains (ledger files)
-security, payments, frontend, backend, devops, seo, qa, legal, mobile, ai, cloud, hardware, growth, voice, design, docs.
+security, payments, frontend, backend, devops, seo, qa, legal, mobile, ai, cloud, hardware, growth, design, docs.
 
 ## 7. Quality and tokens together
 No double thinking: think once, in the plan; do not re-derive settled decisions (read `.ofa/decisions.md`). Spend tokens where errors are expensive (design of money, auth, data, safety) and save them on lookups the ledger or a script can answer. Deterministic scripts (route, lint, merge, audit) replace long reasoning wherever a script can check the fact.

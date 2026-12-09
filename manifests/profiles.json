@@ -1,0 +1,25 @@
+{
+  "schema": 1,
+  "note": "Install profiles. A profile is a named set of skills plus the hub components to enable. ofa.py plan/apply use these. Token cost is the startup description cost (chars/4) summed across the installed SKILL.md descriptions; ofa.py audit refreshes it.",
+  "default": "core",
+  "profiles": {
+    "minimal": {
+      "role": "Router plus prompt refinement only. Smallest footprint; fields load on demand as fallbacks.",
+      "skills": ["prompt-forge"],
+      "components": ["agents", "rules"],
+      "hooks": ["secrets_block"]
+    },
+    "core": {
+      "role": "Everyday full-stack web and product work. The recommended default.",
+      "skills": ["prompt-forge", "design-master", "architecture-master", "security-master", "seo-playbook", "legal-master", "docs-master", "dsa-master"],
+      "components": ["agents", "hooks", "rules", "dist-claude", "dist-codex"],
+      "hooks": ["secrets_block", "gate_guard", "cost_context_log", "session_save"]
+    },
+    "full": {
+      "role": "Everything, including video, QA, DevOps and e-commerce field skills and every harness export.",
+      "skills": ["prompt-forge", "design-master", "architecture-master", "security-master", "seo-playbook", "legal-master", "docs-master", "dsa-master", "motion-director", "qa-perf-a11y-master", "devops-master", "ecommerce-master"],
+      "components": ["agents", "hooks", "rules", "dist-claude", "dist-codex", "dist-gemini", "dist-copilot"],
+      "hooks": ["secrets_block", "gate_guard", "cost_context_log", "session_save"]
+    }
+  }
+}

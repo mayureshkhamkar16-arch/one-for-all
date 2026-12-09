@@ -10,7 +10,7 @@ Quick tweak: none. New page/feature: 3-5 sources. New site/app: 8-15 sources acr
 2. **Inspiration & craft (what great looks like now):** curated galleries and award sites (Awwwards, Godly, Land-book, Siteinspire, Lapa, Httpster, Mobbin for app flows, Dribbble/Behance for visual direction, Pinterest for mood, CodePen/GitHub for techniques, Codrops for effects, Spline/Rive/Lottie communities). Look for last 3-6 months for freshness. Extract principles: type scale, rhythm, motion physics, interaction patterns, copy tone.
 3. **Audience & culture (who and where):** how the target segment behaves and what they trust; payment/device norms; language/dialect; color/cultural sensitivities; platforms (WhatsApp/Instagram/YouTube/LinkedIn). Use forums, reviews of competitors, app-store/GBP reviews, Reddit/Quora threads, search suggestions (People Also Ask), GSC if the owner's site exists.
 4. **Standards & technology currency:** latest versions/support for chosen frameworks/libs, browser support (caniuse/MDN), OWASP Top 10:2025, WCAG 2.2, Core Web Vitals thresholds, Google Search Central docs and recent core/spam updates, payment gateway docs. Always check official docs for APIs before use.
-5. **Security & legal expectations:** known vulnerabilities for the stack/plugins (CVE feeds, WPScan for WordPress, npm/composer advisories), typical attack paths for this site type, legal requirements per market (references/09).
+5. **Security & legal expectations:** known vulnerabilities for the stack/plugins (CVE feeds, WPScan for WordPress, npm/composer advisories), typical attack paths for this site type, legal requirements per market (legal-master:references/global/00-legal-compliance.md).
 6. **Trend radar (what's rising/falling):** GenZ/Gen Alpha visual and interaction trends, new CSS/JS platform features, new effects; note maturity (fad/rising/stable) and performance cost. Update templates/trend-radar.md.
 
 ## 3. Tools and how to use them
@@ -42,4 +42,4 @@ OPEN QUESTIONS FOR OWNER: (max 3)
 ```
 
 ## 7. Keeping the knowledge fresh
-At the end of every project, spend <= 5 tool calls on "what did I learn that this skill didn't know?" and update templates/trend-radar.md, the relevant reference file's notes, or the ledger. Every ~10 projects (or when something clearly changed), re-verify the time-sensitive facts in 01c, 09 and domains/security.md with live searches and update the "last verified" dates.
+At the end of every project, spend <= 5 tool calls on "what did I learn that this skill didn't know?" and update templates/trend-radar.md, the relevant reference file's notes, or the ledger. Every ~10 projects (or when something clearly changed), re-verify the time-sensitive facts in 01c, 09 and security-master:references/appsec/00-guide.md with live searches and update the "last verified" dates.

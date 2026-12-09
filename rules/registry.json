@@ -1,0 +1,278 @@
+{
+  "schema": 1,
+  "note": "Per-language coding rules. The router/agent loads a file when the task touches that language (by trigger word or file extension). Keep each file short and senior-level; these are rules, not tutorials.",
+  "languages": {
+    "php": {
+      "file": "rules/php.md",
+      "title": "PHP (8.x, PHP/MySQL on Hostinger/cPanel)",
+      "triggers": [
+        "php",
+        "laravel",
+        "wordpress plugin",
+        "composer"
+      ],
+      "extensions": [
+        ".php"
+      ]
+    },
+    "javascript": {
+      "file": "rules/javascript.md",
+      "title": "JavaScript (ES2023, browser + Node)",
+      "triggers": [
+        "javascript",
+        "js",
+        "vanilla js"
+      ],
+      "extensions": [
+        ".js",
+        ".mjs",
+        ".cjs"
+      ]
+    },
+    "typescript": {
+      "file": "rules/typescript.md",
+      "title": "TypeScript (5.x, strict)",
+      "triggers": [
+        "typescript",
+        "ts",
+        "tsx"
+      ],
+      "extensions": [
+        ".ts",
+        ".tsx"
+      ]
+    },
+    "react": {
+      "file": "rules/react.md",
+      "title": "React 18/19 (hooks, Next-friendly)",
+      "triggers": [
+        "react",
+        "nextjs",
+        "next.js",
+        "jsx",
+        "hooks"
+      ],
+      "extensions": [
+        ".jsx",
+        ".tsx"
+      ]
+    },
+    "python": {
+      "file": "rules/python.md",
+      "title": "Python 3.11+",
+      "triggers": [
+        "python",
+        "py",
+        "fastapi",
+        "django",
+        "flask"
+      ],
+      "extensions": [
+        ".py"
+      ]
+    },
+    "sql": {
+      "file": "rules/sql.md",
+      "title": "SQL (Postgres + MySQL/MariaDB)",
+      "triggers": [
+        "sql",
+        "postgres",
+        "mysql",
+        "mariadb",
+        "query",
+        "schema",
+        "index"
+      ],
+      "extensions": [
+        ".sql"
+      ]
+    },
+    "bash": {
+      "file": "rules/bash.md",
+      "title": "Bash / shell",
+      "triggers": [
+        "bash",
+        "shell",
+        "sh",
+        "script"
+      ],
+      "extensions": [
+        ".sh"
+      ]
+    },
+    "go": {
+      "file": "rules/go.md",
+      "title": "Go (1.22+)",
+      "triggers": [
+        "go",
+        "golang"
+      ],
+      "extensions": [
+        ".go"
+      ]
+    },
+    "swift": {
+      "file": "rules/swift.md",
+      "title": "Swift 6 (iOS/macOS, SwiftUI)",
+      "triggers": [
+        "swift",
+        "swiftui",
+        "ios",
+        "iphone",
+        "ipad"
+      ],
+      "extensions": [
+        ".swift"
+      ]
+    },
+    "css": {
+      "file": "rules/css.md",
+      "title": "CSS / HTML (Tailwind-first, responsive)",
+      "triggers": [
+        "css",
+        "html",
+        "tailwind",
+        "responsive",
+        "layout"
+      ],
+      "extensions": [
+        ".css",
+        ".html"
+      ]
+    },
+    "node": {
+      "file": "rules/node.md",
+      "title": "Node.js (server, 20+)",
+      "triggers": [
+        "node",
+        "express",
+        "backend js",
+        "api server"
+      ],
+      "extensions": []
+    },
+    "wordpress": {
+      "file": "rules/wordpress.md",
+      "title": "WordPress / Elementor (PHP)",
+      "triggers": [
+        "wordpress",
+        "wp",
+        "elementor",
+        "woocommerce"
+      ],
+      "extensions": []
+    },
+    "docker": {
+      "file": "rules/docker.md",
+      "title": "Docker / containers",
+      "triggers": [
+        "docker",
+        "dockerfile",
+        "container",
+        "compose"
+      ],
+      "extensions": [
+        "Dockerfile",
+        ".dockerfile"
+      ]
+    },
+    "nextjs": {
+      "file": "rules/nextjs.md",
+      "title": "Next.js (App Router, 14/15)",
+      "triggers": [
+        "nextjs",
+        "next.js",
+        "app router",
+        "server components",
+        "rsc"
+      ],
+      "extensions": []
+    },
+    "kotlin": {
+      "file": "rules/kotlin.md",
+      "title": "Kotlin (Android / JVM)",
+      "triggers": [
+        "kotlin",
+        "android"
+      ],
+      "extensions": [
+        ".kt"
+      ]
+    },
+    "java": {
+      "file": "rules/java.md",
+      "title": "Java (17/21)",
+      "triggers": [
+        "java",
+        "spring",
+        "springboot"
+      ],
+      "extensions": [
+        ".java"
+      ]
+    },
+    "csharp": {
+      "file": "rules/csharp.md",
+      "title": "C# / .NET (8+)",
+      "triggers": [
+        "c#",
+        "csharp",
+        "dotnet",
+        ".net",
+        "asp.net"
+      ],
+      "extensions": [
+        ".cs"
+      ]
+    },
+    "ruby": {
+      "file": "rules/ruby.md",
+      "title": "Ruby / Rails",
+      "triggers": [
+        "ruby",
+        "rails"
+      ],
+      "extensions": [
+        ".rb"
+      ]
+    },
+    "rust": {
+      "file": "rules/rust.md",
+      "title": "Rust",
+      "triggers": [
+        "rust",
+        "cargo"
+      ],
+      "extensions": [
+        ".rs"
+      ]
+    },
+    "dart": {
+      "file": "rules/dart.md",
+      "title": "Dart / Flutter",
+      "triggers": [
+        "dart",
+        "flutter"
+      ],
+      "extensions": [
+        ".dart"
+      ]
+    },
+    "yaml": {
+      "file": "rules/yaml.md",
+      "title": "YAML / config (CI, k8s, compose)",
+      "triggers": [
+        "yaml",
+        "yml",
+        "config",
+        "github actions",
+        "kubernetes",
+        "k8s"
+      ],
+      "extensions": [
+        ".yml",
+        ".yaml"
+      ]
+    }
+  }
+}

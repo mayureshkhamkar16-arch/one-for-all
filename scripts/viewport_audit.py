@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 """Audit one page across phone to ultra-wide viewports with Playwright (Python).
 
-  viewport_audit.py URL [--out DIR] [--widths 280,320,...] [--chrome PATH] [--no-shots]
+  viewport_audit.py URL [--out DIR] [--widths 230,280,...] [--chrome PATH] [--no-shots] [--sweep]
 
 Checks per width: horizontal overflow (error), content stretched across very wide screens or stranded at the
 left edge (warn), overlong text lines (warn), tiny text and small tap targets on phones (warn), upscaled images (warn).
-Default widths cover 280 (folded phone) through 5120 (super ultra-wide), including 2560, 2680, 3440 and 3840.
+Default widths cover 230 (stress floor) and 280 (folded phone) through 5120 (super ultra-wide), including 2560, 2680, 3180, 3440 and 3840.
+Widths up to 820 run as a touch phone (mobile flag, touch, device pixel ratio 3 up to 430).
+--sweep also checks horizontal overflow at every 10px from 230 to 600, which catches breakage between the named widths.
 Exit 1 when any error is found. Requires: pip install playwright, plus a browser (playwright install chromium,
 or --chrome PATH to an installed Chrome). Screenshots go to --out (default .ofa/viewports).
 """
@@ -14,8 +16,8 @@ import json
 import sys
 from pathlib import Path
 
-WIDTHS = [280, 320, 375, 414, 768, 1024, 1280, 1440, 1920, 2560, 2680, 3440, 3840, 5120]
-HEIGHTS = {280: 653, 320: 568, 375: 812, 414: 896, 768: 1024, 1024: 768}
+WIDTHS = [230, 280, 320, 360, 375, 390, 412, 430, 768, 820, 1024, 1280, 1440, 1920, 2560, 2680, 3180, 3440, 3840, 5120]
+HEIGHTS = {230: 500, 280: 653, 320: 568, 360: 800, 375: 812, 390: 844, 412: 915, 430: 932, 768: 1024, 820: 1180, 1024: 768}
 
 JS = """
 () => {
@@ -81,6 +83,7 @@ def main(argv):
     ap.add_argument("--widths", default=",".join(map(str, WIDTHS)))
     ap.add_argument("--chrome", default=None)
     ap.add_argument("--no-shots", action="store_true")
+    ap.add_argument("--sweep", action="store_true")
     a = ap.parse_args(argv)
     try:
         from playwright.sync_api import sync_playwright
@@ -98,7 +101,10 @@ def main(argv):
     with sync_playwright() as p:
         browser = p.chromium.launch(executable_path=a.chrome) if a.chrome else p.chromium.launch()
         for w in widths:
-            page = browser.new_page(viewport={"width": w, "height": HEIGHTS.get(w, 1080 if w < 2560 else 1440)})
+            phone = w <= 820
+            page = browser.new_page(
+                viewport={"width": w, "height": HEIGHTS.get(w, 1080 if w < 2560 else 1440)},
+                is_mobile=phone, has_touch=phone, device_scale_factor=3 if w <= 430 else (2 if phone else 1))
             page.goto(a.url, wait_until="networkidle")
             m = page.evaluate(JS)
             issues = judge(w, m)
@@ -107,6 +113,18 @@ def main(argv):
             page.close()
             errors += sum(1 for s, _ in issues if s == "error")
             report.append({"width": w, "issues": [{"severity": s, "message": t} for s, t in issues]})
+        if a.sweep:
+            page = browser.new_page(viewport={"width": 230, "height": 800}, is_mobile=True, has_touch=True)
+            page.goto(a.url, wait_until="networkidle")
+            bad = []
+            for w in range(230, 601, 10):
+                page.set_viewport_size({"width": w, "height": 800})
+                sw = page.evaluate("document.documentElement.scrollWidth")
+                if sw > w + 1:
+                    bad.append(w)
+            page.close()
+            errors += len(bad)
+            report.append({"width": "sweep 230-600 step 10", "issues": [{"severity": "error", "message": f"horizontal overflow at {w}px"} for w in bad]})
         browser.close()
     print(json.dumps({"url": a.url, "errors": errors, "results": report}, indent=2))
     return 1 if errors else 0
