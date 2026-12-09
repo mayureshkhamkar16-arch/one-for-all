@@ -3,9 +3,13 @@ import importlib.util
 import subprocess
 import sys
 import tempfile
-import tomllib
 import unittest
 from pathlib import Path
+
+try:
+    import tomllib  # Python 3.11+
+except ModuleNotFoundError:  # 3.9 / 3.10
+    tomllib = None
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 
@@ -81,6 +85,8 @@ class ExportTests(unittest.TestCase):
             tomls = sorted(Path(d, "x").glob("*.toml"))
             self.assertGreaterEqual(len(tomls), 10)
             for t in tomls:
+                if tomllib is None:
+                    continue  # TOML parse needs 3.11+; frontmatter check below still runs
                 data = tomllib.loads(t.read_text(encoding="utf-8"))
                 self.assertEqual(data["name"], t.stem)
                 self.assertTrue(data["description"] and data["developer_instructions"].strip())
