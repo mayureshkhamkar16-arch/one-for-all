@@ -48,7 +48,6 @@ Stages, waves, dependencies and mode rules are encoded in `scripts/route.py` (un
 | `cloud-finops-master` | AWS, GCP, Azure architecture, landing zone, cost model | design + ship gate | `domains/cloud-finops.md` |
 | `hardware-master` | firmware, PCB, BOM, bring-up, safety | build | `domains/hardware-firmware.md` |
 | `growth-master` | analytics, experiments, lifecycle email, localization | launch | `domains/growth-lifecycle-i18n.md` |
-| `voice-agent-master` | real-time voice agents and telephony | build | `domains/voice-agents.md` |
 
 ## Meta agents added in v2.5 to v2.9 (each is `agents/<id>.md`, no sibling skill folder)
 

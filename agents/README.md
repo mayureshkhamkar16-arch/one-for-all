@@ -20,7 +20,6 @@ Dispatch prompt = **COMMON (below) + `agents/<id>.md` + context packet** (refere
 | cloud-finops-master.md | bundled | design + ship gate | AWS, GCP, Azure architecture and cost control |
 | hardware-master.md | bundled | build | firmware, PCB, BOM, bring-up |
 | growth-master.md | bundled | launch | experiments, lifecycle email, localization |
-| voice-agent-master.md | bundled | build | real-time voice agents |
 | orchestrator.md | one-for-all | all | route, dispatch waves, merge, gates, final delivery |
 | devops-master.md | devops-master | ship | CI/CD, hosting, DNS/TLS, WAF, backups, rollback, monitoring |
 

@@ -34,8 +34,7 @@
     "accessibility",
     "security",
     "seo",
-    "hardware",
-    "voice-agent"
+    "hardware"
   ],
   "runtimes": ["claude-code", "codex"],
   "plugins": [

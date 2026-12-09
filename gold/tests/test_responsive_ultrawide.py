@@ -52,7 +52,6 @@ class RouterTests(unittest.TestCase):
         "design aws architecture with terraform and cut cloud cost": "cloud-finops-master",
         "esp32 firmware and pcb schematic in kicad": "hardware-master",
         "email lifecycle, ab test experiments and localization": "growth-master",
-        "build a realtime voice agent with twilio": "voice-agent-master",
     }
 
     def test_new_specialists_route(self):

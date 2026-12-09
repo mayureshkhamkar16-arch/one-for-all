@@ -15,7 +15,7 @@ import re
 import sys
 
 # Specialists whose agent and references ship inside this skill (no separate install needed).
-BUNDLED = {"legal-compliance", "mobile-master", "ai-engineering-master", "cloud-finops-master", "hardware-master", "growth-master", "voice-agent-master"}
+BUNDLED = {"legal-compliance", "mobile-master", "ai-engineering-master", "cloud-finops-master", "hardware-master", "growth-master"}
 
 # id -> (skill name to invoke, standalone?, fallback domain file if not installed)
 SPECIALISTS = {
@@ -65,7 +65,6 @@ SPECIALISTS = {
     "cloud-finops-master":    ("cloud-finops-master", False, "references/domains/cloud-finops.md"),
     "hardware-master":        ("hardware-master", False, "references/domains/hardware-firmware.md"),
     "growth-master":          ("growth-master", False, "references/domains/growth-lifecycle-i18n.md"),
-    "voice-agent-master":     ("voice-agent-master", False, "references/domains/voice-agents.md"),
 }
 
 # Stage order (sync points). Each specialist belongs to exactly one "home" stage; gates may also add a later stage.
@@ -115,7 +114,6 @@ HOME_STAGE = {
     "mobile-master": "build",
     "ai-engineering-master": "build",
     "hardware-master": "build",
-    "voice-agent-master": "build",
     "cloud-finops-master": "design",
     "growth-master": "launch",
 }
@@ -128,9 +126,8 @@ GATE_STAGE = {  # specialists that run a second time as a gate
 # hard dependencies: A must finish (previous stage or same earlier) before B
 DEPENDS = {
     "ecommerce-master": ["backend-data-master"],
-    "qa-perf-a11y-master": ["design-master", "backend-data-master", "ecommerce-master", "mobile-master", "ai-engineering-master", "voice-agent-master", "hardware-master"],
+    "qa-perf-a11y-master": ["design-master", "backend-data-master", "ecommerce-master", "mobile-master", "ai-engineering-master", "hardware-master"],
     "mobile-master": ["backend-data-master"],
-    "voice-agent-master": ["ai-engineering-master"],
     "devops-master": ["security-master", "qa-perf-a11y-master"],
 }
 
@@ -165,10 +162,6 @@ K = {
     ],
     "growth-master": [
         (r"\b(growth|cro|conversion rate|a/?b test\w*|experiment\w*|email (flow|lifecycle|marketing)|newsletter|drip|abandoned cart|retention|funnel|analytics plan|localiz\w*|localis\w*|i18n|l10n|translation\w*|multilingual)\b", 2),
-    ],
-    "voice-agent-master": [
-        (r"\b(voice agent\w*|voice bot|voicebot|realtime voice|real-time voice|ivr|call center|call centre|sip|twilio|livekit|vapi|speech-to-speech|phone agent)\b", 3),
-        (r"\b(text-to-speech|tts|speech recognition|barge-?in)\b", 1),
     ],
     "backend-data-master": [
         (r"\b(backend|api|rest|graphql|endpoint\w*|server|service\w*|queue\w*|worker\w*|cron|redis|cache|caching|webhook\w*)\b", 2),
