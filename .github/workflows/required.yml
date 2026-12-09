@@ -1,0 +1,36 @@
+name: required
+on:
+  push:
+  pull_request:
+permissions: { contents: read }
+# Jobs are named exactly lint/cli/export/verify to match the branch ruleset's required checks.
+# System python3 is used (no setup-python) so runner OS image changes cannot break version availability.
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/lint_text.py .
+  export:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/export_agents.py --check
+  cli:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          node bin/cli.mjs --help
+          node bin/cli.mjs eval
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: gates
+        run: |
+          python3 scripts/lint_text.py .
+          python3 scripts/route_eval.py
+          python3 scripts/instincts.py --check
+          python3 scripts/quality_bench.py
+          python3 -m unittest discover -s gold/tests
