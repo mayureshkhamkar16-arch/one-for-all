@@ -1,0 +1,258 @@
+{
+  "schema": 1,
+  "note": "Index of the per-language rule files. scripts/rules_pick.py returns the files a task needs by trigger word or file extension. Existing rule files are indexed as-is; this adds no duplication.",
+  "languages": {
+    "bash": {
+      "file": "rules/bash.md",
+      "triggers": [
+        "bash",
+        "shell",
+        "sh"
+      ],
+      "extensions": [
+        ".sh"
+      ]
+    },
+    "csharp": {
+      "file": "rules/csharp.md",
+      "triggers": [
+        "c#",
+        "csharp",
+        "dotnet",
+        ".net"
+      ],
+      "extensions": [
+        ".cs"
+      ]
+    },
+    "css": {
+      "file": "rules/css.md",
+      "triggers": [
+        "css",
+        "html",
+        "tailwind",
+        "responsive"
+      ],
+      "extensions": [
+        ".css",
+        ".html"
+      ]
+    },
+    "dart": {
+      "file": "rules/dart.md",
+      "triggers": [
+        "dart",
+        "flutter"
+      ],
+      "extensions": [
+        ".dart"
+      ]
+    },
+    "django": {
+      "file": "rules/django.md",
+      "triggers": [
+        "django"
+      ],
+      "extensions": []
+    },
+    "docker": {
+      "file": "rules/docker.md",
+      "triggers": [
+        "docker",
+        "dockerfile",
+        "container",
+        "compose"
+      ],
+      "extensions": [
+        "Dockerfile",
+        ".dockerfile"
+      ]
+    },
+    "go": {
+      "file": "rules/go.md",
+      "triggers": [
+        "go",
+        "golang"
+      ],
+      "extensions": [
+        ".go"
+      ]
+    },
+    "java-spring": {
+      "file": "rules/java-spring.md",
+      "triggers": [
+        "java",
+        "spring",
+        "springboot"
+      ],
+      "extensions": [
+        ".java"
+      ]
+    },
+    "javascript": {
+      "file": "rules/javascript.md",
+      "triggers": [
+        "javascript",
+        "js",
+        "vanilla js"
+      ],
+      "extensions": [
+        ".js",
+        ".mjs",
+        ".cjs"
+      ]
+    },
+    "kotlin": {
+      "file": "rules/kotlin.md",
+      "triggers": [
+        "kotlin",
+        "android"
+      ],
+      "extensions": [
+        ".kt"
+      ]
+    },
+    "laravel": {
+      "file": "rules/laravel.md",
+      "triggers": [
+        "laravel"
+      ],
+      "extensions": []
+    },
+    "next": {
+      "file": "rules/next.md",
+      "triggers": [
+        "nextjs",
+        "next.js",
+        "app router",
+        "server components"
+      ],
+      "extensions": []
+    },
+    "node": {
+      "file": "rules/node.md",
+      "triggers": [
+        "node",
+        "express",
+        "api server"
+      ],
+      "extensions": []
+    },
+    "php": {
+      "file": "rules/php.md",
+      "triggers": [
+        "php",
+        "laravel plugin"
+      ],
+      "extensions": [
+        ".php"
+      ]
+    },
+    "python": {
+      "file": "rules/python.md",
+      "triggers": [
+        "python",
+        "py",
+        "fastapi",
+        "flask"
+      ],
+      "extensions": [
+        ".py"
+      ]
+    },
+    "react": {
+      "file": "rules/react.md",
+      "triggers": [
+        "react",
+        "jsx",
+        "hooks"
+      ],
+      "extensions": [
+        ".jsx",
+        ".tsx"
+      ]
+    },
+    "ruby": {
+      "file": "rules/ruby.md",
+      "triggers": [
+        "ruby",
+        "rails"
+      ],
+      "extensions": [
+        ".rb"
+      ]
+    },
+    "rust": {
+      "file": "rules/rust.md",
+      "triggers": [
+        "rust",
+        "cargo"
+      ],
+      "extensions": [
+        ".rs"
+      ]
+    },
+    "sql": {
+      "file": "rules/sql.md",
+      "triggers": [
+        "sql",
+        "postgres",
+        "mysql",
+        "query",
+        "index",
+        "schema"
+      ],
+      "extensions": [
+        ".sql"
+      ]
+    },
+    "swift": {
+      "file": "rules/swift.md",
+      "triggers": [
+        "swift",
+        "swiftui",
+        "ios",
+        "iphone"
+      ],
+      "extensions": [
+        ".swift"
+      ]
+    },
+    "typescript": {
+      "file": "rules/typescript.md",
+      "triggers": [
+        "typescript",
+        "ts",
+        "tsx"
+      ],
+      "extensions": [
+        ".ts",
+        ".tsx"
+      ]
+    },
+    "wordpress": {
+      "file": "rules/wordpress.md",
+      "triggers": [
+        "wordpress",
+        "wp",
+        "elementor",
+        "woocommerce"
+      ],
+      "extensions": []
+    },
+    "yaml": {
+      "file": "rules/yaml.md",
+      "triggers": [
+        "yaml",
+        "yml",
+        "github actions",
+        "kubernetes",
+        "k8s"
+      ],
+      "extensions": [
+        ".yml",
+        ".yaml"
+      ]
+    }
+  }
+}

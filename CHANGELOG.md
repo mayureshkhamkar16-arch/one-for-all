@@ -4,6 +4,22 @@ All notable changes to one-for-all are documented in this file.
 
 This project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.10.0] - 2026-12-09
+
+### Added
+- Routing regression eval: `gold/routing-corpus.json` + `scripts/route_eval.py` with hard thresholds.
+- Continuous-learning instincts auto-mined from the mistake ledgers: `knowledge/instincts.md` + `scripts/instincts.py`.
+- Deterministic quality scorecard: `scripts/quality_bench.py`.
+- Language rule index and picker: `rules/registry.json` + `scripts/rules_pick.py`, plus rule packs for bash, docker, swift, css, node, yaml, kotlin, csharp, ruby, dart and javascript.
+- Offline output-quality eval set for the jury: `gold/llm-eval/` (no external service, no key).
+- npm CLI (`bin/cli.mjs`, `package.json`) and a reusable composite GitHub Action (`action.yml`).
+- CI workflows: tests (3.9-3.13 matrix), routing, checks, package, action-selftest.
+- Prompt-injection defense baseline in the shared master brain, carried into every exported agent.
+- Data-driven tests: one per routing prompt and per language rule, plus tool self-tests.
+
+### Removed
+- voice-agent-master: not used for software or hardware work.
+
 ## [2.9.0] - 2026-12-08
 
 The Integrations release. Four native integrations (GitHub, Slack, Linear, Notion) so OFA writes to the tools a team already uses. Air-gapped mode via `OFA_OFFLINE=1`. Visual receipts via headless chromium so every design output ships with a PNG. One consolidated `rules/languages.md` covering 23 languages (existing 8 plus PHP, Laravel, WordPress, Java/Spring, Kotlin, Swift, C, C++, C#/.NET, Dart/Flutter, Ruby/Rails, Bash, Elixir, Embedded C). No deps added; still stdlib only.

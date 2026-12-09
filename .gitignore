@@ -29,3 +29,8 @@ settings.json.bak-*
 
 # session-local counter files written by compact_check.py
 tool_call_count
+node_modules/
+.ofa/
+__pycache__/
+*.pyc
+gold/llm-eval/tasks.json

@@ -120,7 +120,7 @@ Full list: `commands/`. Full behaviour: `SKILL.md`.
 
 **Yes.** Every specialist agent ships with a bundled fallback reference inside OFA. If you also have the standalone `anthropic-skills` bundle (security-master, design-master, motion-master, etc.) installed, OFA detects and prefers the full specialist versions for extra depth. Without them, OFA uses its own inline references which cover ~80% of the specialist's job. Nothing breaks. Nothing silently requires a second install.
 
-- Agents OFA ships natively, no external dependency ever: orchestrator, model-router, plan-generator, plan-critic, plan-evaluator, council, dsa-coach, diagram-maker, archify, understand-anything, build-error-resolver, unslop, brag, legal-compliance, mobile-master, ai-engineering-master, cloud-finops-master, hardware-master, growth-master, voice-agent-master.
+- Agents OFA ships natively, no external dependency ever: orchestrator, model-router, plan-generator, plan-critic, plan-evaluator, council, dsa-coach, diagram-maker, archify, understand-anything, build-error-resolver, unslop, brag, legal-compliance, mobile-master, ai-engineering-master, cloud-finops-master, hardware-master, growth-master.
 - Agents with external-preferred + bundled-fallback refs: security-master, backend-data-master, ecommerce-master, design-master, devops-master, qa-perf-a11y-master, seo-playbook, docs-master, motion-master, creative-studio, prompt-forge, lenisap-bits.
 
 ## What makes it different

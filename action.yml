@@ -1,0 +1,30 @@
+name: "one-for-all suite check"
+description: "Run the one-for-all quality gates (text hygiene, routing eval, instincts sync, quality bench, unit tests) on a repo that vendors the suite."
+branding: { icon: "check-circle", color: "purple" }
+inputs:
+  skill-path:
+    description: "Path to the one-for-all skill inside the caller's repo."
+    required: false
+    default: "."
+runs:
+  using: "composite"
+  steps:
+    - name: Text hygiene
+      shell: bash
+      run: python3 "${{ github.action_path }}/scripts/lint_text.py" "${{ inputs.skill-path }}"
+    - name: Routing eval
+      shell: bash
+      working-directory: ${{ inputs.skill-path }}
+      run: python3 scripts/route_eval.py
+    - name: Instincts in sync
+      shell: bash
+      working-directory: ${{ inputs.skill-path }}
+      run: python3 scripts/instincts.py --check
+    - name: Quality scorecard
+      shell: bash
+      working-directory: ${{ inputs.skill-path }}
+      run: python3 scripts/quality_bench.py
+    - name: Unit tests
+      shell: bash
+      working-directory: ${{ inputs.skill-path }}
+      run: python3 -m unittest discover -s gold/tests

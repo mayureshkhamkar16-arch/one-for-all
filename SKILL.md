@@ -161,7 +161,6 @@ The `legal-compliance` agent gives advice, not only flags. Resolve jurisdictions
 | AWS, GCP, Azure, cloud cost | domains/cloud-finops.md, `cloud-finops-master` |
 | firmware, PCB, electronics | domains/hardware-firmware.md, `hardware-master` |
 | growth, CRO, email, localization | domains/growth-lifecycle-i18n.md, `growth-master` |
-| voice agents, telephony | domains/voice-agents.md, `voice-agent-master` |
 | payments and tax outside India, EU, US | domains/payments-tax-global.md |
 | mistake ledger, master brain | references/22-master-brain.md, knowledge/mistakes/, `scripts/mistakes.py` |
 | data structures, algorithms, Big-O, complexity, user-scale sizing | references/23-dsa.md, `dsa-coach`, knowledge/mistakes/dsa.md, `/ofa-dsa` |

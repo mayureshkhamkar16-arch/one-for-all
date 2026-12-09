@@ -1,0 +1,191 @@
+{
+  "schema": 1,
+  "note": "Deterministic routing regression set for scripts/route_eval.py. expect[0] is the primary specialist the plan must include. Generated from the live router so it locks current behaviour; update it deliberately when routing changes.",
+  "thresholds": {
+    "primary_recall": 0.9,
+    "full_recall": 0.8,
+    "wrong_loads": 0
+  },
+  "prompts": [
+    {
+      "prompt": "build a premium responsive landing page with scroll animations",
+      "expect": [
+        "design-master"
+      ]
+    },
+    {
+      "prompt": "redesign my dashboard ui to feel premium",
+      "expect": [
+        "design-master"
+      ]
+    },
+    {
+      "prompt": "add razorpay checkout and verify the webhooks",
+      "expect": [
+        "backend-data-master"
+      ]
+    },
+    {
+      "prompt": "oversell-proof inventory reservations for a flash sale",
+      "expect": [
+        "ecommerce-master"
+      ]
+    },
+    {
+      "prompt": "my site got hacked and shows spam links",
+      "expect": [
+        "security-master"
+      ]
+    },
+    {
+      "prompt": "add rate limiting and a csp to my api",
+      "expect": [
+        "security-master"
+      ]
+    },
+    {
+      "prompt": "design a postgres schema and indexes that scale",
+      "expect": [
+        "backend-data-master"
+      ]
+    },
+    {
+      "prompt": "optimize this slow postgres query",
+      "expect": [
+        "backend-data-master"
+      ]
+    },
+    {
+      "prompt": "write a dpdp privacy policy and cookie banner",
+      "expect": [
+        "legal-compliance"
+      ]
+    },
+    {
+      "prompt": "gst invoice and fssai label compliance",
+      "expect": [
+        "legal-compliance"
+      ]
+    },
+    {
+      "prompt": "write an srs and c4 architecture diagram",
+      "expect": [
+        "docs-master"
+      ]
+    },
+    {
+      "prompt": "write a readme and a runbook",
+      "expect": [
+        "docs-master"
+      ]
+    },
+    {
+      "prompt": "set up ci cd and deploy to vercel with rollback",
+      "expect": [
+        "devops-master"
+      ]
+    },
+    {
+      "prompt": "write a hardened github actions workflow",
+      "expect": [
+        "security-master"
+      ]
+    },
+    {
+      "prompt": "deploy my php site to hostinger cpanel",
+      "expect": [
+        "devops-master"
+      ]
+    },
+    {
+      "prompt": "write playwright e2e tests with axe checks",
+      "expect": [
+        "qa-perf-a11y-master"
+      ]
+    },
+    {
+      "prompt": "check accessibility and core web vitals",
+      "expect": [
+        "qa-perf-a11y-master"
+      ]
+    },
+    {
+      "prompt": "build an ios app with swiftui",
+      "expect": [
+        "mobile-master"
+      ]
+    },
+    {
+      "prompt": "build a react native app",
+      "expect": [
+        "mobile-master"
+      ]
+    },
+    {
+      "prompt": "build a rag chatbot with evals and a vector db",
+      "expect": [
+        "ai-engineering-master"
+      ]
+    },
+    {
+      "prompt": "write a system prompt for a support bot",
+      "expect": [
+        "security-master"
+      ]
+    },
+    {
+      "prompt": "improve this prompt for gemini",
+      "expect": [
+        "security-master"
+      ]
+    },
+    {
+      "prompt": "esp32 firmware and a pcb schematic with an i2c sensor",
+      "expect": [
+        "hardware-master"
+      ]
+    },
+    {
+      "prompt": "make a 30 second promo video with motion graphics",
+      "expect": [
+        "motion-master"
+      ]
+    },
+    {
+      "prompt": "grow my newsletter signups with lifecycle emails",
+      "expect": [
+        "growth-master"
+      ]
+    },
+    {
+      "prompt": "seo audit, traffic dropped after a core update",
+      "expect": [
+        "seo-playbook"
+      ]
+    },
+    {
+      "prompt": "add structured data and a sitemap",
+      "expect": [
+        "seo-playbook"
+      ]
+    },
+    {
+      "prompt": "hacker se site bachana hai rate limiting lagao",
+      "expect": [
+        "security-master"
+      ]
+    },
+    {
+      "prompt": "landing page ka design banao gen z ke liye",
+      "expect": [
+        "design-master"
+      ]
+    },
+    {
+      "prompt": "set up finops and cut our aws cloud cost",
+      "expect": [
+        "cloud-finops-master"
+      ]
+    }
+  ]
+}
