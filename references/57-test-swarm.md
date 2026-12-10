@@ -21,6 +21,8 @@ Vibe coders ship without testing. The swarm does the testing for them: one comma
 | load-bot | 15 | load | steady, spike, hammer login |
 | chaos | 10 | robustness, rate | 8KB query, garbage JSON, bursts |
 
+Every persona also has a screen width, assigned round-robin so all 14 widths always have people on them: 280 (folded phone), 320, 375, 414, 768, 1024, 1280, 1440, 1920, 2560, 2680, 3440 (21:9), 3840 (4K) and 5120 (32:9). Mobile personas stay on the four phone widths. The list equals `viewport_audit.WIDTHS` (a test keeps them in step), and the report has a coverage table per device.
+
 Each attacker persona carries its own payload (XSS, SQLi, SSTI, traversal, CRLF, open redirect), so 45 distinct probes run.
 
 ## Built-in checks (stdlib, zero install)
@@ -37,15 +39,16 @@ Each attacker persona carries its own payload (XSS, SQLi, SSTI, traversal, CRLF,
 | perf | TTFB, compression, page weight, mixed content | S3 |
 | a11y | lang, alt, labels, button names, one h1 | unlabeled fields S2 |
 | SEO, i18n, mobile | title, description, canonical, OG, noindex, charset, viewport | viewport missing S2 |
+| responsive | `responsive_lint` rules on the served HTML and up to 10 same-origin stylesheets: zoom blocked, `100vw`, fixed px widths, inputs under 16px, px root font size, `100vh`, hidden overflow, fixed bars without safe area | zoom blocked or `100vw` S2, others S3 or S4; names the phone and tablet personas |
 | links | up to 30 same-origin links | broken S3 |
 
 ## Deep mode (`--deep`, runs what is installed)
 
-semgrep, osv-scanner and gitleaks on `--src`; nuclei, ZAP baseline, lighthouse and axe on the URL. Logs land in `.ofa/swarm/deep-*.log`; squeeze before reading. Customer journeys in a real browser go to `qa-jury` with `personas.json`.
+A real render at every persona width with `scripts/viewport_audit.py` (needs `pip install playwright` and a Chromium; set `OFA_CHROME` to use an installed one): horizontal overflow is S2 for that device, and tiny text, small tap targets, stretched or left-stranded content on big screens, overlong lines and upscaled images are S3. Each finding names the personas on that width; screenshots land in `.ofa/swarm/viewports/`. Also semgrep, osv-scanner and gitleaks on `--src`; nuclei, ZAP baseline, lighthouse and axe on the URL. Logs land in `.ofa/swarm/deep-*.log`; squeeze before reading. Customer journeys in a real browser go to `qa-jury` with `personas.json`.
 
 ## Outputs
 
-- `.ofa/swarm/report.md` and `report.json`: score out of 100, counts per severity, coverage per persona type, load numbers, findings with evidence.
+- `.ofa/swarm/report.md` and `report.json`: score out of 100, counts per severity, coverage per persona type and per device width, load numbers, findings with evidence.
 - `.ofa/swarm/fix-queue.md`: ordered checklist with the fix for each finding.
 - `reports/verify-test-swarm.json`: merge_reports schema, gate `G-swarm`.
 

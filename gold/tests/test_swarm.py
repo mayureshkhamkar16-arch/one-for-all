@@ -20,12 +20,14 @@ class Vuln(http.server.BaseHTTPRequestHandler):
     def do_GET(self):
         u = urllib.parse.urlsplit(self.path)
         q = urllib.parse.parse_qs(u.query)
-        if u.path == "/.env":
+        if u.path == "/s.css":
+            body, code = ".hero{width:100vw}\n", 200
+        elif u.path == "/.env":
             body, code = "DB_PASSWORD=hunter2\n", 200
         elif "q" in q:
             body, code = f"<html><body>You searched {q['q'][0]}</body></html>", 200
         else:
-            body, code = '<html><body><img src="a.png"><form><input name="email"></form></body></html>', 200
+            body, code = '<html><head><link rel="stylesheet" href="/s.css"></head><body><img src="a.png"><form><input name="email"></form></body></html>', 200
         self.send_response(code)
         self.send_header("Content-Type", "text/html")
         self.send_header("Server", "Apache/2.4.1")
@@ -54,12 +56,40 @@ class SwarmTests(unittest.TestCase):
                 self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
                 rep = json.load(open(os.path.join(d, ".ofa/swarm/report.json")))
                 checks = {f["check"] for f in rep["findings"]}
-                for want in ("exposed", "xss", "headers", "version-leak", "a11y", "rate"):
+                for want in ("exposed", "xss", "headers", "version-leak", "a11y", "rate", "responsive"):
                     self.assertIn(want, checks)
                 self.assertTrue(os.path.isfile(os.path.join(d, "reports/verify-test-swarm.json")))
                 self.assertIn("load", rep["stats"])
+                self.assertEqual(len(rep["devices"]), 14)
         finally:
             srv.shutdown()
+
+    def test_personas_cover_every_screen(self):
+        sys.path.insert(0, str(Path(CLI).parent))
+        import swarm
+        import viewport_audit
+        self.assertEqual(swarm.WIDTHS, viewport_audit.WIDTHS)
+        ps = swarm.personas()
+        self.assertEqual({p["width"] for p in ps}, set(swarm.WIDTHS))
+        self.assertTrue(all(p["width"] <= 414 for p in ps if p["type"] == "mobile"))
+        self.assertEqual(swarm.device(280), "mobile-280")
+        self.assertEqual(swarm.device(5120), "ultrawide-5120")
+
+    def test_viewport_sweep_maps_to_personas(self):
+        sys.path.insert(0, str(Path(CLI).parent))
+        import swarm
+        from unittest import mock
+        fake = json.dumps({"errors": 1, "results": [
+            {"width": 280, "issues": [{"severity": "error", "message": "horizontal overflow (600px > 280px)"}]},
+            {"width": 1920, "issues": [{"severity": "warn", "message": "content spans 1904px"}]},
+            {"width": 1440, "issues": []}]})
+        sw = swarm.Swarm("http://127.0.0.1:1")
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(swarm.subprocess, "run", return_value=subprocess.CompletedProcess([], 1, fake, "")):
+            res = sw.viewports(d, {280: ["P001"], 1920: ["P009"], 1440: ["P008"]})
+        self.assertEqual(res["exit"], 1)
+        self.assertEqual([(f["severity"], f["personas"]) for f in sw.findings], [("S2", ["P001"]), ("S3", ["P009"])])
+        with mock.patch.object(swarm.subprocess, "run", return_value=subprocess.CompletedProcess([], 3, "", "error: pip install playwright")):
+            self.assertIn("playwright", swarm.Swarm("http://127.0.0.1:1").viewports(".", {280: []})["error"])
 
     def test_refuses_public_target(self):
         r = cli("run", "https://example.com", cwd=".")

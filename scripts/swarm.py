@@ -11,7 +11,9 @@ Personas: normal customers, power users, accessibility users, mobile and slow-ne
 QA edge-case testers, bug bounty hunters, pentesters, load bots and chaos agents (references/57).
 Built-in checks need no install: security headers, exposed files, CORS, cookies, error leaks, injection
 probes (XSS, SQLi, SSTI, traversal, CRLF, open redirect), rate limit, TRACE, load (p50/p95/p99, error rate),
-performance, accessibility, SEO, i18n, broken links, robustness. --deep also runs the scanners it finds
+performance, accessibility, SEO, i18n, broken links, robustness, responsive source rules (HTML and CSS).
+Every persona has a screen width; the 200 cover all 14 from 280px (folded phone) to 5120px (32:9 ultra-wide).
+--deep also renders the page at each of those widths (viewport_audit.py, Python Playwright) and runs the scanners it finds
 (semgrep, osv-scanner, gitleaks on --src; nuclei, ZAP baseline, k6 on the URL; axe and lighthouse via npx).
 Safety: only localhost and private-network targets unless --i-own-this (you own or are authorized to test it).
 Writes .ofa/swarm/report.json, report.md, fix-queue.md and reports/verify-test-swarm.json (merge_reports schema).
@@ -19,6 +21,7 @@ Exit: 0 no open S1/S2, 1 open S1/S2, 2 usage or refused target.
 """
 import concurrent.futures as cf
 import html.parser
+import importlib.util
 import ipaddress
 import json
 import os
@@ -52,6 +55,17 @@ MIX = [
     ("load-bot", 15, ["load"], ["steady traffic", "spike after a launch tweet", "hammer the login route"]),
     ("chaos", 10, ["robustness", "rate"], ["8KB query string", "garbage JSON body", "burst of identical requests", "slow client"]),
 ]
+# Same list as viewport_audit.WIDTHS (a test keeps them equal): folded phone to 32:9 super ultra-wide.
+WIDTHS = [280, 320, 375, 414, 768, 1024, 1280, 1440, 1920, 2560, 2680, 3440, 3840, 5120]
+PHONES = [w for w in WIDTHS if w <= 414]
+HERE = os.path.dirname(os.path.abspath(__file__))
+
+
+def device(w):
+    cls = "mobile" if w <= 480 else "tablet" if w <= 1024 else "laptop" if w <= 1440 else "desktop" if w <= 2680 else "ultrawide"
+    return f"{cls}-{w}"
+
+
 PAYLOADS = {
     "xss": ['<script>{m}</script>', '"><svg onload={m}>', "'{m}'><img src=x>", "javascript:{m}"],
     "sqli": ["1'", "1\" OR \"1\"=\"1", "1 AND SLEEP(0)--", "' UNION SELECT NULL--"],
@@ -93,7 +107,10 @@ FIX = {
     "links": "Fix or redirect the broken internal links.",
     "robustness": "Validate input size and type at the boundary; return 4xx, never 5xx, for bad input.",
     "mobile": "Add a responsive viewport meta tag and test from 280px wide (references/21).",
+    "responsive": "Use fluid layout (max-width, minmax, clamp), 16px inputs, 44px targets, never block zoom; cap content width on big screens; re-check every width from 280 to 5120 (references/21).",
 }
+# responsive_lint rules that change what a real device shows, and their swarm severity.
+RL_SEV = {"RL-02": "S2", "RL-04": "S2", "RL-05": "S3", "RL-07": "S3", "RL-14": "S3", "RL-03": "S4", "RL-08": "S4", "RL-11": "S4"}
 
 
 def personas(count=200, seed=7):
@@ -106,8 +123,9 @@ def personas(count=200, seed=7):
             if len(out) >= count:
                 break
             i += 1
-            p = {"id": f"P{i:03d}", "type": kind, "goal": goals[k % len(goals)], "tests": tests,
-                 "device": rng.choice(["mobile-280", "mobile-390", "tablet-820", "laptop-1440", "desktop-2560", "ultrawide-5120"]),
+            # Round-robin, not random: every width from 280 to 5120 always has personas; mobile personas stay on phones.
+            w = PHONES[k % len(PHONES)] if kind == "mobile" else WIDTHS[(i - 1) % len(WIDTHS)]
+            p = {"id": f"P{i:03d}", "type": kind, "goal": goals[k % len(goals)], "tests": tests, "device": device(w), "width": w,
                  "network": rng.choice(["3g", "4g", "wifi", "fiber"]),
                  "locale": rng.choice(["en", "hi", "ar", "ja", "de", "es", "pt-BR", "fr", "zh-CN"])}
             if kind in ("bug-bounty", "pentester"):
@@ -157,6 +175,7 @@ class Page(html.parser.HTMLParser):
         super().__init__()
         self.tags, self.links, self.imgs_no_alt, self.inputs, self.labels_for, self.h1 = [], set(), 0, [], set(), 0
         self.attrs_html, self.meta, self.title, self._in_title, self.buttons_empty, self._btn = {}, {}, "", False, 0, None
+        self.css = []
 
     def handle_starttag(self, tag, attrs):
         a = dict(attrs)
@@ -177,8 +196,12 @@ class Page(html.parser.HTMLParser):
             k = (a.get("name") or a.get("property") or ("charset" if "charset" in a else "")).lower()
             if k:
                 self.meta[k] = a.get("content", a.get("charset", ""))
-        elif tag == "link" and a.get("rel") == "canonical":
-            self.meta["canonical"] = a.get("href", "")
+        elif tag == "link":
+            rel = (a.get("rel") or "").lower().split()
+            if "canonical" in rel:
+                self.meta["canonical"] = a.get("href", "")
+            elif "stylesheet" in rel and a.get("href"):
+                self.css.append(a["href"])
         elif tag == "title":
             self._in_title = True
         elif tag == "button":
@@ -372,6 +395,49 @@ class Swarm:
         if broken:
             self.add("links", "S3", f"{len(broken)} broken internal links", "; ".join(broken[:8]))
 
+    def responsive(self, page, body, by_width, cap=10):
+        """Static device check of the served HTML and same-origin CSS (responsive_lint rules that break real screens)."""
+        spec = importlib.util.spec_from_file_location("ofa_responsive_lint", os.path.join(HERE, "responsive_lint.py"))
+        rl = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(rl)
+        hits = rl.lint_text("index.html", body)
+        base = urllib.parse.urlsplit(self.url)
+        for href in page.css[:cap]:
+            u = urllib.parse.urljoin(self.url + "/", href)
+            if urllib.parse.urlsplit(u).netloc != base.netloc:
+                continue
+            r = fetch(u, timeout=self.timeout)
+            if r["status"] == 200:
+                hits += rl.lint_text(urllib.parse.urlsplit(u).path or "style.css", r["body"])
+        small = [pid for w, ids in by_width.items() if w <= 1024 for pid in ids]
+        by_rule = {}
+        for h in hits:
+            if h["rule"] in RL_SEV:
+                by_rule.setdefault(h["rule"], []).append(h)
+        for rule, hs in sorted(by_rule.items()):
+            where = ", ".join(f"{h['file']}:{h['line']}" for h in hs[:3])
+            self.add("responsive", RL_SEV[rule], f"{rule} {hs[0]['message']}", f"{len(hs)} hit(s): {where}", small)
+
+    def viewports(self, out, by_width):
+        """Real render at every persona width with scripts/viewport_audit.py (needs Python Playwright)."""
+        argv = [sys.executable, os.path.join(HERE, "viewport_audit.py"), self.url, "--out", os.path.join(out, "viewports"),
+                "--widths", ",".join(map(str, sorted(by_width)))]
+        if os.environ.get("OFA_CHROME"):
+            argv += ["--chrome", os.environ["OFA_CHROME"]]
+        try:
+            p = subprocess.run(argv, capture_output=True, text=True, timeout=900)
+            results = json.loads(p.stdout)["results"] if p.returncode in (0, 1) else None
+        except (subprocess.TimeoutExpired, OSError, ValueError, KeyError) as e:
+            return {"exit": None, "error": str(e)[:300]}
+        if results is None:
+            return {"exit": p.returncode, "error": (p.stderr or p.stdout).strip()[-300:]}
+        for r in results:
+            if r["issues"]:
+                sev = "S2" if any(i["severity"] == "error" for i in r["issues"]) else "S3"
+                self.add("responsive", sev, f"Layout problems at {device(r['width'])}",
+                         "; ".join(i["message"] for i in r["issues"]), by_width.get(r["width"], []))
+        return {"exit": p.returncode, "log": os.path.join(out, "viewports")}
+
     def robustness(self, ph):
         r = self.get("/?q=" + "A" * 8192)
         if r["status"] >= 500:
@@ -393,6 +459,7 @@ DEEP_SRC = [("semgrep", ["semgrep", "--config", "auto", "--error", "--quiet", "{
 def available_tools():
     have = {name: bool(shutil.which(cmd[0]) if cmd[0] != "npx" else shutil.which("npx")) for name, cmd in DEEP_URL + DEEP_SRC}
     have["k6"], have["playwright"] = bool(shutil.which("k6")), bool(shutil.which("npx"))
+    have["viewport_audit (Python Playwright)"] = importlib.util.find_spec("playwright") is not None
     return have
 
 
@@ -416,19 +483,23 @@ def deep(url, src, out):
 SEV_ORDER = {"S1": 0, "S2": 1, "S3": 2, "S4": 3}
 
 
-def write_report(out, url, ps, sw, coverage, deep_res):
+def write_report(out, url, ps, sw, coverage, deep_res, devices=None):
     os.makedirs(out, exist_ok=True)
     fs = sorted(sw.findings, key=lambda f: SEV_ORDER[f["severity"]])
     counts = {s: sum(f["severity"] == s for f in fs) for s in SEV_ORDER}
     score = max(0, 100 - 25 * counts["S1"] - 10 * counts["S2"] - 3 * counts["S3"] - 1 * counts["S4"])
     rep = {"url": url, "personas": len(ps), "score": score, "counts": counts, "stats": sw.stats, "coverage": coverage,
-           "deep": deep_res, "findings": fs}
+           "devices": devices or {}, "deep": deep_res, "findings": fs}
     json.dump(rep, open(os.path.join(out, "report.json"), "w"), indent=2, default=str)
     lines = [f"# Test swarm report", "", f"Target: {url}  ", f"Personas: {len(ps)}  ", f"Score: {score}/100  ",
              f"Open: S1 {counts['S1']}, S2 {counts['S2']}, S3 {counts['S3']}, S4 {counts['S4']}", "",
              "## Coverage by persona type", "", "| Type | Personas | Passed | Blocked by a finding |", "|---|---|---|---|"]
     for t, c in coverage.items():
         lines.append(f"| {t} | {c['n']} | {c['passed']} | {c['n'] - c['passed']} |")
+    if devices:
+        lines += ["", "## Coverage by device (280px folded phone to 5120px ultra-wide)", "", "| Device | Personas | Passed | Blocked by a finding |", "|---|---|---|---|"]
+        for d, c in sorted(devices.items(), key=lambda kv: int(kv[0].rsplit("-", 1)[1])):
+            lines.append(f"| {d} | {c['n']} | {c['passed']} | {c['n'] - c['passed']} |")
     if sw.stats.get("load"):
         L = sw.stats["load"]
         lines += ["", "## Load", "", f"{L['requests']} requests, {L['users']} concurrent users, {L['rps']} rps, p50 {L['p50_ms']}ms, p95 {L['p95_ms']}ms, p99 {L['p99_ms']}ms, error rate {L['error_rate']:.2%}"]
@@ -455,9 +526,10 @@ def run(url, count=200, seed=7, users=20, requests=10, rate_path="/", src=None, 
     home = sw.get("/")
     if home["status"] == 0:
         raise SystemExit(f"target unreachable: {home.get('error')}")
-    by = {}
+    by, by_width = {}, {}
     for p in ps:
         by.setdefault(p["type"], []).append(p["id"])
+        by_width.setdefault(p["width"], []).append(p["id"])
     before = len(sw.findings)
     sw.headers(home)
     page = sw.page_checks(home)
@@ -468,36 +540,40 @@ def run(url, count=200, seed=7, users=20, requests=10, rate_path="/", src=None, 
     sw.robustness(by.get("qa-tester", []) + by.get("chaos", []))
     if page:
         sw.links(page)
+        sw.responsive(page, home["body"], by_width)
     passed = {p["id"]: sw.inject(p) for p in ps if "attack" in p}
     sw.rate(rate_path)
     sw.load(users, requests)
+    vp = sw.viewports(out, by_width) if do_deep else None
     checks_by_type = {}
     for f in sw.findings[before:]:
         checks_by_type.setdefault(f["check"], 0)
         checks_by_type[f["check"]] += 1
     hit_map = {"functional": {"links", "robustness"}, "perf": {"perf", "load"}, "links": {"links"}, "robustness": {"robustness"},
-               "a11y": {"a11y"}, "mobile": {"mobile", "perf"}, "i18n": {"i18n"}, "security": {"headers", "exposed", "cors", "cookie", "leak", "version-leak", "trace"},
+               "a11y": {"a11y"}, "mobile": {"mobile", "perf", "responsive"}, "i18n": {"i18n"}, "security": {"headers", "exposed", "cors", "cookie", "leak", "version-leak", "trace"},
                "injection": set(PAYLOADS), "load": {"load"}, "rate": {"rate"}}
     named = {pid for f in sw.findings for pid in f["personas"]}
-    coverage = {}
+    coverage, devices = {}, {}
     for p in ps:
-        c = coverage.setdefault(p["type"], {"n": 0, "passed": 0})
-        c["n"] += 1
         if "attack" in p:
             ok = passed.get(p["id"], True)
         else:
             ok = not any(checks_by_type.get(chk) for t in p["tests"] for chk in hit_map.get(t, ()))
-        c["passed"] += ok and p["id"] not in named
+        for c in (coverage.setdefault(p["type"], {"n": 0, "passed": 0}), devices.setdefault(p["device"], {"n": 0, "passed": 0})):
+            c["n"] += 1
+            c["passed"] += ok and p["id"] not in named
     deep_res = deep(url, src, out) if do_deep else {}
+    if vp:
+        deep_res["viewport_audit"] = vp
     os.makedirs(out, exist_ok=True)
     json.dump(ps, open(os.path.join(out, "personas.json"), "w"), indent=1)
-    return write_report(out, url, ps, sw, coverage, deep_res)
+    return write_report(out, url, ps, sw, coverage, deep_res, devices)
 
 
 def plan(src=None):
     have = available_tools()
     print("Test types run by swarm.py (built-in, zero install): functional, security headers, exposed files, CORS, cookies,")
-    print("error leaks, XSS, SQLi, SSTI, traversal, CRLF, open redirect, rate limit, TRACE, load, perf, a11y, SEO, i18n, links, robustness, mobile.")
+    print("error leaks, XSS, SQLi, SSTI, traversal, CRLF, open redirect, rate limit, TRACE, load, perf, a11y, SEO, i18n, links, robustness, mobile, responsive (280 to 5120px).")
     print("\nDeep tools (run with --deep when present):")
     for k, v in sorted(have.items()):
         print(f"  {'found  ' if v else 'missing'} {k}")
@@ -527,6 +603,7 @@ def main(argv):
             for p in ps:
                 kinds[p["type"]] = kinds.get(p["type"], 0) + 1
             print(f"{len(ps)} personas: " + ", ".join(f"{k} {v}" for k, v in kinds.items()))
+            print(f"{len({p['width'] for p in ps})} screen widths: " + ", ".join(map(str, sorted({p['width'] for p in ps}))) + " px")
         return 0
     if cmd == "plan":
         plan(opt("--src", None))
