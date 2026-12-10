@@ -2,7 +2,8 @@
 # one-for-all: one-line Mac/Linux installer for Claude Code and every other AI tool found on this machine
 # Usage: curl -sSL https://raw.githubusercontent.com/mayureshkhamkar16-arch/one-for-all/main/quick-install.sh | bash
 # Skip the companion skills (ponytail, caveman, i-have-adhd): ... | OFA_NO_COMPANIONS=1 bash
-# Install from a local checkout instead of downloading (used by the tests): OFA_SRC=/path/to/one-for-all
+# Install from a local checkout instead of downloading (install.sh and the tests): OFA_SRC=/path/to/one-for-all
+# Hook profile: OFA_PROFILE=standard (default), minimal or off
 
 set -euo pipefail
 
@@ -34,6 +35,8 @@ fi
 # Old copies go outside every skills folder; a backup inside one loads as a second skill with the same name.
 BACKUP="$HOME/.ofa-backup"
 put_skill() {
+  # A checkout cloned straight into this skills folder is already installed; never move or strip it.
+  if [ -d "$1/one-for-all" ] && [ "$(cd "$1/one-for-all" && pwd -P)" = "$(cd "$SRC" && pwd -P)" ]; then return 0; fi
   if [ -d "$1/one-for-all" ]; then
     mkdir -p "$BACKUP/$2"
     rm -rf "$BACKUP/$2/one-for-all"
@@ -75,9 +78,13 @@ if [ -d "$HOME/.copilot" ]; then put_skill "$HOME/.copilot/skills" copilot; OTHE
 if [ -d "$HOME/.config/opencode" ]; then put_skill "$HOME/.config/opencode/skills" opencode; OTHERS="$OTHERS OpenCode"; fi
 
 # Hooks switch the output style on at session start and set OFA_SKILL_DIR for the scripts.
+PROFILE="${OFA_PROFILE:-standard}"
 HOOKS="skipped (python3 not found; run scripts/install_hooks.py later)"
+[ "$PROFILE" = off ] && HOOKS="off (OFA_PROFILE=off)"
 if command -v python3 >/dev/null 2>&1; then
-  python3 "$DEST/skills/one-for-all/scripts/install_hooks.py" --profile standard && HOOKS="standard profile"
+  if [ "$PROFILE" != off ]; then
+    python3 "$DEST/skills/one-for-all/scripts/install_hooks.py" --profile "$PROFILE" && HOOKS="$PROFILE profile"
+  fi
   # Companion skills are optional; a failed download is reported, never fatal.
   if [ "${OFA_NO_COMPANIONS:-0}" != "1" ]; then
     python3 "$DEST/skills/one-for-all/scripts/companions.py" install || true

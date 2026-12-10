@@ -4,6 +4,14 @@ All notable changes to one-for-all are documented in this file.
 
 This project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.0.2] - 2026-12-10
+
+### Added
+- Paste the repository link into any AI: the top of the README now tells an AI agent what to do. Agents that can run commands run the one-line installer; chat AIs that can only browse read `SKILL.md` from the link and fetch every file it names from `raw.githubusercontent.com` (or unpack the release zip with code execution). `SKILL.md` states the same for link-only use. The README opens with one line to paste into any AI ("install this skill with everything ... <link>"); a fresh Claude Code given that line installed the full skill, 77 commands, every agent, the hooks and the copies for Codex and Cursor. With the bare link, careful AIs copy only the skill folder, so `SKILL.md` now offers the rest of the install once on first use.
+
+### Fixed
+- `./install.sh` on a clone installed only commands and hooks: no agents, no skill folder outside the clone, no other AI tools, and it refused to run as root, so an AI that cloned the repo in a container got a partial install. A user-level `./install.sh` now runs `quick-install.sh` on the checkout and gets everything; a checkout cloned straight into `~/.claude/skills/one-for-all` is left in place. `--project` now copies the agents too. `quick-install.sh` takes `OFA_PROFILE=standard|minimal|off`.
+
 ## [3.0.1] - 2026-12-10
 
 ### Added
