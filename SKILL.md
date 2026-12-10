@@ -169,6 +169,7 @@ The `legal-compliance` agent gives advice, not only flags. Resolve jurisdictions
 | UI animation, dialog, toast, drawer, page transition, reduced motion | references/domains/animation-emil.md |
 | premium design, hero, landing, anti-slop, signature moment | references/domains/impeccable-design.md, references/05-design-direction-anti-slop.md |
 | legal and compliance outside India (EU, UK, US states, LatAm, APAC, Gulf, Africa) | references/legal/other-regions.md, sector packs under `references/legal/`, `legal-compliance` |
+| token economy, compress logs/JSON/traces, auto-wire caveman/ponytail/adhd/headroom | references/56-token-economy.md, `scripts/token_saver.py`, `/ofa-squeeze` |
 | pick the right model per subtask, save tokens | references/25-model-routing.md, `model-router`, `scripts/model_pick.py` |
 | live research, last 30 days, Reddit + HN + YT + X + TikTok + news | references/26-live-research.md, `/ofa-live` |
 | AI-looking UI, "clean this up", generic slop | references/27-anti-slop-audit.md, `unslop`, `/ofa-unslop` |
@@ -221,7 +222,7 @@ All agents obey references/15: all-device (UC-01), security and abuse baseline (
 - Do not paste large files into chat; write files and report paths. Do not re-read what is already in context. Batch independent tool calls.
 - Research budgets: quick fact 1 search; design research 5 to 8 sources; deep competitive 10 to 20. Stop when each decision is backed.
 - Summaries 8 lines or fewer unless depth is requested. Load reference files on demand; never all of them.
-- Compress big tool output before it enters context (logs, JSON, traces); keep errors intact.
+- Compress big tool output before it enters context: `python3 scripts/token_saver.py squeeze - --stats` (references/56). Errors and security lines stay verbatim; deliverables are never compressed.
 
 ## Confidentiality and safety
 
@@ -247,6 +248,7 @@ Install with `python3 scripts/install_commands.py` (user-level) or add `--projec
 - `/ofa-ledger [search|add|review] [args]` - read, append, or search the mistake ledgers
 - `/ofa-map [path]` - run `archify` and `understand-anything`; diagram plus knowledge graph in `.ofa/maps/`
 - `/ofa-adhd`, `/ofa-caveman`, `/ofa-ponytail`, `/ofa-combo`, `/ofa-impeccable` - switch output style for the session (reference 24). All styles are bundled; no separate download.
+- `/ofa-squeeze <file|detect|plan>` - compress tool output, detect installed token savers (reference 56)
 - `/ofa-only <topic>` - narrow load, only the references and agents a topic needs
 - `/ofa-live <topic>` - last-30-days research, cited brief
 - `/ofa-unslop <path>` - audit a UI for AI aesthetics; fix in ten ordered passes
