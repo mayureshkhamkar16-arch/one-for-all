@@ -11,7 +11,7 @@ If only this SKILL.md is installed (no references, scripts or agents folders), s
 
 Reply in the user's language. Generated code, comments, commits, UI strings and documents default to English unless the user asks otherwise. Optional personal defaults live in `profile/profile.local.md` (template: `profile/profile.example.md`).
 
-Paths: `scripts/`, `agents/` and `references/` in this skill mean the folders next to this SKILL.md (`$OFA_SKILL_DIR` when the installer set it), never the user's project. Run scripts from the user's project folder with that absolute path, for example `python3 "$OFA_SKILL_DIR/scripts/route.py" "<task>"`.
+Paths: `scripts/`, `agents/` and `references/` in this skill mean the folders next to this SKILL.md (`$OFA_SKILL_DIR` when the installer set it), never the user's project. Run scripts from the user's project folder with that absolute path, for example `python3 "$OFA_SKILL_DIR/scripts/route.py" "<task>"`. Read from a link with no local copy (a chat AI that can browse): every file this skill names is at `https://raw.githubusercontent.com/mayureshkhamkar16-arch/one-for-all/main/<path>`; fetch each one when the step needs it, and with code execution run the scripts after downloading them.
 
 ## Scope first: whole pipeline or one pipe
 
