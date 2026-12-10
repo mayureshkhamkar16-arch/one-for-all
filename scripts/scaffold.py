@@ -127,7 +127,7 @@ def main():
     if args.target == "html":
         out = build_html(spec)
     else:
-        print("react target is spec-only in v2.8; use --target html for now and adapt by hand.", file=sys.stderr)
+        print("react target is spec-only; use --target html for now and adapt by hand.", file=sys.stderr)
         return 2
     Path(args.out).write_text(out, encoding="utf-8")
     print(f"wrote {args.out}")

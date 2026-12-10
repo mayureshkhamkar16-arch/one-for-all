@@ -1,23 +1,49 @@
 #!/usr/bin/env python3
-"""Install the generated agents for Claude Code and Codex (stdlib only, works on Windows, macOS and Linux).
+"""Install OFA for Claude Code and Codex: agents, slash commands, hooks, companion skills (stdlib only, any OS).
 
-  install.py [--claude] [--codex] [--project DIR] [--dry-run] [--force]
+  install.py [--claude] [--codex] [--project DIR] [--dry-run] [--force] [--no-hooks] [--no-companions] [--stable]
 
 Default: both tools, user level (~/.claude/agents and ~/.codex/agents).
+--stable first copies the skill to ~/.claude/skills/one-for-all and installs from there (used by `npx`,
+whose cache folder can vanish and would leave the hooks pointing nowhere).
 --project DIR installs into DIR/.claude/agents and DIR/.codex/agents instead.
 Existing files that differ are skipped unless --force. Run export_agents.py first if you edited agents/*.md.
 """
+import os
 import shutil
+import subprocess
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 
 
+SKILL_HOME = Path.home() / ".claude" / "skills" / "one-for-all"
+
+
+def stable_copy(argv):
+    """Copy this tree to SKILL_HOME (old copy kept as .bak) and rerun the install from there."""
+    rest = [a for a in argv if a != "--stable"]
+    if SKILL_HOME.exists() and ROOT == SKILL_HOME.resolve():
+        return main(rest)
+    if "--dry-run" in argv:
+        print(f"would copy {ROOT} -> {SKILL_HOME}")
+        return main(rest)
+    bak = SKILL_HOME.with_name("one-for-all.bak")
+    if SKILL_HOME.exists():
+        shutil.rmtree(bak, ignore_errors=True)
+        SKILL_HOME.rename(bak)
+    shutil.copytree(ROOT, SKILL_HOME, ignore=shutil.ignore_patterns(".git", "node_modules", "__pycache__"))
+    print(f"skill copied to {SKILL_HOME}")
+    return subprocess.run([sys.executable, "-I", str(SKILL_HOME / "scripts" / "install.py"), *rest]).returncode
+
+
 def main(argv):
     if "-h" in argv or "--help" in argv:
         print(__doc__)
         return 0
+    if "--stable" in argv:
+        return stable_copy(argv)
     want_claude, want_codex = "--claude" in argv, "--codex" in argv
     if not (want_claude or want_codex):
         want_claude = want_codex = True
@@ -54,18 +80,24 @@ def main(argv):
                 dest.mkdir(parents=True, exist_ok=True)
                 shutil.copy2(f, target)
             copied += 1
-    print(f"{copied} copied, {skipped} skipped" + (" (dry run)" if dry else ""))
+    print(f"{copied} copied, {skipped} skipped" + (" (dry run)" if dry else ""), flush=True)
 
-    if "--no-hooks" not in argv and not dry:
+    if dry:
+        return 0
+    project = ["--project"] if "--project" in argv else []
+    steps = [("commands", ["install_commands.py", *project])]
+    if "--no-hooks" not in argv:
+        steps.append(("hooks (opt out with --no-hooks)", ["install_hooks.py", *project]))
+    if "--no-companions" not in argv and os.environ.get("OFA_NO_COMPANIONS") != "1":
+        steps.append(("companion skills (opt out with --no-companions)", ["companions.py", "install"]))
+    for label, (script, *args) in steps:
+        print(f"installing {label}", flush=True)
         try:
-            import subprocess
-            hook_args = [sys.executable, "-I", str(ROOT / "scripts" / "install_hooks.py")]
-            if "--project" in argv:
-                hook_args += ["--project"]
-            print("installing hooks (opt out with --no-hooks on install)")
-            subprocess.run(hook_args, check=False)
-        except Exception as e:
-            print(f"hooks step skipped: {e}")
+            # --project installers write to ./.claude, so run them inside the project, not the caller's folder.
+            subprocess.run([sys.executable, "-I", str(ROOT / "scripts" / script), *args], check=False,
+                           cwd=base if project else None)
+        except OSError as e:
+            print(f"{label} skipped: {e}")
     return 0
 
 

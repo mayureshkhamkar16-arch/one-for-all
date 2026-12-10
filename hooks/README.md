@@ -12,7 +12,7 @@ python3 scripts/install_hooks.py --uninstall
 
 The installer:
 
-1. Resolves the skill folder absolute path and stores it as `OFA_SKILL_DIR`.
+1. Resolves the skill folder absolute path and stores it as `OFA_SKILL_DIR`. Plugin installs use `CLAUDE_PLUGIN_ROOT` instead; `hooks.json` falls back between the two.
 2. Reads the existing settings file (or creates one with `{}`).
 3. Merges the hook entries from `hooks/hooks.json`, tagged with
  `"ofa": true` so uninstall can find them again.
@@ -23,6 +23,7 @@ Hooks shipped (standard profile):
 
 | Event | Matcher | What it does | Blocks? |
 |---|---|---|---|
+| SessionStart | `.*` | Turns on the output style (reference 24) and token rules | no |
 | SessionStart | `.*` | Prints a one-line resume if `.ofa/brief.md` exists | no |
 | PreToolUse | `Bash` | Destructive-command guard (`rm -rf`, force push, etc.) | yes, exit 2 |
 | PreToolUse | `Bash\|Edit\|Write\|MultiEdit` | Compact-check nudge every 50 tool calls | no |

@@ -123,7 +123,7 @@ All agents obey references/15: all-device (UC-01), security and abuse baseline (
 ## Hard output rules
 
 - **Default style: combo (reference 24).** ADHD reply shape + ponytail code + caveman density, all at once. Answer first, in one line. Max five bullets per section, max three sections. Numbers over adverbs. Tables over paragraphs. Diff-only for code. Smallest complete change; reuse existing patterns; no "for later" code. No marketing adjectives, no "Let me", no "I will", no "In summary", no "As an AI". End with "skipped" and "risk" in one or two short lines. Switch to `/ofa-impeccable` for public-facing writing.
-- Switch styles with `/ofa-caveman`, `/ofa-ponytail`, `/ofa-combo`, `/ofa-impeccable`, or `OFA_STYLE=<mode>`. All styles ship inside OFA, no separate skill install needed.
+- Switch styles with `/ofa-caveman`, `/ofa-ponytail`, `/ofa-combo`, `/ofa-impeccable`, or `OFA_STYLE=<mode>`. All styles ship inside OFA and a SessionStart hook turns the chosen one on in every session. Where no hook runs (claude.ai, other AIs), apply the default style from the first reply after this skill loads. The installers also fetch the upstream ponytail, caveman and i-have-adhd skills at pinned commits (`scripts/companions.py`).
 - No emojis. No em dashes or en dashes; use commas, colons, parentheses or hyphens. Correct grammar and spelling.
 - Comments explain why, in English, never what. UI strings, toasts and errors in English unless the project is localized. Commit messages in English.
 - Only the code that is needed. No dead code, no commented-out blocks, no demo scaffolding.

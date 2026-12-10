@@ -58,18 +58,15 @@ def main() -> int:
             continue
         data = json.loads(path.read_text())
         before = json.dumps(data, sort_keys=True)
-        # plugin.json uses flat "author", marketplace.json uses {"author": {"name": ...}}
-        if "author" in data and isinstance(data["author"], dict):
-            data["author"]["name"] = author
-        else:
-            data["author"] = author
-        if "homepage" in data and repo:
-            data["homepage"] = repo
-        if "repository" in data:
-            if isinstance(data["repository"], dict):
-                data["repository"]["url"] = repo + ".git"
-            else:
-                data["repository"] = repo
+        # Claude Code rejects a plugin manifest whose author is a plain string.
+        for entry in [data] + data.get("plugins", []):
+            for key in ("author", "owner"):
+                if key in entry:
+                    entry[key] = {**(entry[key] if isinstance(entry[key], dict) else {}), "name": author}
+        for entry in [data] + data.get("plugins", []):
+            for key in ("homepage", "repository"):
+                if key in entry and repo:
+                    entry[key] = repo
         after = json.dumps(data, sort_keys=True)
         if before == after:
             print(f"[OFA] no change: {path}")

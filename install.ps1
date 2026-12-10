@@ -2,12 +2,14 @@
 # Usage:
 #   iwr -useb https://raw.githubusercontent.com/mayureshkhamkar16-arch/one-for-all/main/install.ps1 | iex
 #   (local) .\install.ps1 -NoHooks            # commands only
+#   (local) .\install.ps1 -NoCompanions       # skip ponytail, caveman, i-have-adhd
 #   (local) .\install.ps1 -HookProfile minimal
 #   (local) .\install.ps1 -HookProfile off
 
 [CmdletBinding()]
 param(
   [switch]$NoHooks,
+  [switch]$NoCompanions,
   [ValidateSet("standard","minimal","off")]
   [string]$HookProfile = "standard"
 )
@@ -74,6 +76,17 @@ if (-not $NoHooks -and $HookProfile -ne "off") {
   }
 }
 
+$compMsg = "skipped"
+if (-not $NoCompanions -and $env:OFA_NO_COMPANIONS -ne "1") {
+  $py = Get-Command python -ErrorAction SilentlyContinue
+  if (-not $py) { $py = Get-Command python3 -ErrorAction SilentlyContinue }
+  if ($py) {
+    Write-Host "[companions] Installing ponytail, caveman, i-have-adhd (pinned commits)..." -ForegroundColor Yellow
+    & $py.Source "$dest\skills\one-for-all\scripts\companions.py" install
+    $compMsg = "see lines above; OFA bundled styles work either way"
+  }
+}
+
 Write-Host ""
 Write-Host "================================================" -ForegroundColor Green
 Write-Host "  Install done" -ForegroundColor Green
@@ -83,6 +96,7 @@ Write-Host "  Skill:    $dest\skills\one-for-all"
 Write-Host "  Commands: $dest\commands  (/ofa-plan, /ofa-build, ...)"
 Write-Host "  Agents:   $dest\agents"
 Write-Host "  Hooks:    $hooksMsg"
+Write-Host "  Companions: $compMsg"
 Write-Host ""
 Write-Host "  Next: restart Claude Code, then try /ofa-go build me a landing page"
 Write-Host ""

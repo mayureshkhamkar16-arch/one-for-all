@@ -94,7 +94,9 @@ Use for: everyday coding work where every token counts. Falls back to ADHD alone
 | `/ofa-ponytail` | ponytail mode (code work) |
 | `/ofa-combo` | combo mode (ADHD + ponytail + caveman at once) |
 | `/ofa-impeccable` | impeccable mode (public writing) |
-| `OFA_STYLE=adhd\|caveman\|ponytail\|combo\|impeccable` env var | set at session start |
+| `OFA_STYLE=adhd\|caveman\|ponytail\|combo\|impeccable\|off` env var | set at session start |
+
+The SessionStart hook (`scripts/style_boot.py`) prints the chosen style into context at every session start, so it is on before the skill loads. Order: `.ofa/style` (written by the slash commands), then `OFA_STYLE`, then combo. `off` prints nothing.
 
 The orchestrator picks `impeccable` for release notes and design specs even when a shorter mode is on, then returns to the chosen mode.
 

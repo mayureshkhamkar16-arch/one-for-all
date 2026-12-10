@@ -1,6 +1,10 @@
 # one-for-all
 
-**Digite a ideia. Receba um produto testado e pronto para publicar. Qualquer idioma, qualquer stack, qualquer país.**
+**A única skill que um vibe coder precisa para lançar um app web ou mobile pronto para produção.**
+
+De um prompt quebrado a código publicado, em qualquer país e qualquer idioma, sem AI slop e com um teste de 200 personas.
+
+*Aprende com você. Melhora sozinha. Leva todos os especialistas a cada tarefa e acorda só os que fazem falta.*
 
 [Documentação completa (English)](../../README.md)
 
@@ -23,6 +27,21 @@ iwr -useb https://raw.githubusercontent.com/mayureshkhamkar16-arch/one-for-all/m
 
 Depois digite `/ofa-go <sua ideia>`. Não precisa saber programar: escreva do seu jeito, no seu idioma, ou cole a transcrição de um áudio.
 
+O estilo de saída (ADHD + ponytail + caveman) liga no início de cada sessão, e o instalador adiciona sozinho as skills companheiras ponytail, caveman e i-have-adhd. Para desligar: `OFA_NO_COMPANIONS=1`.
+
+## O que tem dentro
+
+| O quê | Quantidade |
+|---|---:|
+| Agentes especialistas | 82 |
+| Comandos slash | 76 |
+| Pacotes de referência (carregados só quando necessário) | 88 |
+| Júris de especialistas | 9 |
+| Portões de lançamento | 14 |
+| Personas de teste | 200 |
+| Jurisdições com orientação jurídica | 37+ |
+| Dependências | 0 |
+
 ## O pipeline
 
 1. Entrada: qualquer idioma; voz ou vídeo viram texto
@@ -44,6 +63,9 @@ Depois digite `/ofa-go <sua ideia>`. Não precisa saber programar: escreva do se
 - Modo hackathon: pipeline cronometrado para 48 horas, demo primeiro (`/ofa-hack`)
 - Lacuna de palavras-chave contra concorrentes (`/ofa-seo-gap`)
 - Autoatualização com fontes verificadas (`/ofa-update`)
+- O pipeline inteiro ou uma peça só: o OFA carrega apenas os arquivos que a tarefa precisa (`/ofa-go` ou um único comando)
+- Quando algo falha, ele faz uma pergunta com opções, a recomendada primeiro
+- Estilo de saída ligado no início de cada sessão; skills companheiras instaladas automaticamente
 
 ## Segurança
 

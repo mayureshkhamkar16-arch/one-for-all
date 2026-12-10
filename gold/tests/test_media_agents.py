@@ -1,5 +1,6 @@
 """Tests for media transcript parsing, source classification and agent export (stdlib unittest)."""
 import importlib.util
+import os
 import subprocess
 import sys
 import tempfile
@@ -8,6 +9,7 @@ try:
 except ModuleNotFoundError:  # 3.9 / 3.10
     tomllib = None
 import unittest
+from unittest import mock
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent.parent
@@ -141,8 +143,10 @@ class AsrAndInstallTests(unittest.TestCase):
 
     def test_install_dry_run_project(self):
         I = load("scripts/install.py", "install")
-        with tempfile.TemporaryDirectory() as d:
+        with tempfile.TemporaryDirectory() as d, mock.patch.dict(os.environ, {"OFA_NO_COMPANIONS": "1"}):
             self.assertEqual(I.main(["--project", d]), 0)
             self.assertTrue(any(Path(d, ".claude", "agents").glob("*.md")))
+            self.assertTrue(any(Path(d, ".claude", "commands").glob("ofa-*.md")))
+            self.assertIn("hooks", (Path(d, ".claude", "settings.json")).read_text())
             self.assertTrue(any(Path(d, ".codex", "agents").glob("*.toml")))
             self.assertEqual(I.main(["--project", d, "--dry-run"]), 0)

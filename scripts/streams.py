@@ -54,10 +54,10 @@ def run(target_date):
     for item in hn:
         lines.append(f"- [{item['title']}]({item['url']})  ({item['score']} pts)")
     lines += ["", "## GitHub trending", "",
-              "- GitHub trending requires the public trending page (no stable API); scrape manually or wait for v2.9 integration.",
+              "- GitHub trending requires the public trending page (no stable API); open it manually and paste a line below.",
               "",
               "## Awwwards / Product Hunt / Mobbin", "",
-              "- These sites change markup often; v2.9 adds adapters. For now, open the sites manually and paste a line below.",
+              "- These sites change markup often, so there is no adapter; open the sites manually and paste a line below.",
               "",
               "_Add your own notes under each heading; this file is yours._"]
     out = OUT_DIR / f"{target_date}.md"

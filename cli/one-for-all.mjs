@@ -8,7 +8,7 @@ import { dirname, join } from "node:path";
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const HELP = `one-for-all <command> [args]
 
-  install [...]   install agents/commands/hooks (scripts/install.py passthrough)
+  install [...]   install skill, agents, commands, hooks, companions (scripts/install.py --stable)
   eval            run the routing regression eval (scripts/route_eval.py)
   bench           print the quality scorecard (scripts/quality_bench.py)
   rules "<task>"  list the language rule files a task needs (scripts/rules_pick.py)
@@ -23,7 +23,7 @@ const HELP = `one-for-all <command> [args]
   instincts       rebuild the cross-domain instincts (scripts/instincts.py --rebuild)
 
 Requires python3 on PATH.`;
-const MAP = { install: "install.py", eval: "route_eval.py", bench: "quality_bench.py",
+const MAP = { eval: "route_eval.py", bench: "quality_bench.py",
              rules: "rules_pick.py", instincts: "instincts.py", squeeze: "token_saver.py",
              brain: "brain.py", "seo-gap": "seo_gap.py" };
 const SUB = { go: ["pipeline.py", "start"], next: ["pipeline.py", "next"], done: ["pipeline.py", "done"], swarm: ["swarm.py", "run"],
@@ -37,6 +37,7 @@ function py(script, args) {
 
 const [cmd, ...rest] = process.argv.slice(2);
 if (!cmd || cmd === "-h" || cmd === "--help") { console.log(HELP); process.exit(0); }
+if (cmd === "install") py("install.py", ["--stable", ...rest]);
 if (cmd === "instincts") py("instincts.py", ["--rebuild", ...rest]);
 else if (SUB[cmd]) py(SUB[cmd][0], [...SUB[cmd].slice(1), ...(cmd === "slop" && !rest.length ? ["."] : rest)]);
 else if (MAP[cmd]) py(MAP[cmd], rest);

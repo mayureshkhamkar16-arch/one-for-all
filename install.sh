@@ -10,6 +10,7 @@
 #   ./install.sh --project                 # install into ./.claude/ instead of ~/.claude/
 #   ./install.sh --minimal                 # minimal hook profile (guard + session resume)
 #   ./install.sh --no-hooks                # commands only, no hooks
+#   ./install.sh --no-companions           # skip ponytail, caveman, i-have-adhd
 #   ./install.sh --dry-run                 # show every planned write, touch nothing
 #   ./install.sh --set-author NAME         # set author in plugin.json and marketplace.json
 #   ./install.sh --doctor                  # diagnose Python, paths, permissions
@@ -22,6 +23,7 @@ HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT=""
 PROFILE="standard"
 NO_HOOKS=0
+NO_COMPANIONS=0
 UNINSTALL=0
 DRY=""
 AUTHOR=""
@@ -39,12 +41,13 @@ while [ $# -gt 0 ]; do
     --project)   PROJECT="--project" ;;
     --minimal)   PROFILE="minimal" ;;
     --no-hooks)  NO_HOOKS=1 ;;
+    --no-companions) NO_COMPANIONS=1 ;;
     --dry-run)   DRY="--dry-run" ;;
     --uninstall) UNINSTALL=1 ;;
     --set-author) shift; AUTHOR="${1:-}"; [ -n "$AUTHOR" ] || die "--set-author requires a name" ;;
     --doctor)    DOCTOR=1 ;;
     -h|--help)
-      sed -n '2,16p' "$0"
+      sed -n '2,17p' "$0"
       exit 0 ;;
     *) die "unknown arg: $1 (try --help)" ;;
   esac
@@ -91,6 +94,9 @@ python3 "$HERE/scripts/install_commands.py" $PROJECT $DRY
 if [ "$NO_HOOKS" -eq 0 ]; then
   python3 "$HERE/scripts/install_hooks.py" --profile "$PROFILE" $PROJECT $DRY
 fi
+if [ "${NO_COMPANIONS:-0}" -eq 0 ] && [ "${OFA_NO_COMPANIONS:-0}" != "1" ]; then
+  python3 "$HERE/scripts/companions.py" install $DRY || true
+fi
 
 if [ -n "$DRY" ]; then
   echo
@@ -103,9 +109,9 @@ cat <<EOF
 one-for-all installed.
 
   Skill root:  $HERE
-  Commands:    /ofa-plan /ofa-build /ofa-audit /ofa-harden /ofa-incident
-               /ofa-verify /ofa-ship /ofa-legal /ofa-dsa /ofa-ledger
-  Hooks:       $([ "$NO_HOOKS" -eq 1 ] && echo 'skipped' || echo "profile=$PROFILE")
+  Commands:    $(ls "$HERE/commands" | grep -c '^ofa-') /ofa-* commands; start with /ofa-go <your idea>
+  Hooks:       $([ "$NO_HOOKS" -eq 1 ] && echo 'skipped' || echo "profile=$PROFILE (output style on at session start)")
+  Companions:  $([ "${NO_COMPANIONS:-0}" -eq 1 ] || [ "${OFA_NO_COMPANIONS:-0}" = "1" ] && echo 'skipped' || echo 'ponytail, caveman, i-have-adhd (see lines above)')
 
 Controls:
   OFA_GUARD_ALLOW=1              disable the destructive-command guard for a session

@@ -9,6 +9,8 @@ This project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 Idea to tested, deployable product in one gated pipeline.
 
 ### Added
+- Output style on at session start: `scripts/style_boot.py` SessionStart hook prints the chosen style (`.ofa/style`, `OFA_STYLE`, default combo). Plugin hooks now resolve `CLAUDE_PLUGIN_ROOT`; the one-line installer now installs hooks.
+- Companion skills: `scripts/companions.py` installs ponytail, caveman and i-have-adhd at pinned commits during install; opt out with `--no-companions` or `OFA_NO_COMPANIONS=1`.
 - One pipeline: `scripts/pipeline.py` (start, next, done, status) with gates that refuse to advance; `/ofa-go` for anyone, any language, broken or voice prompts (reference 60).
 - Hackathon mode: HACKATHON route mode, `/ofa-hack`, stages timeboxed to the event length, demo path first.
 - 200-persona test swarm: `scripts/swarm.py`, agent `test-swarm`, `/ofa-swarm` (reference 57). Built-in security, injection, CORS, cookie, error-leak, rate-limit, load, perf, a11y, SEO, i18n, link and robustness checks; deep mode runs semgrep, osv-scanner, gitleaks, nuclei, ZAP, lighthouse and axe when installed; report, fix queue, merge_reports output; refuses public targets without `--i-own-this`.
@@ -33,6 +35,15 @@ Idea to tested, deployable product in one gated pipeline.
 - `/ofa-build --auto` with one commit per task; evidence-and-unknowns contract for reverse engineering (morluto/rea); source fallbacks and read-only rule for live research (Panniantong/agent-reach); further-reading links to system-design-primer, the-book-of-secret-knowledge, public-apis and awesome-design-md.
 
 ### Fixed
+- Plugin install: `plugin.json` (author object, unused `userConfig` removed) and `marketplace.json` (`owner`) now pass Claude Code's schema; before, `/plugin marketplace add` and `/plugin install` refused to load OFA. `plugin.json` lists the agents from `dist/claude-agents/`, kept in sync by `export_agents.py`, so `agents/README.md` no longer loads as an agent. Covered by `gold/tests/test_plugin_manifest.py`.
+- Plugin installs now fetch the companion skills too: the SessionStart hook runs `companions.py auto`, a detached install at most once a day.
+- `hooks.json` holds only `hooks`; Claude Code logged the extra keys as errors.
+- `claude plugin validate` passes with no warnings: plugin icon (`.claude-plugin/icon.png`), declared network hosts, `CLAUDE.md` moved to `.claude/CLAUDE.md`, the shared agent brain moved to `templates/agent-brain.md`, frontmatter on the agents index, and the npm CLI moved from `bin/` (refused by claude.ai) to `cli/one-for-all.mjs`.
+- npm install (`npx one-for-all-suite install`) now copies the skill to `~/.claude/skills/one-for-all` first (`install.py --stable`), then installs agents, commands, hooks and companions; before, hooks pointed at the npx cache folder and no commands were installed.
+- claude.ai: SKILL.md applies the default style from the first reply when no hook runs, and INSTALL.md gives a one-paste always-on style line for preferences.
+- `install.sh` summary lists the real command count, the style hook and the companions.
+- `install.py --project DIR` wrote commands and hooks into the caller's folder instead of DIR (the test suite kept rewriting the repo's own `.claude/`). The repo no longer tracks `.claude/settings.json`, whose hooks pointed at another machine's path and could block every Bash call for contributors.
+- Stale numbers: benchmark sample in reference 43, landing page version, INSTALL.md, the 8 translated READMEs.
 - `agents/README.md` listed 40 fewer agents than shipped (check CS-03).
 - `project_memory.py` swallowed every exception while reading package.json; now catches only OSError and ValueError.
 - `radar.py` and `legal_alerts.py` carried two copies of the same URL-list parser; one shared helper now.
