@@ -8,6 +8,7 @@ This project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Fixed
 - claude.ai refused the skill zip ("Zip contains too many files (maximum 200)"). `scripts/build_claude_ai.py` builds a 28-file upload: SKILL.md with a short note, LICENSE.txt, `unpack.py` and plain-text packs holding every other file (claude.ai also drops archives inside an upload, so a nested zip does not work). On first use Claude runs `unpack.py`, which rebuilds the skill in `/tmp/one-for-all` byte for byte. Every release gets it attached by `.github/workflows/release.yml`. Covered by `gold/tests/test_build_claude_ai.py`.
+- Test swarm covers every screen: each of the 200 personas has a width, assigned round-robin over all 14 from 280px to 5120px instead of a random pick from six. New `responsive` checks lint the served HTML and CSS for device-breaking rules, and `--deep` renders the page at each width with `viewport_audit.py`, naming the personas on any width that breaks. The report adds coverage per device.
 
 ## [3.0.0] - 2026-12-10
 
