@@ -85,5 +85,23 @@ Stages, waves, dependencies and mode rules are encoded in `scripts/route.py` (un
 | `slop-guard` | anti-slop and code-reuse gate after every write during build | build |
 | `seo-gap` | keyword and competitor gap from live pages | discover |
 | `self-update` | keeps OFA's own references and versions current, verified | intake (weekly) |
+| `grill-me` | relentless interview that stress-tests a plan until every decision is settled | intake |
+| `spec-writer` | gated spec before code: assumptions, success criteria, boundaries | discover |
+| `spec-synth` | turns the conversation and codebase into a spec without interviewing | discover |
+| `ticket-slicer` | tracer-bullet tickets with blocking edges | design |
+| `spec-runner` | implements a spec ticket by ticket on one integration branch | build |
+| `slice-builder` | thin vertical slices, green build between slices | build |
+| `tdd-loop` | red to green, one test at a time through public interfaces | build |
+| `debug-loop` | feedback loop first, reproduce, hypothesise, fix with a regression test | build |
+| `two-pass-review` | two-axis review: standards and spec, side by side | harden |
+| `doubt-reviewer` | fresh-context adversarial review of one decision | harden |
+| `deep-modules` | deep modules: small interfaces, clean seams | design |
+| `api-contract` | stable interfaces, one error format, idempotency, pagination | design |
+| `ci-pipeline` | CI/CD quality gates, preview deploys, rollback workflow | ship |
+| `git-workflow` | atomic commits, trunk-based branches, semver releases | ship |
+| `context-curator` | project rules file and context budget for agents | intake |
+| `source-verifier` | code grounded in official docs for the exact versions | build |
+| `deprecation-planner` | removals and migrations: replacement first, expand-backfill-contract | build |
+| `devtools-check` | real-browser verification via Chrome DevTools MCP | harden |
 | `visual-receipts` | PNG screenshot per design output via headless chromium | harden |
 

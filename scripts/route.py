@@ -72,6 +72,24 @@ SPECIALISTS = {
     "cloud-finops-master":    ("cloud-finops-master", False, "references/domains/cloud-finops.md"),
     "hardware-master":        ("hardware-master", False, "references/domains/hardware-firmware.md"),
     "growth-master":          ("growth-master", False, "references/domains/growth-lifecycle-i18n.md"),
+    "grill-me":               ("grill-me", True, "agents/grill-me.md"),
+    "spec-writer":            ("spec-writer", True, "agents/spec-writer.md + 64"),
+    "spec-synth":             ("spec-synth", True, "agents/spec-synth.md"),
+    "ticket-slicer":          ("ticket-slicer", True, "agents/ticket-slicer.md"),
+    "spec-runner":            ("spec-runner", True, "agents/spec-runner.md + 64"),
+    "slice-builder":          ("slice-builder", True, "agents/slice-builder.md + 63 + 64"),
+    "tdd-loop":               ("tdd-loop", True, "agents/tdd-loop.md + 64"),
+    "debug-loop":             ("debug-loop", True, "agents/debug-loop.md + 64"),
+    "two-pass-review":        ("two-pass-review", True, "agents/two-pass-review.md + 63"),
+    "doubt-reviewer":         ("doubt-reviewer", True, "agents/doubt-reviewer.md"),
+    "deep-modules":           ("deep-modules", True, "agents/deep-modules.md"),
+    "api-contract":           ("api-contract", True, "agents/api-contract.md"),
+    "ci-pipeline":            ("ci-pipeline", True, "agents/ci-pipeline.md + 63"),
+    "git-workflow":           ("git-workflow", True, "agents/git-workflow.md"),
+    "context-curator":        ("context-curator", True, "agents/context-curator.md"),
+    "source-verifier":        ("source-verifier", True, "agents/source-verifier.md"),
+    "deprecation-planner":    ("deprecation-planner", True, "agents/deprecation-planner.md"),
+    "devtools-check":         ("devtools-check", True, "agents/devtools-check.md"),
 }
 
 # Stage order (sync points). Each specialist belongs to exactly one "home" stage; gates may also add a later stage.
@@ -128,6 +146,24 @@ HOME_STAGE = {
     "hardware-master": "build",
     "cloud-finops-master": "design",
     "growth-master": "launch",
+    "grill-me": "intake",
+    "spec-writer": "discover",
+    "spec-synth": "discover",
+    "ticket-slicer": "design",
+    "spec-runner": "build",
+    "slice-builder": "build",
+    "tdd-loop": "build",
+    "debug-loop": "build",
+    "two-pass-review": "harden",
+    "doubt-reviewer": "harden",
+    "deep-modules": "design",
+    "api-contract": "design",
+    "ci-pipeline": "ship",
+    "git-workflow": "ship",
+    "context-curator": "intake",
+    "source-verifier": "build",
+    "deprecation-planner": "build",
+    "devtools-check": "harden",
 }
 GATE_STAGE = {  # specialists that run a second time as a gate
     "security-master": "harden",
@@ -178,6 +214,60 @@ K = {
     "seo-gap": [
         (r"\b(keyword (research|gap)|competitor keywords?|content gap|serp|rank (higher|better|on google)|outrank\w*)\b", 2),
     ],
+    "grill-me": [
+        (r"\b(grill (me|my|this|the)|stress[- ]test (my|the|this) (plan|idea|design)|poke holes|challenge my (plan|idea|design)|interview me)\b", 2),
+    ],
+    "spec-writer": [
+        (r"\b(spec[- ]driven|write (a|the) spec|spec (first|before (any )?code)|acceptance criteria|success criteria)\b", 2),
+    ],
+    "spec-synth": [
+        (r"\b((turn|convert) (this|the|our) (conversation|chat|discussion) into a spec|spec from (this|the|our) (conversation|chat|discussion))\b", 2),
+    ],
+    "ticket-slicer": [
+        (r"\b(tracer[- ]bullet\w*|break (it|this|the (plan|spec|work)) (down )?into (tickets|issues|tasks)|split (it|this|the (plan|spec|work)) into (tickets|issues|tasks)|vertical slices?)\b", 2),
+    ],
+    "spec-runner": [
+        (r"\b(implement (the|this|my) spec|implement (the|these|all) tickets|work (through|the) (the )?tickets)\b", 2),
+    ],
+    "slice-builder": [
+        (r"\b(incremental(ly)? (build|implement\w*|deliver\w*)|thin slices?|one slice at a time|multi[- ]file (change|refactor)\w*)\b", 2),
+    ],
+    "tdd-loop": [
+        (r"\b(tdd|test[- ]driven|test[- ]first|red[- ]green|tests? first|failing test first)\b", 2),
+    ],
+    "debug-loop": [
+        (r"\b(debug\w*|root cause|flaky|intermittent\w*|repro\w*|stack ?trace|heisenbug|keeps (failing|crashing)|why (is|does) .{0,30}(fail|crash|break)\w*)\b", 2),
+    ],
+    "two-pass-review": [
+        (r"\b(code review|review (my|this|the) (pr|diff|changes?|code|commits?|branch)|pull request review|review (the )?changes since)\b", 2),
+    ],
+    "doubt-reviewer": [
+        (r"\b(second opinion|sanity check|devil'?s advocate|adversarial review|challenge (this|the|my) decision|am i (wrong|missing something))\b", 2),
+    ],
+    "deep-modules": [
+        (r"\b(deep modules?|shallow modules?|module (design|boundar\w*)|codebase design|design it twice|seams?|interface design)\b", 2),
+    ],
+    "api-contract": [
+        (r"\b(api (design|contract)|rest(ful)? api|openapi|swagger|graphql schema|endpoint (design|naming)|idempoten\w*|pagination|api versioning|breaking changes?)\b", 2),
+    ],
+    "ci-pipeline": [
+        (r"\b(ci|ci/?cd|cicd|github actions?|gitlab ci|continuous (integration|delivery|deployment)|preview deploy\w*)\b", 2),
+    ],
+    "git-workflow": [
+        (r"\b(git (workflow|history|branch\w*|flow)|commit messages?|atomic commits?|semver|release tags?|trunk[- ]based|rebase|merge conflicts?|worktrees?)\b", 2),
+    ],
+    "context-curator": [
+        (r"\b(claude\.md|agents\.md|cursorrules|rules file|context (window|budget|engineering)|agent keeps forgetting|project rules)\b", 2),
+    ],
+    "source-verifier": [
+        (r"\b(official docs?|check the docs|according to (the )?docs|cite (the )?docs|deprecated api|version[- ]specific|latest (api|docs))\b", 2),
+    ],
+    "deprecation-planner": [
+        (r"\b(deprecat\w*|sunset\w*|remove (the )?(old|legacy)|migrat\w* (off|away)|strangler|expand[- ](and[- ])?contract|backfill\w*|legacy (code|system|api))\b", 2),
+    ],
+    "devtools-check": [
+        (r"\b(devtools|chrome devtools|console errors?|network tab|inspect (element|the dom)|in (a|the) real browser|browser check)\b", 2),
+    ],
     "slop-guard": [
         (r"\b(ai[- ]?slop|slop|generic (look|design|ui)|looks? (ai|generic|template)|template[- ]?y|copy[- ]?paste code|duplicate code)\b", 2),
     ],
@@ -196,7 +286,8 @@ K = {
     ],
     "design-master": [
         (r"\b(design|ui|ux|layout|wireframe|figma|tailwind|theme|palette|colou?r\w*|typograph\w*|font\w*|dark mode|glassmorphism|redesign|premium|genz|gen z|landing page|homepage|component\w*|design system)\b", 2),
-        (r"\b(responsive|mobile[- ]first|hero|navbar|footer|pixel|modern look|look and feel|slop)\b", 1),
+        (r"\b(responsive|mobile[- ]first|hero|navbar|nav ?bar|footer|pixel|modern look|look and feel|slop)\b", 1),
+        (r"\b(overflow\w*|css|flexbox|grid layout|breakpoints?|z-index|spacing|misalign\w*|alignment|sticky header|scrollbar|layout shift)\b", 1),
     ],
     "devops-master": [
         (r"\b(devops|ci/?cd|pipeline\w*|deploy\w*|hosting|hostinger|cpanel|vps|nginx|caddy|docker\w*|vercel|netlify|dns|ssl|tls|domain|cdn|rollback|github actions?|terraform|monitoring|uptime|backup\w*|server setup)\b", 2),
