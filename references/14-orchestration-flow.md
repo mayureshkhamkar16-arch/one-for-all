@@ -64,7 +64,7 @@ Overlap → the owner edits; others send `needs`. Same-file collisions are resol
 
 ## OF-06 Modes
 - **BUILD / UPGRADE / AUDIT / GUIDE / RESEARCH**: as in SKILL.md.
-- **HARDEN** ("hacker se bachana", "secure karo", rate limiting): security leads → backend (authz, validation, rate limits) → qa (security regression + device/a11y/perf non-regression) → devops (WAF, headers, backups, alerts). Output includes a residual-risk list.
+- **HARDEN** ("protect my site from hackers", "secure this", rate limiting): security leads → backend (authz, validation, rate limits) → qa (security regression + device/a11y/perf non-regression) → devops (WAF, headers, backups, alerts). Output includes a residual-risk list.
 - **INCIDENT** (site hacked/defaced/malware/credential leak): `security-master` runs **alone first**: isolate (maintenance mode/WAF block), preserve evidence (copy logs/files read-only before cleaning), identify entry point, rotate **all** secrets (DB, admin, API, deploy keys, salts), restore from clean backup or rebuild, patch root cause, scan for persistence (cron, `.htaccess`, backdoors, rogue admin users), then devops redeploys, legal-compliance checks reporting duties (CERT-In 6-hour rule - verify current text via UC-03), qa re-verifies. Never delete evidence first.
 
 ## OF-07 Failure handling

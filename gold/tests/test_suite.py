@@ -38,8 +38,8 @@ class Router(unittest.TestCase):
     def ids(self, text, **kw):
         return route.plan(text, **kw)
 
-    def test_incident_hinglish(self):
-        for t in ("hacker ne site hack kar di", "my site got hacked", "website defaced with spam links"):
+    def test_incident_modes(self):
+        for t in ("my site got hacked", "attackers broke into my site", "website defaced with spam links"):
             p = self.ids(t)
             self.assertEqual(p["mode"], "INCIDENT", t)
             self.assertTrue({"security-master", "devops-master", "legal-compliance"} <= set(p["specialists"]), t)
@@ -47,7 +47,7 @@ class Router(unittest.TestCase):
             self.assertEqual([i["id"] for i in disc["items"]], ["security-master"])
 
     def test_harden_mode(self):
-        p = self.ids("hacker se sites ko bachana hai, rate limiting bhi")
+        p = self.ids("protect my sites from hackers, rate limiting too")
         self.assertEqual(p["mode"], "HARDEN")
         self.assertTrue({"security-master", "backend-data-master", "devops-master", "qa-perf-a11y-master"} <= set(p["specialists"]))
 
@@ -90,7 +90,7 @@ class Router(unittest.TestCase):
         self.assertTrue(e["fallback"])
 
     def test_cli(self):
-        rc, out = run(os.path.join(S, "route.py"), "hacker ne hack kar diya")
+        rc, out = run(os.path.join(S, "route.py"), "my site was hacked")
         self.assertEqual(rc, 0)
         self.assertIn("INCIDENT", out)
         self.assertEqual(run(os.path.join(S, "route.py"))[0], 0)

@@ -15,7 +15,7 @@ def plan(text):
 
 class ScopeTests(unittest.TestCase):
     def test_whole_products_are_pipeline(self):
-        for t in ("mujhe ek food delivery mobile app banana hai", "build a complete saas for invoices", "hackathon 48h study app"):
+        for t in ("i want a food delivery mobile app", "build a complete saas for invoices", "hackathon 48h study app"):
             self.assertEqual(plan(t)["scope"], "PIPELINE", t)
 
     def test_single_tasks_are_piece_and_light(self):

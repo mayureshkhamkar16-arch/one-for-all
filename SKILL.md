@@ -15,7 +15,7 @@ Reply in the user's language. Generated code, comments, commits, UI strings and 
 
 Before anything else run `python3 scripts/route.py "<task>" --explain`. It prints SCOPE and LOAD.
 
-- **PIPELINE** (a whole product: "build me a web app", "mobile app banana hai", "complete SaaS", any hackathon): run the staged pipeline with `python3 scripts/pipeline.py` (references/60). Load each stage's files only when that stage starts.
+- **PIPELINE** (a whole product: "build me a web app", "I need a mobile app", "complete SaaS", any hackathon): run the staged pipeline with `python3 scripts/pipeline.py` (references/60). Load each stage's files only when that stage starts.
 - **PIECE** (one task: "fix this bug", "write a privacy policy", "audit SEO", "add rate limiting"): read only the files in LOAD plus the rules in this file. Skip the operating loop stages that do not apply; never skip BRAIN and VERIFY for the piece itself.
 
 Always-on guards (security, verification, slop) join every code task, but in PIECE scope they bring only their agent checklist, not their full reference. On a model that cannot run scripts, reproduce the same routing in-head using `references/14-orchestration-flow.md`. Never load all references by default. `/ofa-only <topic>` narrows further by hand.

@@ -170,13 +170,13 @@
       ]
     },
     {
-      "prompt": "hacker se site bachana hai rate limiting lagao",
+      "prompt": "protect my site from hackers and add rate limiting",
       "expect": [
         "security-master"
       ]
     },
     {
-      "prompt": "landing page ka design banao gen z ke liye",
+      "prompt": "design a landing page for gen z",
       "expect": [
         "design-master"
       ]

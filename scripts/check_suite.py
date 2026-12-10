@@ -56,8 +56,8 @@ def load_router(orch_dir):
 
 
 SELF_TESTS = [
-    ("hacker ne site hack kar di", {"mode": "INCIDENT", "has": ["security-master", "devops-master", "legal-compliance"], "first_stage_sec": True}),
-    ("hacker se sites ko bachana hai rate limiting", {"mode": "HARDEN", "has": ["security-master", "backend-data-master", "devops-master", "qa-perf-a11y-master"]}),
+    ("my site got hacked", {"mode": "INCIDENT", "has": ["security-master", "devops-master", "legal-compliance"], "first_stage_sec": True}),
+    ("protect my sites from hackers with rate limiting", {"mode": "HARDEN", "has": ["security-master", "backend-data-master", "devops-master", "qa-perf-a11y-master"]}),
     ("build razorpay checkout store php", {"has": ["ecommerce-master", "backend-data-master", "legal-compliance", "security-master"]}),
     ("make a premium landing page with gsap scrolltrigger", {"has": ["design-master", "lenisap-bits", "security-master", "qa-perf-a11y-master"]}),
     ("seo audit traffic drop sitemap", {"has": ["seo-playbook"]}),

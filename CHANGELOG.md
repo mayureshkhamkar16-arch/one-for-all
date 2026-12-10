@@ -21,6 +21,7 @@ Idea to tested, deployable product in one gated pipeline.
 - CLI verbs: `go`, `next`, `done`, `swarm`, `slop`, `brain`, `seo-gap`, `update`, `squeeze`.
 - README rewritten outcome-first, with translations in Hindi, Spanish, Portuguese, French, German, Japanese, Simplified Chinese and Arabic (`docs/i18n/`); launch copy in `docs/launch.md`.
 - Scope detection in `route.py`: PIPELINE for whole products and hackathons, PIECE for single tasks, with an exact LOAD list (always-on guards bring only their agent checklist in PIECE scope). Core SKILL.md cut from 366 to 175 lines; the routing table and command catalog moved to references/62, loaded on demand.
+- English only: every example, test prompt and router keyword is now English. Prompts in other languages are refined to English by prompt-forge before routing.
 - Tests for every new script.
 - Engineering discipline section in SKILL.md: verifiable goals, surgical changes, phase-gated debugging, two-pass review, test mix, an excuse-and-answer table (ideas from multica-ai/andrej-karpathy-skills, mattpocock/skills, addyosmani/agent-skills, obra/superpowers).
 - Token economy promises from rtk-ai/rtk: never worse than raw, full output kept in `.ofa/raw/`, rtk auto-detected.

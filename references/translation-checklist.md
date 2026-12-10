@@ -10,7 +10,7 @@ Use before shipping a new locale. Not a substitute for a native reviewer; this i
 - [ ] Phone format matches locale (+91 for IN, +1 for US).
 - [ ] Address format matches locale (postcode position, state optional).
 - [ ] Name order (family-first in JP/KR/CN; given-first in EN/ES/PT).
-- [ ] Honorifics / formality level: aap vs tum (Hindi); tu / usted (Spanish); keigo (Japanese); vous (French); senhor (PT).
+- [ ] Honorifics / formality level: formal vs informal you (Hindi); tu / usted (Spanish); keigo (Japanese); vous (French); senhor (PT).
 - [ ] Legal copy compliance (GDPR for EU; DPDP for IN; LGPD for BR; PIPEDA for CA). Open a legal-jury review.
 - [ ] RTL mirroring where relevant (ar, he, fa): icons, progress bars, breadcrumbs, scroll direction.
 - [ ] Currency conversion shown for prices.

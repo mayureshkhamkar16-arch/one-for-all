@@ -9,14 +9,14 @@
 [![gates](https://img.shields.io/badge/suite_checks-366%2F366-black)](scripts/check_suite.py)
 [![any-ai](https://img.shields.io/badge/runs_on-Claude_%7C_Codex_%7C_Gemini_%7C_Cursor_%7C_Zed_%7C_Qwen_%7C_Trae_%7C_Kiro-black)](#runs-on)
 
-English | [हिन्दी](docs/i18n/README.hi.md) | [Español](docs/i18n/README.es.md) | [Português](docs/i18n/README.pt-BR.md) | [Français](docs/i18n/README.fr.md) | [Deutsch](docs/i18n/README.de.md) | [日本語](docs/i18n/README.ja.md) | [简体中文](docs/i18n/README.zh-CN.md) | [العربية](docs/i18n/README.ar.md)
+English | [Hindi](docs/i18n/README.hi.md) | [Español](docs/i18n/README.es.md) | [Português](docs/i18n/README.pt-BR.md) | [Français](docs/i18n/README.fr.md) | [Deutsch](docs/i18n/README.de.md) | [日本語](docs/i18n/README.ja.md) | [简体中文](docs/i18n/README.zh-CN.md) | [العربية](docs/i18n/README.ar.md)
 
 one-for-all (OFA) is one skill that takes a project from a rough idea to a shipped product. It rewrites your prompt, researches, plans with diagrams, designs without the AI look, writes small reusable code, attacks its own output with 200 simulated users, fixes what breaks, and hands over docs. It runs on Markdown and the Python standard library. No installs, no telemetry.
 
 Example session (numbers vary by project):
 
 ```
-you: /ofa-go mujhe ek app chahiye jisme dost bills split kar sake, UPI se
+you: /ofa-go I need an app where friends split bills, paid by UPI
 ofa: Stage 2/9 REFINE  (replies in your language, asks 5 questions with recommended answers)
      Refined prompt ready. Confirm? [yes]
      Stage 4/9 PLAN     architecture + ERD + sequence diagram, file map with owners
@@ -96,7 +96,7 @@ Everything from 2.x stays: auto-router, 65 agents, 9 juries, GAN plan review, mu
 Run these on your checkout. Every number below comes from them.
 
 ```bash
-python3 -m unittest discover -s gold/tests   # 123 tests
+python3 -m unittest discover -s gold/tests   # 125 tests
 python3 scripts/check_suite.py               # 366/366 consistency checks
 python3 scripts/route_eval.py                # routing recall 1.0, wrong loads 0
 python3 scripts/slop_scan.py scripts         # OFA scans itself: 0 errors
