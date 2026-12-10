@@ -13,7 +13,7 @@ From a broken prompt to deployed code, in any country and any language, with zer
 [![version](https://img.shields.io/badge/version-3.0.0-black)](CHANGELOG.md)
 [![license](https://img.shields.io/badge/license-MIT-black)](LICENSE)
 [![deps](https://img.shields.io/badge/dependencies-0-black)](#proof-not-promises)
-[![tests](https://img.shields.io/badge/tests-139_passing-black)](gold/tests)
+[![tests](https://img.shields.io/badge/tests-144_passing-black)](gold/tests)
 [![gates](https://img.shields.io/badge/suite_checks-474%2F474-black)](scripts/check_suite.py)
 [![routing](https://img.shields.io/badge/routing_recall-1.0-black)](scripts/route_eval.py)
 
@@ -110,11 +110,12 @@ From a clone of this repository:
 | Preview every file it would write, touch nothing | `./install.sh --dry-run` |
 | Install into this project only (`./.claude/`) | `./install.sh --project` |
 | Commands only, no hooks | `./install.sh --no-hooks` |
+| Skip the companion skills (ponytail, caveman, i-have-adhd) | `./install.sh --no-companions` or `OFA_NO_COMPANIONS=1` |
 | Minimal hooks (guard and session resume) | `./install.sh --minimal` |
 | Diagnose Python, paths and permissions | `./install.sh --doctor` |
 | Remove everything it installed | `./install.sh --uninstall` |
 
-The installer backs up `settings.json` before any write and is safe to run twice. Full guide: [INSTALL.md](INSTALL.md).
+The installer backs up `settings.json` before any write and is safe to run twice. It also installs the companion skills ponytail, caveman and i-have-adhd from GitHub at pinned commits; offline or on failure it skips them and OFA uses its bundled styles. Plugin installs: run `python3 <skill-dir>/scripts/companions.py install` once. Full guide: [INSTALL.md](INSTALL.md).
 
 </details>
 
@@ -370,7 +371,7 @@ Full specs: [`agents/`](agents). Dispatch rules: [`agents/README.md`](agents/REA
 
 - **Load less.** The router loads only what the task needs. Always-on guards bring only their checklist on single tasks.
 - **Read less.** `scripts/token_saver.py` squeezes logs, JSON and stack traces before the model reads them. Error and security lines stay verbatim, the output is never longer than the input, and the full text is saved to `.ofa/raw/` so nothing is hidden.
-- **Write less.** Bundled output styles (caveman, ponytail, ADHD-friendly) cut chatter; deliverables such as code, docs and legal text are never compressed.
+- **Write less.** Bundled output styles (caveman, ponytail, ADHD-friendly) switch on at every session start and cut chatter; deliverables such as code, docs and legal text are never compressed.
 - **Remember instead of re-reading.** The project brain loads about 30 lines per session, not your whole history.
 
 ## Proof, not promises
@@ -378,7 +379,7 @@ Full specs: [`agents/`](agents). Dispatch rules: [`agents/README.md`](agents/REA
 Run these on your own checkout. Every number on this page comes from them.
 
 ```bash
-python3 -m unittest discover -s gold/tests   # 139 tests
+python3 -m unittest discover -s gold/tests   # 144 tests
 python3 scripts/check_suite.py               # 474/474 consistency checks
 python3 scripts/route_eval.py                # 42 prompts: routing recall 1.0, wrong loads 0
 python3 scripts/slop_scan.py scripts         # OFA scans its own code: 0 errors

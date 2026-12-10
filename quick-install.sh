@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # one-for-all: one-line Mac/Linux installer for Claude Code
 # Usage: curl -sSL https://raw.githubusercontent.com/mayureshkhamkar16-arch/one-for-all/main/quick-install.sh | bash
+# Skip the companion skills (ponytail, caveman, i-have-adhd): ... | OFA_NO_COMPANIONS=1 bash
 
 set -euo pipefail
 
@@ -39,6 +40,16 @@ if [ -d "$DEST/skills/one-for-all/dist/claude-agents" ]; then
   cp -R "$DEST/skills/one-for-all/dist/claude-agents/." "$DEST/agents/"
 fi
 
+# Hooks switch the output style on at session start and set OFA_SKILL_DIR for the scripts.
+HOOKS="skipped (python3 not found; run scripts/install_hooks.py later)"
+if command -v python3 >/dev/null 2>&1; then
+  python3 "$DEST/skills/one-for-all/scripts/install_hooks.py" --profile standard && HOOKS="standard profile"
+  # Companion skills are optional; a failed download is reported, never fatal.
+  if [ "${OFA_NO_COMPANIONS:-0}" != "1" ]; then
+    python3 "$DEST/skills/one-for-all/scripts/companions.py" install || true
+  fi
+fi
+
 echo ""
 echo "================================================"
 echo "  Install done"
@@ -47,6 +58,7 @@ echo ""
 echo "  Skill:    $DEST/skills/one-for-all"
 echo "  Commands: $DEST/commands  (/ofa-plan, /ofa-build, ...)"
 echo "  Agents:   $DEST/agents"
+echo "  Hooks:    $HOOKS"
 echo ""
 echo "  Next: restart Claude Code, then try /ofa-go build me a landing page"
 echo ""

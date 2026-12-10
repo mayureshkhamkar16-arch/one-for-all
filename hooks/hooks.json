@@ -8,7 +8,11 @@
         "hooks": [
           {
             "type": "command",
-            "command": "sh -c 'test -f .ofa/brief.md && echo \"[OFA] Resuming: $(head -1 .ofa/brief.md)\" || true; test -f .ofa/plan-canvas.md && python3 \"$OFA_SKILL_DIR/scripts/plan_canvas.py\" banner 2>/dev/null || true; test -f .ofa/receipts.jsonl && python3 \"$OFA_SKILL_DIR/scripts/learn.py\" suggest 2>/dev/null | head -5 || true'"
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT:-$OFA_SKILL_DIR}/scripts/style_boot.py\""
+          },
+          {
+            "type": "command",
+            "command": "sh -c 'test -f .ofa/brief.md && echo \"[OFA] Resuming: $(head -1 .ofa/brief.md)\" || true; test -f .ofa/plan-canvas.md && python3 \"${CLAUDE_PLUGIN_ROOT:-$OFA_SKILL_DIR}/scripts/plan_canvas.py\" banner 2>/dev/null || true; test -f .ofa/receipts.jsonl && python3 \"${CLAUDE_PLUGIN_ROOT:-$OFA_SKILL_DIR}/scripts/learn.py\" suggest 2>/dev/null | head -5 || true'"
           }
         ]
       }
@@ -19,7 +23,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 \"$OFA_SKILL_DIR/scripts/guard_destructive.py\" \"$CLAUDE_TOOL_INPUT_command\""
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT:-$OFA_SKILL_DIR}/scripts/guard_destructive.py\" \"$CLAUDE_TOOL_INPUT_command\""
           }
         ]
       },
@@ -28,7 +32,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 \"$OFA_SKILL_DIR/scripts/compact_check.py\" --threshold 50"
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT:-$OFA_SKILL_DIR}/scripts/compact_check.py\" --threshold 50"
           }
         ]
       }
@@ -39,7 +43,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "sh -c 'f=\"$CLAUDE_TOOL_INPUT_file_path\"; case \"$f\" in *.md|*.txt) python3 -I \"$OFA_SKILL_DIR/scripts/lint_text.py\" \"$f\" 2>&1 | head -5 ;; esac'"
+            "command": "sh -c 'f=\"$CLAUDE_TOOL_INPUT_file_path\"; case \"$f\" in *.md|*.txt) python3 -I \"${CLAUDE_PLUGIN_ROOT:-$OFA_SKILL_DIR}/scripts/lint_text.py\" \"$f\" 2>&1 | head -5 ;; esac'"
           }
         ]
       }
@@ -50,7 +54,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 \"$OFA_SKILL_DIR/scripts/receipt.py\" --stage session-end --command \"session stop\" --note \"auto\""
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT:-$OFA_SKILL_DIR}/scripts/receipt.py\" --stage session-end --command \"session stop\" --note \"auto\""
           }
         ]
       }

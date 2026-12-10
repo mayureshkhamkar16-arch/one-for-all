@@ -9,6 +9,8 @@ This project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 Idea to tested, deployable product in one gated pipeline.
 
 ### Added
+- Output style on at session start: `scripts/style_boot.py` SessionStart hook prints the chosen style (`.ofa/style`, `OFA_STYLE`, default combo). Plugin hooks now resolve `CLAUDE_PLUGIN_ROOT`; the one-line installer now installs hooks.
+- Companion skills: `scripts/companions.py` installs ponytail, caveman and i-have-adhd at pinned commits during install; opt out with `--no-companions` or `OFA_NO_COMPANIONS=1`.
 - One pipeline: `scripts/pipeline.py` (start, next, done, status) with gates that refuse to advance; `/ofa-go` for anyone, any language, broken or voice prompts (reference 60).
 - Hackathon mode: HACKATHON route mode, `/ofa-hack`, stages timeboxed to the event length, demo path first.
 - 200-persona test swarm: `scripts/swarm.py`, agent `test-swarm`, `/ofa-swarm` (reference 57). Built-in security, injection, CORS, cookie, error-leak, rate-limit, load, perf, a11y, SEO, i18n, link and robustness checks; deep mode runs semgrep, osv-scanner, gitleaks, nuclei, ZAP, lighthouse and axe when installed; report, fix queue, merge_reports output; refuses public targets without `--i-own-this`.
