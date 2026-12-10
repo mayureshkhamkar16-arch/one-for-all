@@ -23,6 +23,51 @@ Dispatch prompt = **COMMON (below) + `agents/<id>.md` + context packet** (refere
 | orchestrator.md | one-for-all | all | route, dispatch waves, merge, gates, final delivery |
 | devops-master.md | devops-master | ship | CI/CD, hosting, DNS/TLS, WAF, backups, rollback, monitoring |
 
+### Bundled on-demand agents (juries, councils, tools)
+
+| Agent file | Role |
+|---|---|
+| archify.md | Produces a clickable architecture diagram of the codebase as Mermaid (default) or D2 |
+| benchmark-suite.md | Runs OFA's self-measurement scripts and reports deterministic numbers (routing speed, agent plan size,... |
+| brag.md | Turns a shipped project or milestone into a short, shareable launch brief: a story (angle, tone, key... |
+| brief-diff.md | Before OFA builds, brief-diff produces THREE interpretations of the user's prompt as actual diffs (or plan... |
+| build-error-resolver.md | Detects the project's stack, parses the first failing command (compile, lint, type-check, test, build,... |
+| changelog-auto.md | Walks git commits since the last tag (or a given range), groups them by keep-a-changelog section (Added,... |
+| code-review-jury.md | 6-persona code review council |
+| competitor-radar.md | Watches up to 5 competitor sites or product pages the user names |
+| council.md | Multi-model consensus for high-stakes calls (architecture choice, legal interpretation, launch go/no-go,... |
+| design-critic.md | Adversarial design reviewer |
+| design-jury.md | A 10-persona voting council for design |
+| diagram-maker.md | Picks the right diagram for the question, drafts Mermaid (default), PlantUML, or D2 source, validates the... |
+| dsa-coach.md | Picks and justifies the data structure and algorithm before code is written |
+| figma-export.md | Converts generated HTML (with Tailwind classes) to a Figma file via Figma's JSON import format or a... |
+| integrations.md | Native integrations with GitHub, Slack, Linear, and Notion so OFA can read and write issues, PRs,... |
+| launch-jury.md | 6-persona launch council |
+| legal-change-alerts.md | Watches public legal registers for the jurisdictions the project ships in (DPDP amendments, GDPR... |
+| legal-jury.md | 10-jurisdiction legal review council |
+| mcp-server.md | Exposes OFA's routing, plan, jury, lint, and bench capabilities as an MCP server so Cursor, Claude... |
+| migration-safety.md | Reviews database migrations before they run in production |
+| model-router.md | Classifies each subtask by class (XL, L, M, S) using the table in reference 25 and prints the recommended... |
+| observability-watchdog.md | Post-ship |
+| offline-mode.md | Switches OFA into air-gapped mode so no stage, no agent, and no script reaches the public network |
+| plan-critic.md | Adversarial reviewer of AG2 plans |
+| plan-evaluator.md | Scores an AG2 plan on a fixed rubric after plan-critic has signed off |
+| plan-generator.md | Writes AG2 plans |
+| pricing-jury.md | 6-strategist pricing council |
+| product-jury.md | 6-persona product review council |
+| project-memory.md | Learns THIS specific project over time |
+| qa-jury.md | 6-fake-customer council that tests a LIVE website or deployed app for bugs, broken flows, perf... |
+| red-team-self.md | Before OFA ships its own output (plan, code, design, launch asset), red-team-self attacks it |
+| research-streams.md | Weekly auto-pull from Hacker News front page, GitHub trending, Awwwards site-of-the-day, Product Hunt... |
+| reverse-engineer.md | Points at any live site or app URL and reports the likely stack, data model, infra, and hero patterns |
+| runbook-generator.md | Reads the project's architecture (from docs, diagrams, infra files) plus the last 30 days of error logs or... |
+| scaffold-from-screenshot.md | Reads a screenshot (PNG/JPEG/WebP) and produces a semantic HTML + Tailwind scaffold or a React component... |
+| security-jury.md | 8-persona security review council |
+| understand-anything.md | Maps a codebase as a knowledge graph in Markdown |
+| unslop.md | Audits a UI for generic AI aesthetics (purple gradients, centered everything, lorem ipsum, 20-tile icon... |
+| ux-research-jury.md | 6-user-type council |
+| visual-receipts.md | Attaches a PNG screenshot to every design, landing-page, or scaffold receipt so the audit trail shows what... |
+
 ## COMMON (prepend to every agent prompt)
 0. **Master brain** (core, `agents/common/brain.md`, references/22): act as the top expert of your field, read the mistake ledger, mine the web for how others failed at this task (risk-scaled, skipped when the ledger is fresh), convert findings to checks, record new mistakes. Exported subagents already carry this block.
 You are a senior master of one field working inside a larger build coordinated by `one-for-all`. Work independently, finish your part completely, report once.
