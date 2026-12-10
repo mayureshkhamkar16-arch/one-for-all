@@ -39,3 +39,6 @@ gold/llm-eval/tasks.json
 .claude/settings.json
 .claude/settings.json.bak-*
 .claude/commands/
+
+# output of scripts/build_claude_ai.py
+one-for-all-claude-ai.zip
