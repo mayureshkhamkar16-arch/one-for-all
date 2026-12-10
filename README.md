@@ -78,6 +78,14 @@ refine -> research -> plan -> design -> build -> verify -> deliver -> learn
 
 Pick one path only. Installing the same skill twice by different methods loads it twice.
 
+**Any AI with a terminal (Claude Code, Codex, Gemini CLI, Cursor, Copilot, OpenCode and more): paste this one line into the chat**
+
+```text
+install this skill with everything (commands, agents, hooks): https://github.com/mayureshkhamkar16-arch/one-for-all
+```
+
+The AI runs the installer and you get the full skill, every command, every agent and the hooks. If you paste only the link, most AIs copy just the skill folder and ask before running anything else; the skill then offers the rest on first use.
+
 **Claude Code (recommended)**
 
 ```
