@@ -4,7 +4,8 @@
   pipeline.py start "<idea, any language, voice transcript ok>" [--mode standard|hackathon] [--hours 48]
   pipeline.py next            print the current stage: goal, agents, commands, gate
   pipeline.py done [STAGE]    check the stage gate and advance (refuses if the gate fails)
-  pipeline.py status [--json] all stages with state, and hackathon time left
+  pipeline.py waive "<reason>"  skip the current gate on the user's decision; recorded as a residual risk
+  pipeline.py status [--json] all stages with state, waivers, and hackathon time left
   pipeline.py reset
 
 State: .ofa/pipeline.json. Standard mode follows the SKILL.md operating loop with approval gates AG1 to AG3.
@@ -148,11 +149,13 @@ def main(argv):
         rows = [{"stage": sid, "state": "done" if i < s["stage"] else ("current" if i == s["stage"] else "todo"),
                  "due": due[sid].strftime("%a %H:%M") if sid in due else ""} for i, (sid, *_r) in enumerate(STAGES)]
         if "--json" in rest:
-            print(json.dumps({"mode": s["mode"], "idea": s["idea"], "stages": rows}, indent=1))
+            print(json.dumps({"mode": s["mode"], "idea": s["idea"], "stages": rows, "waivers": s.get("waivers", [])}, indent=1))
         else:
             print(f"{s['mode']} | {s['idea'][:70]}")
             for r in rows:
                 print(f"  [{'x' if r['state'] == 'done' else '>' if r['state'] == 'current' else ' '}] {r['stage']:9} {r['due']}")
+            for w in s.get("waivers", []):
+                print(f"  waived {w['stage']}: {w['reason']}")
         return 0
     if cmd == "done":
         if s["stage"] >= len(STAGES):
@@ -165,10 +168,32 @@ def main(argv):
         fails = [msg for ok, msg in (gate(g) for g in gates) if not ok]
         if fails:
             print(f"gate failed for {sid}:\n  " + "\n  ".join(fails))
+            # the user decides what happens after a failed gate; the agent must not pick an option on its own
+            print("DECISION NEEDED (ask the user, recommended first):\n"
+                  "  1. Fix it and re-run this gate (recommended)\n"
+                  f"  2. Skip this gate: pipeline.py waive \"<reason>\" (listed as a residual risk at delivery)\n"
+                  "  3. Stop here and keep the work as it is")
             return 1
         s["log"].append({"stage": sid, "at": dt.datetime.now().isoformat(timespec="minutes")})
         s["stage"] += 1
         save(s)
+        show(s)
+        return 0
+    if cmd == "waive":
+        if s["stage"] >= len(STAGES):
+            print("pipeline already complete")
+            return 0
+        reason = " ".join(rest).strip()
+        if not reason:
+            print("waive needs the user's reason: pipeline.py waive \"<reason>\"", file=sys.stderr)
+            return 2
+        sid = STAGES[s["stage"]][0]
+        at = dt.datetime.now().isoformat(timespec="minutes")
+        s.setdefault("waivers", []).append({"stage": sid, "reason": reason, "at": at})
+        s["log"].append({"stage": sid, "at": at, "waived": reason})
+        s["stage"] += 1
+        save(s)
+        print(f"{sid} gate waived: {reason}")
         show(s)
         return 0
     print(__doc__, file=sys.stderr)

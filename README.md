@@ -13,7 +13,7 @@ From a broken prompt to deployed code, in any country and any language, with zer
 [![version](https://img.shields.io/badge/version-3.0.0-black)](CHANGELOG.md)
 [![license](https://img.shields.io/badge/license-MIT-black)](LICENSE)
 [![deps](https://img.shields.io/badge/dependencies-0-black)](#proof-not-promises)
-[![tests](https://img.shields.io/badge/tests-138_passing-black)](gold/tests)
+[![tests](https://img.shields.io/badge/tests-139_passing-black)](gold/tests)
 [![gates](https://img.shields.io/badge/suite_checks-474%2F474-black)](scripts/check_suite.py)
 [![routing](https://img.shields.io/badge/routing_recall-1.0-black)](scripts/route_eval.py)
 
@@ -156,7 +156,8 @@ flowchart LR
 1. **Refine.** `prompt-forge` turns your words into a precise brief and asks only what it must, each question with a recommended answer.
 2. **Route.** `scripts/route.py` picks the scope and prints the exact files to load. It is deterministic Python, not a guess.
 3. **Run.** The chosen specialists work in waves. Each one writes a short JSON report.
-4. **Gate.** Reports are merged. Any open S1 or S2 finding (data loss, security hole, broken core flow) blocks the next step. After three failed fix loops it stops and asks you.
+4. **Gate.** Reports are merged. Any open S1 or S2 finding (data loss, security hole, broken core flow) blocks the next step.
+5. **Ask, do not guess.** When something fails, OFA fixes it on its own only if there is exactly one safe fix. Otherwise it stops and asks you one question with 2 to 4 options, the recommended one first. Deleting data, spending money, adding a dependency or skipping a test always needs your yes. A gate you choose to skip is listed as a risk at delivery.
 
 ### Whole pipeline or one pipe
 
@@ -377,7 +378,7 @@ Full specs: [`agents/`](agents). Dispatch rules: [`agents/README.md`](agents/REA
 Run these on your own checkout. Every number on this page comes from them.
 
 ```bash
-python3 -m unittest discover -s gold/tests   # 138 tests
+python3 -m unittest discover -s gold/tests   # 139 tests
 python3 scripts/check_suite.py               # 474/474 consistency checks
 python3 scripts/route_eval.py                # 42 prompts: routing recall 1.0, wrong loads 0
 python3 scripts/slop_scan.py scripts         # OFA scans its own code: 0 errors
