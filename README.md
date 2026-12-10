@@ -126,7 +126,7 @@ Start with `/ofa-go`. The rest are there when you want one stage on its own:
 | Goal | Command |
 |---|---|
 | idea to product | `/ofa-go`, `/ofa-start`, `/ofa-hack` |
-| plan and build | `/ofa-plan`, `/ofa-build`, `/ofa-gan`, `/ofa-council`, `/ofa-diagram`, `/ofa-doc` |
+| plan and build | `/ofa-grill`, `/ofa-spec`, `/ofa-tdd`, `/ofa-debug`, `/ofa-review`, `/ofa-doubt`, `/ofa-plan`, `/ofa-build`, `/ofa-gan`, `/ofa-council`, `/ofa-diagram`, `/ofa-doc` |
 | design | `/ofa-design-3`, `/ofa-slop`, `/ofa-unslop`, `/ofa-palette`, `/ofa-jury`, `/ofa-scaffold` |
 | test and harden | `/ofa-swarm`, `/ofa-verify`, `/ofa-harden`, `/ofa-security-jury`, `/ofa-qa-jury`, `/ofa-redteam` |
 | ship and run | `/ofa-ship`, `/ofa-runbook`, `/ofa-watchdog`, `/ofa-rollback`, `/ofa-incident` |
@@ -151,4 +151,4 @@ CI runs `scripts/lint_text.py` (no emojis, no em dashes), `scripts/check_suite.p
 
 ## License and credits
 
-MIT. Built by [Mayuresh Khamkar](https://github.com/mayureshkhamkar16-arch). Ideas credited in `references/59-design-layer.md` and the [CHANGELOG](CHANGELOG.md): impeccable, taste-skill, frontend-design, emilkowalski/skills, vercel-labs/web-interface-guidelines, ui-ux-pro-max, caveman, ponytail, headroom, claude-mem, superpowers, trailofbits skills, Claude-BugHunter, obsidian-skills, last30days-skill. mattpocock/skills, addyosmani/agent-skills, andrej-karpathy-skills, rtk, rea, agent-reach, system-design-primer, the-book-of-secret-knowledge, public-apis, awesome-design-md. Copyleft and share-alike sources were used for ideas only, never text.
+MIT. Built by [Mayuresh Khamkar](https://github.com/mayureshkhamkar16-arch). Ideas credited in `references/59-design-layer.md` and the [CHANGELOG](CHANGELOG.md): impeccable, taste-skill, frontend-design, emilkowalski/skills, vercel-labs/web-interface-guidelines, ui-ux-pro-max, caveman, ponytail, headroom, claude-mem, superpowers, trailofbits skills, Claude-BugHunter, obsidian-skills, last30days-skill. mattpocock/skills, addyosmani/agent-skills, andrej-karpathy-skills, rtk, rea, agent-reach, system-design-primer, the-book-of-secret-knowledge, public-apis, awesome-design-md. Copyleft and share-alike sources were used for ideas only, never text. MIT ports and their license texts: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

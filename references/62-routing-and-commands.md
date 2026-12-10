@@ -133,6 +133,12 @@ Install with `python3 scripts/install_commands.py` (user-level) or add `--projec
 - `/ofa-seo-gap <yours> <competitors>` - keyword and competitor gap
 - `/ofa-update` - self-update check and verified patch loop (reference 61)
 - `/ofa-squeeze <file|detect|plan>` - compress tool output, detect installed token savers (reference 56)
+- `/ofa-grill <plan>` - relentless interview until every decision is settled (agent grill-me)
+- `/ofa-spec <spec>` - implement a spec ticket by ticket on one integration branch (spec-writer, ticket-slicer, spec-runner)
+- `/ofa-tdd <feature>` - red to green, one test at a time through public interfaces (tdd-loop)
+- `/ofa-debug <bug>` - feedback loop first, then reproduce, hypothesise, fix with a regression test (debug-loop)
+- `/ofa-review [since]` - two-axis review: standards and spec, side by side (two-pass-review)
+- `/ofa-doubt <decision>` - fresh-context adversarial review of one decision, max 3 cycles (doubt-reviewer)
 - `/ofa-only <topic>` - narrow load, only the references and agents a topic needs
 - `/ofa-live <topic>` - last-30-days research, cited brief
 - `/ofa-unslop <path>` - audit a UI for AI aesthetics; fix in ten ordered passes
