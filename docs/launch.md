@@ -29,7 +29,7 @@ First run on its own repo: it found a real swallowed exception and a duplicated 
 
 6/ Hackathon mode. `/ofa-hack <idea>` timeboxes the whole pipeline to 48 hours: demo path first, wow moment second, pitch at the end.
 
-7/ Proof you can run: 125 tests, 366/366 suite checks, routing recall 1.0. Markdown plus the Python standard library. Works in Claude Code, Codex, Gemini CLI, Cursor and more.
+7/ Proof you can run: 138 tests, 474/474 suite checks, routing recall 1.0. Markdown plus the Python standard library. Works in Claude Code, Codex, Gemini CLI, Cursor and more.
 
 github.com/mayureshkhamkar16-arch/one-for-all
 

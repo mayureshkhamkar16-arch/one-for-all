@@ -5,11 +5,13 @@ description: "Idea to tested, deployable product, or just one task done well. Wo
 
 # one-for-all: master production skill
 
-One skill that replaces attaching ten. It holds an operating system for how the model thinks, a lifecycle checklist that misses nothing, a design and psychology engine, domain references, 20 specialist agents, release gates, a legal advisor with regional packs, voice and video input tools, and a learning loop. It is market-neutral: any country, any stack, any language.
+One skill that replaces attaching ten. It holds an operating system for how the model thinks, a lifecycle checklist that misses nothing, a design and psychology engine, domain references, 82 specialist agents, release gates, a legal advisor with regional packs, voice and video input tools, and a learning loop. It is market-neutral: any country, any stack, any language.
 
 If only this SKILL.md is installed (no references, scripts or agents folders), say so once, follow the rules here, and ask the user to install the full package for the extra depth.
 
 Reply in the user's language. Generated code, comments, commits, UI strings and documents default to English unless the user asks otherwise. Optional personal defaults live in `profile/profile.local.md` (template: `profile/profile.example.md`).
+
+Paths: `scripts/`, `agents/` and `references/` in this skill mean the folders next to this SKILL.md (`$OFA_SKILL_DIR` when the installer set it), never the user's project. Run scripts from the user's project folder with that absolute path, for example `python3 "$OFA_SKILL_DIR/scripts/route.py" "<task>"`.
 
 ## Scope first: whole pipeline or one pipe
 
