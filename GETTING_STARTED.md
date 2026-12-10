@@ -37,7 +37,7 @@ Pick the verb:
 
 ## 4. "Just chat"
 
-Say what you want in plain English (or Hinglish). OFA routes to the right agents without a verb.
+Say what you want in plain words, in any language. OFA refines it to English and routes to the right agents without a verb.
 
 ## Common commands (install once, use forever)
 

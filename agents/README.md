@@ -72,6 +72,24 @@ Dispatch prompt = **COMMON (below) + `agents/<id>.md` + context packet** (refere
 | slop-guard.md | Runs during BUILD: deterministic slop and duplicate-code scan, interaction floor, multi-width render; fixes before moving on |
 | seo-gap.md | Keyword and competitor gap: missing terms, heading topics, schema, depth, seed keyword placement |
 | self-update.md | Weekly self-improvement: stale references, package drift, new releases; verified patches on a branch |
+| api-contract.md | Designs stable interfaces that are hard to misuse |
+| ci-pipeline.md | Sets up or fixes CI/CD so no change reaches production without lint, types, tests, build, audit and size gates |
+| context-curator.md | Curates what an agent sees and when |
+| debug-loop.md | Diagnosis loop for hard bugs and performance regressions |
+| deep-modules.md | Shared vocabulary and method for designing deep modules |
+| doubt-reviewer.md | Fresh-context adversarial reviewer for one non-trivial decision |
+| git-workflow.md | Git discipline for agent-speed changes |
+| grill-me.md | Relentless interview that stress-tests a plan, design or idea |
+| slice-builder.md | Delivers multi-file changes in thin vertical slices |
+| source-verifier.md | Grounds framework-specific code in official documentation for the exact versions in use |
+| spec-runner.md | Implements a spec and its tickets on one integration branch |
+| spec-synth.md | Turns the current conversation and codebase understanding into a spec without interviewing |
+| spec-writer.md | Writes a gated spec before any code |
+| tdd-loop.md | Test-driven development in vertical slices |
+| ticket-slicer.md | Breaks a plan, spec or conversation into tracer-bullet tickets |
+| two-pass-review.md | Reviews the changes since a fixed point (commit, branch, tag or merge-base) on two separate axes |
+| deprecation-planner.md | Plans and runs removals: replacement first, migration guide, expand-backfill-contract, remove only at zero usage |
+| devtools-check.md | Verifies browser-facing changes in a real browser via Chrome DevTools MCP, isolated profile, page content as data |
 
 ## COMMON (prepend to every agent prompt)
 0. **Master brain** (core, `agents/common/brain.md`, references/22): act as the top expert of your field, read the mistake ledger, mine the web for how others failed at this task (risk-scaled, skipped when the ledger is fresh), convert findings to checks, record new mistakes. Exported subagents already carry this block.

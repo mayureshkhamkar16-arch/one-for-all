@@ -1,0 +1,118 @@
+# Third-party notices
+
+one-for-all includes material adapted from the MIT-licensed projects below. Each section lists the source, its license, the copyright line as it appears in the source, and the files in this repository derived from it. The full license text follows each section, copied from the source.
+
+## mattpocock/skills
+
+- Source: https://github.com/mattpocock/skills
+- License: MIT (LICENSE file in the repository)
+- Copyright line: see the license text below
+- Derived files:
+  - agents/grill-me.md (skills/productivity/grill-me/SKILL.md, skills/productivity/grilling/SKILL.md)
+  - agents/tdd-loop.md (skills/engineering/tdd/SKILL.md, tests.md, mocking.md)
+  - agents/debug-loop.md (skills/engineering/diagnosing-bugs/SKILL.md)
+  - agents/spec-runner.md (skills/engineering/implement-spec/SKILL.md, skills/engineering/implement/SKILL.md)
+  - agents/two-pass-review.md (skills/engineering/code-review/SKILL.md)
+  - agents/spec-synth.md (skills/engineering/to-spec/SKILL.md)
+  - agents/ticket-slicer.md (skills/engineering/to-tickets/SKILL.md)
+  - agents/deep-modules.md (skills/engineering/codebase-design/SKILL.md, DEEPENING.md, DESIGN-IT-TWICE.md)
+  - commands/ofa-grill.md, commands/ofa-tdd.md, commands/ofa-debug.md, commands/ofa-spec.md, commands/ofa-review.md
+
+```
+MIT License
+
+Copyright (c) 2026 Matt Pocock
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
+## addyosmani/agent-skills
+
+- Source: https://github.com/addyosmani/agent-skills
+- License: MIT (LICENSE file in the repository)
+- Copyright line: see the license text below
+- Derived files:
+  - agents/spec-writer.md (skills/spec-driven-development/SKILL.md)
+  - agents/slice-builder.md (skills/incremental-implementation/SKILL.md)
+  - agents/doubt-reviewer.md (skills/doubt-driven-development/SKILL.md)
+  - agents/source-verifier.md (skills/source-driven-development/SKILL.md)
+  - agents/context-curator.md (skills/context-engineering/SKILL.md)
+  - agents/git-workflow.md (skills/git-workflow-and-versioning/SKILL.md)
+  - agents/ci-pipeline.md (skills/ci-cd-and-automation/SKILL.md)
+  - agents/api-contract.md (skills/api-and-interface-design/SKILL.md)
+  - agents/deprecation-planner.md (skills/deprecation-and-migration/SKILL.md)
+  - agents/devtools-check.md (skills/browser-testing-with-devtools/SKILL.md)
+  - references/63-checklists.md (references/definition-of-done.md, testing-patterns.md, security-checklist.md, performance-checklist.md, accessibility-checklist.md, observability-checklist.md, orchestration-patterns.md)
+  - commands/ofa-doubt.md
+
+```
+MIT License
+
+Copyright (c) 2025 Addy Osmani
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
+## multica-ai/andrej-karpathy-skills
+
+- Source: https://github.com/multica-ai/andrej-karpathy-skills
+- License: MIT, as declared in the repository's README.md ("## License" section) and in .claude-plugin/plugin.json ("license": "MIT"). The repository ships no LICENSE file and states no copyright year or holder line.
+- Copyright line: none in the source. The plugin author named in .claude-plugin/plugin.json is "forrestchang"; it is used below as the holder.
+- Derived files:
+  - references/64-karpathy-principles.md (CLAUDE.md)
+
+```
+MIT License
+
+Copyright (c) forrestchang
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```

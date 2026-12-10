@@ -1,6 +1,6 @@
 ---
 name: "motion-design-pro"
-description: "Elite motion graphics production skill - prompt-to-MP4 pipeline using Remotion (React), GSAP, Three.js, Motion Canvas, Anime.js, and FFmpeg. Zero paid tools required. Use this skill whenever the user mentions: motion graphics, motion design, animation video, kinetic typography, reel, Instagram reel, YouTube short, brand video, logo animation, stat animation, particle effects, visual effects, cinematic text, animated infographic, Remotion, Motion Canvas, GSAP animation, video render, mp4 export, screen recording reference, reference video, reference image for animation. Covers the full Higgsfield Vibe Motion-style workflow purely in code - no Higgsfield, no HigsFields, no paid AI video tools needed. Trigger even if the user just says \"bana de ek reel\" or \"motion graphics chahiye\" or pastes a reference image/video and asks to replicate it.\n"
+description: "Elite motion graphics production skill - prompt-to-MP4 pipeline using Remotion (React), GSAP, Three.js, Motion Canvas, Anime.js, and FFmpeg. Zero paid tools required. Use this skill whenever the user mentions: motion graphics, motion design, animation video, kinetic typography, reel, Instagram reel, YouTube short, brand video, logo animation, stat animation, particle effects, visual effects, cinematic text, animated infographic, Remotion, Motion Canvas, GSAP animation, video render, mp4 export, screen recording reference, reference video, reference image for animation. Covers the full Higgsfield Vibe Motion-style workflow purely in code - no Higgsfield, no HigsFields, no paid AI video tools needed. Trigger even if the user just says \"make a reel\" or \"I need motion graphics\" or pastes a reference image/video and asks to replicate it.\n"
 ---
 
 #  Motion Design Pro: Prompt → MP4 Pipeline
@@ -224,7 +224,7 @@ npx remotion render src/index.ts MyScene out/video.mp4
 
 ##  Iteration Protocol
 
-When user says "change X" or "thoda aur cinematic karo":
+When user says "change X" or "make it more cinematic":
 
 1. Identify which frames/layer they mean
 2. Make minimal diff - don't rewrite whole component

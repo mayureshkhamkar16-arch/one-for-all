@@ -170,13 +170,13 @@
       ]
     },
     {
-      "prompt": "hacker se site bachana hai rate limiting lagao",
+      "prompt": "protect my site from hackers and add rate limiting",
       "expect": [
         "security-master"
       ]
     },
     {
-      "prompt": "landing page ka design banao gen z ke liye",
+      "prompt": "design a landing page for gen z",
       "expect": [
         "design-master"
       ]
@@ -185,6 +185,83 @@
       "prompt": "set up finops and cut our aws cloud cost",
       "expect": [
         "cloud-finops-master"
+      ]
+    },
+    {
+      "prompt": "fix the navbar overflow on mobile",
+      "expect": [
+        "design-master"
+      ]
+    },
+    {
+      "prompt": "add tests to the checkout flow with tdd",
+      "expect": [
+        "tdd-loop",
+        "ecommerce-master"
+      ]
+    },
+    {
+      "prompt": "debug this flaky login test, find the root cause",
+      "expect": [
+        "debug-loop"
+      ]
+    },
+    {
+      "prompt": "grill me on my plan for a habit tracker",
+      "expect": [
+        "grill-me"
+      ],
+      "forbid": [
+        "devops-master"
+      ]
+    },
+    {
+      "prompt": "write a spec first with acceptance criteria for team invites",
+      "expect": [
+        "spec-writer"
+      ]
+    },
+    {
+      "prompt": "break the spec into tickets",
+      "expect": [
+        "ticket-slicer"
+      ]
+    },
+    {
+      "prompt": "review my pr for the payments refactor",
+      "expect": [
+        "two-pass-review"
+      ]
+    },
+    {
+      "prompt": "design the rest api with pagination and idempotency keys",
+      "expect": [
+        "api-contract",
+        "backend-data-master"
+      ]
+    },
+    {
+      "prompt": "set up github actions ci for this repo",
+      "expect": [
+        "ci-pipeline"
+      ]
+    },
+    {
+      "prompt": "deprecate the legacy v1 orders api",
+      "expect": [
+        "deprecation-planner"
+      ]
+    },
+    {
+      "prompt": "check console errors in chrome devtools on the dashboard",
+      "expect": [
+        "devtools-check"
+      ]
+    },
+    {
+      "prompt": "write a claude.md rules file for this project",
+      "expect": [
+        "context-curator"
       ]
     }
   ]

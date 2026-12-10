@@ -1,142 +1,448 @@
+<div align="center">
+
 # one-for-all
 
-**Type the idea. Get a tested, deployable product. Any language, any stack, any country.**
+### The only skill a vibe coder needs to ship a production-grade web or mobile app.
+
+From a broken prompt to deployed code, in any country and any language, with zero AI slop and a 200-persona test pass.
+
+**Learns from you. Improves itself. Beats every specialist in its box because it brings all specialists to every box.**
+
+*One skill. Every specialist. Only the ones your task needs.*
 
 [![version](https://img.shields.io/badge/version-3.0.0-black)](CHANGELOG.md)
 [![license](https://img.shields.io/badge/license-MIT-black)](LICENSE)
 [![deps](https://img.shields.io/badge/dependencies-0-black)](#proof-not-promises)
-[![tests](https://img.shields.io/badge/tests-123_passing-black)](gold/tests)
-[![gates](https://img.shields.io/badge/suite_checks-366%2F366-black)](scripts/check_suite.py)
-[![any-ai](https://img.shields.io/badge/runs_on-Claude_%7C_Codex_%7C_Gemini_%7C_Cursor_%7C_Zed_%7C_Qwen_%7C_Trae_%7C_Kiro-black)](#runs-on)
+[![tests](https://img.shields.io/badge/tests-125_passing-black)](gold/tests)
+[![gates](https://img.shields.io/badge/suite_checks-474%2F474-black)](scripts/check_suite.py)
+[![routing](https://img.shields.io/badge/routing_recall-1.0-black)](scripts/route_eval.py)
 
-English | [हिन्दी](docs/i18n/README.hi.md) | [Español](docs/i18n/README.es.md) | [Português](docs/i18n/README.pt-BR.md) | [Français](docs/i18n/README.fr.md) | [Deutsch](docs/i18n/README.de.md) | [日本語](docs/i18n/README.ja.md) | [简体中文](docs/i18n/README.zh-CN.md) | [العربية](docs/i18n/README.ar.md)
+[![any-ai](https://img.shields.io/badge/runs_on-Claude_%7C_Codex_%7C_ChatGPT_%7C_Gemini_%7C_Cursor_%7C_Zed_%7C_Qwen_%7C_Trae_%7C_Kiro-black)](#runs-on)
 
-one-for-all (OFA) is one skill that takes a project from a rough idea to a shipped product. It rewrites your prompt, researches, plans with diagrams, designs without the AI look, writes small reusable code, attacks its own output with 200 simulated users, fixes what breaks, and hands over docs. It runs on Markdown and the Python standard library. No installs, no telemetry.
+English | [Hindi](docs/i18n/README.hi.md) | [Español](docs/i18n/README.es.md) | [Português](docs/i18n/README.pt-BR.md) | [Français](docs/i18n/README.fr.md) | [Deutsch](docs/i18n/README.de.md) | [日本語](docs/i18n/README.ja.md) | [简体中文](docs/i18n/README.zh-CN.md) | [العربية](docs/i18n/README.ar.md)
 
-Example session (numbers vary by project):
+[Install](#install-in-one-line) | [Start here](#start-here) | [What it can do](#what-it-can-do) | [All 82 specialists](#all-82-specialists) | [Proof](#proof-not-promises) | [FAQ](#faq)
+
+</div>
+
+> [!IMPORTANT]
+> **Official source only:** this repository, `mayureshkhamkar16-arch/one-for-all`, and the `/plugin marketplace add` line below. Copies elsewhere may be outdated or modified.
+
+## Why it exists
+
+Ask a plain AI assistant to "build me an app" and you usually get:
+
+- a guess at what you meant, because nobody asked you anything,
+- the same purple-gradient template look as every other AI site,
+- code that works on the happy path and breaks on the first real user,
+- no tests, no security pass, no privacy policy, no deploy plan.
+
+A real product team avoids this because each part has an expert: a designer, a security engineer, a tester, a DevOps engineer, someone who reads the law. **one-for-all puts that whole team inside your AI assistant**, and a manager that wakes only the experts your task needs.
 
 ```
-you: /ofa-go mujhe ek app chahiye jisme dost bills split kar sake, UPI se
-ofa: Stage 2/9 REFINE  (replies in your language, asks 5 questions with recommended answers)
-     Refined prompt ready. Confirm? [yes]
-     Stage 4/9 PLAN     architecture + ERD + sequence diagram, file map with owners
-     Stage 6/9 BUILD    slop-guard after every write: 0 errors, 0 duplicated blocks
-     Stage 7/9 VERIFY   swarm: 200 personas, score 58 -> 96, S1 0, S2 0, p95 140ms
-     Stage 8/9 DELIVER  deploy steps, env vars, runbook, legal notes for IN
+refine -> research -> plan -> design -> build -> verify -> deliver -> learn
 ```
 
-## Install (one line)
+> Ask once. Get the whole team. Pay only for the experts you use.
 
-Inside Claude Code:
+| What is inside | Count | What it gives you |
+|---|---:|---|
+| Specialist agents | 82 | an expert playbook for each field: design, backend, mobile, security, testing, SEO, legal, DevOps and more |
+| Slash commands | 76 | one command per stage when you want a single step |
+| Reference packs | 88 | 68 deep references plus 20 domain packs, loaded only on demand |
+| Expert juries | 9 | design, code review, security, QA, legal, product, pricing, UX research, launch |
+| Release gates | 14 | checks a build must pass before it ships |
+| Test personas | 200 | simulated users who attack your app before real users do |
+| Legal coverage | 37+ | jurisdictions with privacy, terms and consent guidance |
+| Dependencies | 0 | Markdown plus the Python standard library |
+
+## Before and after
+
+| | Plain AI assistant | With one-for-all |
+|---|---|---|
+| Your prompt | taken literally, gaps guessed | refined into a brief; you confirm it first |
+| Design | template look | one deliberate direction, checked by a deterministic AI-slop scanner |
+| Code | new code every time | reuse first; a duplicate-code detector forces it |
+| Testing | "it runs on my machine" | tests first for money, auth and data, then 200 simulated users |
+| Security | whatever the model remembers | threat model, OWASP checks, injection probes, rate limits |
+| Shipping | "deploy it somewhere" | deploy steps, env vars, runbook, rollback |
+| Legal | nothing | privacy policy, terms and consent guidance for your country |
+| Next session | starts from zero | the project brain remembers your decisions and preferences |
+
+## Install in one line
+
+Pick one path only. Installing the same skill twice by different methods loads it twice.
+
+**Claude Code (recommended)**
 
 ```
 /plugin marketplace add mayureshkhamkar16-arch/one-for-all
 /plugin install one-for-all@one-for-all
 ```
 
-Mac or Linux terminal:
+**Mac or Linux terminal**
 
 ```bash
 curl -sSL https://raw.githubusercontent.com/mayureshkhamkar16-arch/one-for-all/main/quick-install.sh | bash
 ```
 
-Windows PowerShell:
+**Windows PowerShell**
 
 ```powershell
 iwr -useb https://raw.githubusercontent.com/mayureshkhamkar16-arch/one-for-all/main/install.ps1 | iex
 ```
 
-Then type `/ofa-go <your idea>`. That is the whole interface. No coding knowledge needed: write it broken, write it in Hindi, paste a voice-note transcript.
-
-## The pipeline
-
-Every capability sits in one gated pipeline (`scripts/pipeline.py`). A stage cannot be skipped by accident: `pipeline.py done` checks the gate and refuses to advance.
-
-| # | Stage | What happens | Gate |
-|---|---|---|---|
-| 1 | Intake | any language, voice or video becomes text | |
-| 2 | Refine | broken prompt becomes a precise brief; you confirm it | `.ofa/brief.md` |
-| 3 | Research | competitors, live trends, keyword gap, legal pre-check | dated sources |
-| 4 | Plan | architecture, data model, UML and C4, file map, plan attacked by a critic | `.ofa/plan.md` approved |
-| 5 | Design | one direction, real font pair, palette, checked against the AI-tell list | `DESIGN.md` approved |
-| 6 | Build | tests first for money, auth and data; reuse before writing; slop-guard after every write | zero slop errors |
-| 7 | Verify | 14 release gates plus the 200-persona swarm, auto-fix loop | no open S1 or S2 |
-| 8 | Deliver | deploy, env vars, runbook, handover docs, legal guidance | README and runbook |
-| 9 | Learn | decisions and mistakes saved to the project brain | retro note |
-
-## What is new in 3.0
-
-| Capability | Command | Engine |
-|---|---|---|
-| 200-persona test swarm: customers, accessibility users, mobile on 3G, RTL and CJK readers, QA testers, bug bounty hunters, pentesters, load bots, chaos agents. Security headers, exposed files, CORS, XSS, SQLi, SSTI, traversal, CRLF, open redirect, rate limits, load p50/p95/p99, perf, a11y, SEO, i18n, broken links. Scored report, fix queue, auto-fix, re-run. | `/ofa-swarm` | `scripts/swarm.py` |
-| Deterministic slop gate for UI and code: AI-tell gradients, gradient headlines, eyebrow spam, shadow-card grids, hype copy, blocked zoom or paste, removed focus rings, `transition: all`, swallowed errors, hardcoded secrets, pass-through wrappers, commented-out code, and a copy-paste detector that forces reuse. | `/ofa-slop` | `scripts/slop_scan.py` |
-| One project brain: an Obsidian-ready vault with a code import graph, every OFA store linked, and the preferences you state remembered across sessions. Layered so a session loads 30 lines, not your whole history. | `/ofa-brain` | `scripts/brain.py` |
-| Token economy: tool output is squeezed before the model reads it (errors and security lines kept verbatim); deliverables are never compressed. Detects caveman, ponytail, i-have-adhd and headroom and falls back to bundled styles. | `/ofa-squeeze` | `scripts/token_saver.py` |
-| Hackathon mode: the pipeline timeboxed to the event (48h default), demo path first, cheap models for grunt work, pitch at the end. | `/ofa-hack` | `scripts/pipeline.py` |
-| Keyword and competitor gap from live pages: missing terms, heading topics, schema types, depth, seed keyword placement, FAQ for AI answers. | `/ofa-seo-gap` | `scripts/seo_gap.py` |
-| Self-update: flags stale references by class age, package majors that moved, and new OFA releases; the agent verifies with dated sources before patching. | `/ofa-update` | `scripts/self_update.py` |
-| Combined design layer: ideas from impeccable, taste-skill, frontend-design, Emil Kowalski's motion rules and the Vercel interface guidelines, rewritten into one pipeline with credit. | | `references/59-design-layer.md` |
-
-Everything from 2.x stays: auto-router, 65 agents, 9 juries, GAN plan review, multi-model council, DSA coach, 14 UML types plus C4, ERD, DFD, BPMN, 12 professional document templates, legal guidance for 37+ jurisdictions, receipts audit trail, rollback, offline mode.
-
-## Proof, not promises
-
-Run these on your checkout. Every number below comes from them.
+Check that it works:
 
 ```bash
-python3 -m unittest discover -s gold/tests   # 123 tests
-python3 scripts/check_suite.py               # 366/366 consistency checks
-python3 scripts/route_eval.py                # routing recall 1.0, wrong loads 0
-python3 scripts/slop_scan.py scripts         # OFA scans itself: 0 errors
+python3 scripts/route.py "build me a landing page"
 ```
 
-- The swarm test starts a deliberately vulnerable local server and must find the planted `.env`, reflected XSS, missing headers, version leak, unlabeled fields and missing rate limit, or CI fails.
-- On its first run against OFA itself, the slop scanner found a real swallowed exception and a duplicated parser across two scripts. Both were fixed in this release.
-- Zero dependencies: Markdown plus the Python standard library. The Node CLI (`npx one-for-all-suite`) is a thin shim over the same scripts.
+You should see `SCOPE:`, `LOAD:` and `MODE:` lines. Any other AI (ChatGPT, Gemini, Cursor, Zed, a local model): see [Runs on](#runs-on).
 
-## How it fits with other skills
+<details>
+<summary><b>Advanced install options</b></summary>
 
-OFA is the pipeline; other skills can plug into it. If you already use caveman, ponytail, i-have-adhd, headroom, impeccable or the official GSAP skills, OFA detects them and uses them. Without them, its bundled versions take over. Nothing requires a second install.
-
-## Runs on
-
-| AI runtime | How to load |
-|---|---|
-| Claude Code | plugin marketplace (above) or `./install.sh --project .` |
-| Codex (OpenAI) | copy `dist/codex-agents/*.toml` into `.codex/agents/`; `AGENTS.md` tells Codex to delegate |
-| Gemini CLI, Cursor, Zed, Trae, Qwen, Kiro | adapter folders with a README each |
-| anything else | paste `SKILL.md` into the system prompt; the brain is plain Markdown |
-
-## All commands
-
-Start with `/ofa-go`. The rest are there when you want one stage on its own:
+From a clone of this repository:
 
 | Goal | Command |
 |---|---|
-| idea to product | `/ofa-go`, `/ofa-start`, `/ofa-hack` |
-| plan and build | `/ofa-plan`, `/ofa-build`, `/ofa-gan`, `/ofa-council`, `/ofa-diagram`, `/ofa-doc` |
-| design | `/ofa-design-3`, `/ofa-slop`, `/ofa-unslop`, `/ofa-palette`, `/ofa-jury`, `/ofa-scaffold` |
-| test and harden | `/ofa-swarm`, `/ofa-verify`, `/ofa-harden`, `/ofa-security-jury`, `/ofa-qa-jury`, `/ofa-redteam` |
-| ship and run | `/ofa-ship`, `/ofa-runbook`, `/ofa-watchdog`, `/ofa-rollback`, `/ofa-incident` |
-| growth and research | `/ofa-seo-gap`, `/ofa-live`, `/ofa-radar`, `/ofa-reverse`, `/ofa-streams` |
-| legal | `/ofa-legal`, `/ofa-legal-jury`, `/ofa-legal-alerts` |
-| memory and tokens | `/ofa-brain`, `/ofa-memory`, `/ofa-squeeze`, `/ofa-only`, `/ofa-update` |
+| Preview every file it would write, touch nothing | `./install.sh --dry-run` |
+| Install into this project only (`./.claude/`) | `./install.sh --project` |
+| Commands only, no hooks | `./install.sh --no-hooks` |
+| Minimal hooks (guard and session resume) | `./install.sh --minimal` |
+| Diagnose Python, paths and permissions | `./install.sh --doctor` |
+| Remove everything it installed | `./install.sh --uninstall` |
 
-Full list: `commands/`. Full behavior: `SKILL.md`.
+The installer backs up `settings.json` before any write and is safe to run twice. Full guide: [INSTALL.md](INSTALL.md).
+
+</details>
+
+## Start here
+
+Type what you want in plain words, in any language. Or use the command in the second column.
+
+| I want to... | Type | Who gets woken up |
+|---|---|---|
+| build a whole app from an idea | `/ofa-go <idea>` | the full 9-stage pipeline |
+| build it in a 48-hour hackathon | `/ofa-hack <idea>` | the same pipeline, timeboxed, demo first |
+| find the holes in my plan | `/ofa-grill` | `grill-me` |
+| write a spec, then tickets | `/ofa-spec` | `spec-writer`, `ticket-slicer`, `spec-runner` |
+| build a feature test-first | `/ofa-tdd` | `tdd-loop` |
+| fix a bug I cannot find | `/ofa-debug` | `debug-loop` |
+| review my changes | `/ofa-review` | `two-pass-review` |
+| make my UI stop looking AI-made | `/ofa-slop`, `/ofa-unslop` | `slop-guard`, `unslop`, `design-master` |
+| attack my app before users do | `/ofa-swarm` | `test-swarm` |
+| secure a site that was hacked | "my site got hacked" | `security-master` first, then DevOps and legal |
+| rank on Google and AI search | `/ofa-seo-gap` | `seo-gap`, `seo-playbook` |
+| get a privacy policy | `/ofa-legal` | `legal-compliance` |
+| ship it | `/ofa-ship` | `devops-master`, `ci-pipeline` |
+
+No coding knowledge is needed for `/ofa-go`. Write it messy, write it in your language, or paste a voice-note transcript.
+
+## How it works
+
+```mermaid
+flowchart LR
+    A[Your request, any language] --> B[prompt-forge: clear brief]
+    B --> C{Router: whole product or one task?}
+    C -- whole product --> D[PIPELINE: 9 gated stages]
+    C -- one task --> E[PIECE: only the files that task needs]
+    D --> F[Gates: tests, security, slop scan, swarm]
+    E --> F
+    F --> G[Report, fixes, docs]
+```
+
+1. **Refine.** `prompt-forge` turns your words into a precise brief and asks only what it must, each question with a recommended answer.
+2. **Route.** `scripts/route.py` picks the scope and prints the exact files to load. It is deterministic Python, not a guess.
+3. **Run.** The chosen specialists work in waves. Each one writes a short JSON report.
+4. **Gate.** Reports are merged. Any open S1 or S2 finding (data loss, security hole, broken core flow) blocks the next step. After three failed fix loops it stops and asks you.
+
+### Whole pipeline or one pipe
+
+```
+$ python3 scripts/route.py "build me a food delivery mobile app"
+SCOPE: PIPELINE  (run the staged pipeline; load each stage's files when it starts)
+
+$ python3 scripts/route.py "write a privacy policy for india"
+SCOPE: PIECE  (load only the files below, nothing else)
+LOAD: agents/legal-compliance.md, references/09-legal-compliance.md, agents/security-master.md
+```
+
+The core `SKILL.md` is 177 lines. A single task usually loads 2 to 6 more files. Nothing else enters the context.
+
+### The 9 stages
+
+| # | Stage | What happens | Gate to pass |
+|---|---|---|---|
+| 1 | Intake | any language, voice or video becomes text | |
+| 2 | Refine | a messy prompt becomes a precise brief; you confirm it | `.ofa/brief.md` |
+| 3 | Research | competitors, live trends, keyword gap, legal pre-check | dated sources |
+| 4 | Plan | architecture, data model, UML and C4, file map; a critic attacks the plan | `.ofa/plan.md` approved |
+| 5 | Design | one direction, a real font pair and palette, design and color psychology, checked against the AI-look list | `DESIGN.md` approved |
+| 6 | Build | tests first for money, auth and data; reuse before writing; slop scan after every write | zero slop errors |
+| 7 | Verify | 14 release gates plus the 200-persona swarm, auto-fix loop | no open S1 or S2 |
+| 8 | Deliver | deploy steps, env vars, runbook, handover docs, legal guidance | README and runbook |
+| 9 | Learn | decisions and mistakes saved to the project brain | retro note |
+
+`scripts/pipeline.py done` checks each gate and refuses to move on when it fails.
+
+## What it can do
+
+| Area | What you get | Start with |
+|---|---|---|
+| Plan and spec | an interview that finds holes in your plan, a gated spec with success criteria, tracer-bullet tickets, a GAN-style plan critic, a multi-model council, UML, C4, ERD, DFD and BPMN diagrams | `/ofa-grill`, `/ofa-spec`, `/ofa-plan` |
+| Build | thin vertical slices, test-driven development, deep-module design, stable API contracts, a feedback-loop debugger, code checked against the official docs for your versions | `/ofa-build`, `/ofa-tdd`, `/ofa-debug` |
+| Review | a two-axis review (your standards, and "does it do what was asked"), a fresh-context doubt reviewer, a code review jury | `/ofa-review`, `/ofa-doubt` |
+| Design | one strong direction instead of a template, design and color psychology, font pairing, a deterministic AI-slop scanner, a 10-persona design jury, screenshot to scaffold, scroll and motion | `/ofa-design-3`, `/ofa-palette`, `/ofa-slop` |
+| Test and security | 200 simulated users: customers, screen-reader users, phones on 3G, RTL readers, pentesters, bug bounty hunters, load bots, chaos agents. Headers, XSS, SQLi, SSTI, CORS, rate limits, p95 latency, accessibility, SEO, i18n. Scored report, fix queue, auto-fix, re-run | `/ofa-swarm`, `/ofa-harden` |
+| Ship and run | CI/CD with quality gates, deploy steps, runbooks, uptime watchdog, rollback, incident mode (containment first), safe database migrations | `/ofa-ship`, `/ofa-incident` |
+| Grow | technical and on-page SEO, schema, keyword and competitor gap from live pages, answers for AI search, launch copy, pricing and product juries | `/ofa-seo-gap`, `/ofa-brag` |
+| Research | last-30-days research with cited sources, competitor radar, reverse engineering of a public site's stack | `/ofa-live`, `/ofa-reverse` |
+| Legal | privacy policy, terms, cookie and consent guidance for 37+ jurisdictions, a legal jury, law-change alerts | `/ofa-legal` |
+| Memory and tokens | a project brain (Obsidian-ready vault plus code graph) that learns your preferences; tool output squeezed before the model reads it, with the full text saved to disk | `/ofa-brain`, `/ofa-squeeze` |
+| Self-improvement | flags stale references and outdated packages, then patches them on a branch after checking dated sources | `/ofa-update` |
+
+All 76 commands: [`commands/`](commands).
+
+## All 82 specialists
+
+Click a group to open it. The router picks from this list; you never load all of them.
+
+<details>
+<summary><b>Core and memory</b> (9)</summary>
+
+| Specialist | What it does |
+|---|---|
+| `orchestrator` | Runs the pipeline: routes the request, dispatches specialists in waves, merges reports, enforces gates |
+| `model-router` | Classifies each subtask by class (XL, L, M, S) using the table in reference 25 and prints the recommended model id... |
+| `project-memory` | Learns THIS specific project over time |
+| `project-brain` | Keeps one Obsidian-ready brain per project in .ofa/brain that links the memory vault, project memory, mistakes,... |
+| `context-curator` | Curates what an agent sees and when |
+| `offline-mode` | Switches OFA into air-gapped mode so no stage, no agent, and no script reaches the public network |
+| `self-update` | Weekly self-improvement loop for OFA itself |
+| `integrations` | Native integrations with GitHub, Slack, Linear, and Notion so OFA can read and write issues, PRs, messages, and docs... |
+| `mcp-server` | Exposes OFA's routing, plan, jury, lint, and bench capabilities as an MCP server so Cursor, Claude Desktop, VS Code,... |
+
+</details>
+
+<details>
+<summary><b>Plan and spec</b> (12)</summary>
+
+| Specialist | What it does |
+|---|---|
+| `prompt-forge` | Master prompt-engineering agent |
+| `brief-diff` | Before OFA builds, brief-diff produces THREE interpretations of the user's prompt as actual diffs (or plan deltas or... |
+| `grill-me` | Relentless interview that stress-tests a plan, design or idea |
+| `spec-writer` | Writes a gated spec before any code |
+| `spec-synth` | Turns the current conversation and codebase understanding into a spec without interviewing |
+| `ticket-slicer` | Breaks a plan, spec or conversation into tracer-bullet tickets |
+| `plan-generator` | Writes AG2 plans |
+| `plan-critic` | Adversarial reviewer of AG2 plans |
+| `plan-evaluator` | Scores an AG2 plan on a fixed rubric after plan-critic has signed off |
+| `council` | Multi-model consensus for high-stakes calls (architecture choice, legal interpretation, launch go/no-go, model-swap... |
+| `diagram-maker` | Picks the right diagram for the question, drafts Mermaid (default), PlantUML, or D2 source, validates the source... |
+| `docs-master` | Master technical-documentation agent |
+
+</details>
+
+<details>
+<summary><b>Build</b> (16)</summary>
+
+| Specialist | What it does |
+|---|---|
+| `backend-data-master` | Master backend and database agent |
+| `ecommerce-master` | Master e-commerce agent (deep India playbook plus global payments and tax) |
+| `mobile-master` | Master mobile engineer |
+| `ai-engineering-master` | Master AI engineer |
+| `hardware-master` | Master hardware and firmware engineer |
+| `api-contract` | Designs stable interfaces that are hard to misuse |
+| `deep-modules` | Shared vocabulary and method for designing deep modules |
+| `slice-builder` | Delivers multi-file changes in thin vertical slices: implement the smallest complete piece, test, verify, commit, repeat |
+| `tdd-loop` | Test-driven development in vertical slices |
+| `spec-runner` | Implements a spec and its tickets on one integration branch |
+| `debug-loop` | Diagnosis loop for hard bugs and performance regressions |
+| `build-error-resolver` | Detects the project's stack, parses the first failing command (compile, lint, type-check, test, build, deploy),... |
+| `source-verifier` | Grounds framework-specific code in official documentation for the exact versions in use |
+| `deprecation-planner` | Plans and runs removals |
+| `migration-safety` | Reviews database migrations before they run in production |
+| `dsa-coach` | Picks and justifies the data structure and algorithm before code is written |
+
+</details>
+
+<details>
+<summary><b>Understand existing code</b> (3)</summary>
+
+| Specialist | What it does |
+|---|---|
+| `archify` | Produces a clickable architecture diagram of the codebase as Mermaid (default) or D2 |
+| `understand-anything` | Maps a codebase as a knowledge graph in Markdown |
+| `reverse-engineer` | Points at any live site or app URL and reports the likely stack, data model, infra, and hero patterns |
+
+</details>
+
+<details>
+<summary><b>Design</b> (11)</summary>
+
+| Specialist | What it does |
+|---|---|
+| `design-master` | Master UI/UX and visual-design-system agent |
+| `design-critic` | Adversarial design reviewer |
+| `design-jury` | A 10-persona voting council for design |
+| `unslop` | Audits a UI for generic AI aesthetics (purple gradients, centered everything, lorem ipsum, 20-tile icon grids, stock... |
+| `slop-guard` | Runs during BUILD, not after it |
+| `lenisap-bits` | Master web-motion agent for GSAP, ScrollTrigger, Lenis smooth scroll, React Bits and Three.js/R3F effects |
+| `motion-master` | Master motion-graphics video agent |
+| `creative-studio` | Master art-director agent for static creatives (Instagram/LinkedIn/Facebook/WhatsApp posts, carousels, stories,... |
+| `figma-export` | Converts generated HTML (with Tailwind classes) to a Figma file via Figma's JSON import format or a plugin-friendly... |
+| `scaffold-from-screenshot` | Reads a screenshot (PNG/JPEG/WebP) and produces a semantic HTML + Tailwind scaffold or a React component that... |
+| `visual-receipts` | Attaches a PNG screenshot to every design, landing-page, or scaffold receipt so the audit trail shows what shipped,... |
+
+</details>
+
+<details>
+<summary><b>Review and test</b> (9)</summary>
+
+| Specialist | What it does |
+|---|---|
+| `two-pass-review` | Reviews the changes since a fixed point (commit, branch, tag or merge-base) on two separate axes |
+| `doubt-reviewer` | Fresh-context adversarial reviewer for one non-trivial decision |
+| `code-review-jury` | 6-persona code review council |
+| `red-team-self` | Before OFA ships its own output (plan, code, design, launch asset), red-team-self attacks it |
+| `qa-perf-a11y-master` | Master QA/performance/accessibility/device-compatibility agent |
+| `qa-jury` | 6-fake-customer council that tests a LIVE website or deployed app for bugs, broken flows, perf regressions, and friction |
+| `test-swarm` | Runs 200 simulated personas (customers, power users, accessibility users, mobile and locale users, QA testers, bug... |
+| `devtools-check` | Verifies browser-facing changes in a real browser through the Chrome DevTools MCP server |
+| `benchmark-suite` | Runs OFA's self-measurement scripts and reports deterministic numbers (routing speed, agent plan size, context... |
+
+</details>
+
+<details>
+<summary><b>Security and legal</b> (5)</summary>
+
+| Specialist | What it does |
+|---|---|
+| `security-master` | Master application-security agent |
+| `security-jury` | 8-persona security review council |
+| `legal-compliance` | Global legal and compliance advisor for websites, apps, stores and AI features |
+| `legal-jury` | 10-jurisdiction legal review council |
+| `legal-change-alerts` | Watches public legal registers for the jurisdictions the project ships in (DPDP amendments, GDPR guidelines, FTC... |
+
+</details>
+
+<details>
+<summary><b>Ship and run</b> (7)</summary>
+
+| Specialist | What it does |
+|---|---|
+| `devops-master` | Master DevOps agent |
+| `ci-pipeline` | Sets up or fixes CI/CD so no change reaches production without lint, types, tests, build, audit and size gates |
+| `git-workflow` | Git discipline for agent-speed changes |
+| `cloud-finops-master` | Master cloud architect and FinOps engineer for AWS, Google Cloud and Azure |
+| `changelog-auto` | Walks git commits since the last tag (or a given range), groups them by keep-a-changelog section (Added, Changed,... |
+| `runbook-generator` | Reads the project's architecture (from docs, diagrams, infra files) plus the last 30 days of error logs or alerts,... |
+| `observability-watchdog` | Post-ship |
+
+</details>
+
+<details>
+<summary><b>Grow and launch</b> (10)</summary>
+
+| Specialist | What it does |
+|---|---|
+| `seo-playbook` | Master SEO agent |
+| `seo-gap` | Keyword and competitor gap analysis |
+| `growth-master` | Master growth, conversion, lifecycle email and localization engineer |
+| `competitor-radar` | Watches up to 5 competitor sites or product pages the user names |
+| `research-streams` | Weekly auto-pull from Hacker News front page, GitHub trending, Awwwards site-of-the-day, Product Hunt weekly, Mobbin... |
+| `brag` | Turns a shipped project or milestone into a short, shareable launch brief |
+| `launch-jury` | 6-persona launch council |
+| `product-jury` | 6-persona product review council |
+| `pricing-jury` | 6-strategist pricing council |
+| `ux-research-jury` | 6-user-type council |
+
+</details>
+
+Full specs: [`agents/`](agents). Dispatch rules: [`agents/README.md`](agents/README.md).
+
+## Token economy
+
+- **Load less.** The router loads only what the task needs. Always-on guards bring only their checklist on single tasks.
+- **Read less.** `scripts/token_saver.py` squeezes logs, JSON and stack traces before the model reads them. Error and security lines stay verbatim, the output is never longer than the input, and the full text is saved to `.ofa/raw/` so nothing is hidden.
+- **Write less.** Bundled output styles (caveman, ponytail, ADHD-friendly) cut chatter; deliverables such as code, docs and legal text are never compressed.
+- **Remember instead of re-reading.** The project brain loads about 30 lines per session, not your whole history.
+
+## Proof, not promises
+
+Run these on your own checkout. Every number on this page comes from them.
+
+```bash
+python3 -m unittest discover -s gold/tests   # 125 tests
+python3 scripts/check_suite.py               # 474/474 consistency checks
+python3 scripts/route_eval.py                # 42 prompts: routing recall 1.0, wrong loads 0
+python3 scripts/slop_scan.py scripts         # OFA scans its own code: 0 errors
+python3 scripts/doctor.py                    # health check of your install
+```
+
+- The swarm test starts a deliberately vulnerable local server. It must find the planted `.env`, the reflected XSS, missing headers, the version leak, unlabeled form fields and the missing rate limit, or CI fails.
+- On its first run against OFA itself, the slop scanner found a real swallowed exception and a parser duplicated across two scripts. Both were fixed.
+- CI runs the text lint, the suite checks, the unit tests and the routing eval on every push.
+
+## Runs on
+
+| AI | How to load |
+|---|---|
+| Claude Code | plugin marketplace (above), or `./install.sh --project` |
+| Codex (OpenAI) | copy `dist/codex-agents/*.toml` into `.codex/agents/`; `AGENTS.md` tells Codex how to delegate |
+| ChatGPT, Claude web or desktop | upload or paste `SKILL.md` and ask it to follow it |
+| Gemini CLI, Cursor, Zed, Trae, Qwen, Kiro, local models | put "Read `SKILL.md` and follow it" in the system prompt; details in [INSTALL.md](INSTALL.md) |
+
+Requirements: Python 3.8 or newer for the scripts. Without Python, the Markdown skill still works; you lose the deterministic router and scanners.
+
+## Works with your other skills
+
+If caveman, ponytail, i-have-adhd, headroom, impeccable or the official GSAP skills are installed, OFA detects and uses them. If not, its bundled versions take over. Nothing needs a second install.
+
+## FAQ
+
+**Do I need to know how to code?** No, not for `/ofa-go`. You describe the idea and confirm the brief. OFA does the rest and explains what it did.
+
+**Will it load all 82 specialists and burn my tokens?** No. The router loads only what the task needs; a single task usually adds 2 to 6 files.
+
+**Can I use just one part?** Yes. Ask for one thing in plain words, or run one command such as `/ofa-swarm` or `/ofa-legal`.
+
+**Does it send my code anywhere?** No telemetry. The scripts run locally. Network calls happen only for steps that need them, such as research or checking a URL you give it, and `OFA_OFFLINE=1` blocks them all.
+
+**Is the legal output legal advice?** No. It is guidance with risk, do, avoid and escalate-when items. Have a lawyer review anything you publish.
+
+**Something broke. Where do I look?** Run `python3 scripts/doctor.py`. It reports what is installed, missing or broken, with the fix.
 
 ## Safety
 
 - Security testing runs only on your own app or a target you are authorized to test. The swarm refuses public hosts unless you pass `--i-own-this`.
-- No secrets in code, logs, URLs or client bundles. Exposed secrets are reported by path and must be rotated, never printed.
-- Legal output is guidance with risk, do, avoid and escalate-when items. It is not a lawyer's opinion.
+- No secrets in code, logs, URLs or client bundles. Exposed secrets are reported by file path and must be rotated, never printed.
 - Destructive commands are blocked by a hook unless you opt in. No root execution unless `OFA_ALLOW_ROOT=1`.
 
 Threat model: [SECURITY.md](SECURITY.md).
 
 ## Contributing
 
-CI runs `scripts/lint_text.py` (no emojis, no em dashes), `scripts/check_suite.py`, the unit tests and the routing eval on every push. Agent specs live in `agents/*.md`; run `python3 scripts/export_agents.py` after editing. See [CONTRIBUTING.md](CONTRIBUTING.md).
+Specialist specs live in `agents/*.md`; run `python3 scripts/export_agents.py` after editing one. Before a pull request, run `python3 -I scripts/lint_text.py .` and `python3 scripts/check_suite.py`. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License and credits
 
-MIT. Built by [Mayuresh Khamkar](https://github.com/mayureshkhamkar16-arch). Ideas credited in `references/59-design-layer.md` and the [CHANGELOG](CHANGELOG.md): impeccable, taste-skill, frontend-design, emilkowalski/skills, vercel-labs/web-interface-guidelines, ui-ux-pro-max, caveman, ponytail, headroom, claude-mem, superpowers, trailofbits skills, Claude-BugHunter, obsidian-skills, last30days-skill. mattpocock/skills, addyosmani/agent-skills, andrej-karpathy-skills, rtk, rea, agent-reach, system-design-primer, the-book-of-secret-knowledge, public-apis, awesome-design-md. Copyleft and share-alike sources were used for ideas only, never text.
+MIT. Built by [Mayuresh Khamkar](https://github.com/mayureshkhamkar16-arch).
+
+Ideas credited in `references/59-design-layer.md` and the [CHANGELOG](CHANGELOG.md): impeccable, taste-skill, frontend-design, emilkowalski/skills, vercel-labs/web-interface-guidelines, ui-ux-pro-max, caveman, ponytail, headroom, claude-mem, superpowers, trailofbits skills, Claude-BugHunter, obsidian-skills, last30days-skill, rtk, rea, agent-reach, system-design-primer, the-book-of-secret-knowledge, public-apis, awesome-design-md. Copyleft and share-alike sources were used for ideas only, never text.
+
+Full MIT ports of mattpocock/skills, addyosmani/agent-skills and andrej-karpathy-skills, with their license texts: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
+---
+
+<div align="center">
+
+**If one-for-all saved you a day of work, a star helps the next builder find it.**
+
+[Star this repository](https://github.com/mayureshkhamkar16-arch/one-for-all) | [Report a bug](https://github.com/mayureshkhamkar16-arch/one-for-all/issues) | [Read the changelog](CHANGELOG.md)
+
+</div>

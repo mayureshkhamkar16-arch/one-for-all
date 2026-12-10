@@ -1,7 +1,7 @@
 {
   "name": "one-for-all",
   "version": "3.0.0",
-  "description": "Idea to tested, deployable product in one gated pipeline. Refines broken or voice prompts in any language, researches, plans with UML, designs without AI slop, builds reusable code, runs a 200-persona test swarm (security, injection, load, perf, a11y, SEO, i18n, chaos) with auto-fix, ships with docs and legal guidance for 37+ jurisdictions. Project brain (Obsidian vault + code graph), token economy, hackathon mode, SEO competitor gap, self-update, 65 agents, 70 commands, 9 juries, 14 release gates. Zero dependencies, Python standard library only.",
+  "description": "The only skill a vibe coder needs to ship a production-grade web or mobile app: broken prompt to deployed code, any country, any language, zero AI slop, 200-persona test pass. 82 specialists routed per task. Runs on Claude, Codex, ChatGPT, Gemini, Cursor, Zed. One-line install. Zero dependencies.",
   "author": "mayureshkhamkar16-arch",
   "homepage": "https://github.com/mayureshkhamkar16-arch/one-for-all",
   "repository": "https://github.com/mayureshkhamkar16-arch/one-for-all",

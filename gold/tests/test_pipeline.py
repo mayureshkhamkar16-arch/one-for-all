@@ -16,7 +16,7 @@ def run(cwd, *a):
 class PipelineTests(unittest.TestCase):
     def test_gates_block_then_advance(self):
         with tempfile.TemporaryDirectory() as d:
-            self.assertIn("INTAKE", run(d, "start", "ek app banana hai jo bills split kare").stdout)
+            self.assertIn("INTAKE", run(d, "start", "an app that splits bills").stdout)
             self.assertEqual(run(d, "done").returncode, 0)
             r = run(d, "done")
             self.assertEqual(r.returncode, 1)

@@ -47,7 +47,7 @@ A single `--client all` flag writes to every present manifest. The install is id
 <- {"jsonrpc":"2.0","id":1,"result":{"protocolVersion":"2024-11-05","capabilities":{"tools":{}}}}
 -> {"jsonrpc":"2.0","id":2,"method":"tools/list"}
 <- {"jsonrpc":"2.0","id":2,"result":{"tools":[{"name":"ofa.route", ...}]}}
--> {"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"ofa.route","arguments":{"request":"hacker ne site hack kar di"}}}
+-> {"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"ofa.route","arguments":{"request":"my site got hacked"}}}
 <- {"jsonrpc":"2.0","id":3,"result":{"content":[{"type":"text","text":"MODE: INCIDENT..."}]}}
 ```
 

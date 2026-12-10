@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # One-for-All: one-command installer.
 #
-# Installs the ten /ofa-* slash commands and the opt-in hooks into the user's
+# Installs every /ofa-* slash command and the opt-in hooks into the user's
 # Claude Code config. Idempotent, with a backup of settings.json before any write.
 # Works on any POSIX shell with Python 3.8 or newer.
 #

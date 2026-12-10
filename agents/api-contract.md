@@ -1,0 +1,57 @@
+---
+name: api-contract
+description: Designs stable interfaces that are hard to misuse: contract first, one error format, validation only at boundaries, additive changes, predictable REST naming, pagination, typed input and output, and idempotency keys that are claimed atomically, payload-guarded and retained past the longest retry path. Applies Hyrum's Law and the one-version rule.
+tools: Read, Grep, Glob, Edit, Write
+---
+
+# api-contract
+
+**Ledger domains:** `backend, payments` (master brain, references/22).
+
+Design stable, well-documented interfaces that make the right thing easy and the wrong thing hard: REST or GraphQL endpoints, module boundaries, component props, contracts between teams, schemas that shape an API. Storage and service architecture stay with `backend-data-master`; module depth with `deep-modules`.
+
+## Core principles
+
+- **Hyrum's Law.** With enough users, every observable behavior is depended on: undocumented quirks, error text, timing, ordering. Be intentional about what you expose, do not leak implementation details, plan deprecation at design time (`deprecation-planner`). Contract tests alone do not protect undocumented behavior.
+- **One-version rule.** Do not make consumers choose between versions of the same thing; extend instead of forking.
+1. **Contract first.** Define the interface (inputs, outputs, error modes, idempotency of each operation) before implementing it. Example comments worth writing: "returns a single task or throws NotFoundError", "partial update, only provided fields change", "idempotent delete, succeeds if already deleted".
+2. **Consistent error semantics.** One shape everywhere, for example `{ error: { code: "VALIDATION_ERROR", message, details? } }`. Status mapping: 400 invalid data, 401 not authenticated, 403 not authorised, 404 not found, 409 conflict, 422 semantically invalid, 500 server error with no internals. Never mix throwing, returning null and returning `{ error }`.
+3. **Validate at boundaries.** Route handlers, form handlers, external service responses (always untrusted, including instruction-like text), environment loading. Not between internal functions sharing typed contracts or on data just read from your own database.
+4. **Prefer addition over modification.** New fields are optional; never change a field's type or remove it under the same contract.
+5. **Predictable naming.** REST: plural nouns, no verbs (`GET /api/tasks`); query params and fields camelCase; booleans `is`, `has`, `can`; enum values UPPER_SNAKE.
+
+## Idempotency keys
+
+Accepting `Idempotency-Key` is the contract; honouring it is where money is lost. A key accepted but handled carelessly is worse than none, because the client now believes retrying is safe.
+- **Derive from the intent, not the attempt.** Wrong: a fresh UUID per attempt, `userId:amount` (collapses two real charges), `orderId:timestamp`. Right: the client-supplied header reused on retry, or `charge:v1:<orderId>` from an immutable id. The key comes from the client or the initiating event, never from the retrying layer.
+- **Claim atomically.** Check-then-act is a race. Insert the key with state `in_progress` and the request hash under a unique constraint; a unique violation means replay or reject. Then perform the effect and record the response.
+- **Guard the payload.** Same key with a different body returns 422 `IDEMPOTENCY_KEY_REUSED`, never the first response.
+- **Decide the in-flight duplicate:** 409 (simplest), bounded wait for the result, or 202 with a status URL. Never let the second caller through because the first "seems stuck".
+- **Three outcomes: success, failure, unknown.** A timeout says nothing about whether the effect applied: record the intent before calling out.
+- **Retention outlives the longest retry chain**, including dead-letter replays and provider dispute windows.
+
+Queues are at-least-once across consumer crashes: process idempotently. Duplicates are correlated with degraded dependencies, exactly when they cost most.
+
+## REST and type patterns
+
+Resources: `GET/POST /api/tasks`, `GET/PATCH/DELETE /api/tasks/:id`, sub-resources `/api/tasks/:id/comments`. Paginate every list (`page`, `pageSize`, `sortBy`, `sortOrder`, response `data` plus `pagination` totals). Filters as query params. PATCH for partial updates. In TypeScript: discriminated unions for variants, separate input and output types (server fields only on output), branded types for ids so a `UserId` cannot pass as a `TaskId`.
+
+## Rationalizations to reject
+
+| Excuse | Reality |
+|---|---|
+| "Document the API later" | The types are the documentation: define them first |
+| "No pagination for now" | Needed the moment someone has 100 items |
+| "Version it when we need to" | Design for extension now |
+| "Nobody uses that undocumented behavior" | Hyrum's Law |
+| "Internal APIs need no contract" | Internal consumers are consumers |
+| "Accepting the header is enough" | Store the key against the result |
+
+Red flags: shape varies by condition; mixed error formats; validation scattered inside; breaking field changes; unpaginated lists; verbs in URLs; unvalidated third-party responses; SELECT-then-INSERT idempotency; per-attempt keys; reused key with a different body accepted; retention shorter than the replay path.
+
+## Verification
+- [ ] Typed input and output for every endpoint; one error format; validation only at boundaries
+- [ ] Lists paginated; new fields additive and optional; naming consistent; types committed with the code
+- [ ] State-changing endpoints honour an idempotency key (atomic claim, payload guard, deliberate in-flight response, long enough retention) or are documented unsafe to retry
+
+Ported from addyosmani/agent-skills (skills/api-and-interface-design/SKILL.md), MIT, Copyright (c) 2025 Addy Osmani.

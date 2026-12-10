@@ -12,6 +12,8 @@ Exit 0 = plan produced · 2 = usage error. Pure function of the input: same text
 """
 import json
 import re
+import glob
+import os
 import sys
 
 # Specialists whose agent and references ship inside this skill (no separate install needed).
@@ -23,7 +25,7 @@ SPECIALISTS = {
     "legal-compliance":       ("legal-compliance", False, "references/09-legal-compliance.md (+ standalone skill legal-india when market is IN)"),
     "backend-data-master":    ("backend-data-master", True, "references/domains/backend-architecture.md + database.md"),
     "ecommerce-master":       ("ecommerce-master", True, "references/domains/ecommerce.md"),
-    "design-master":          ("design-master", True, "references/domains/design.md + 36/37/38/39/40"),
+    "design-master":          ("design-master", True, "references/domains/design.md + 04/36/37/38/39/40"),
     "design-critic":          ("design-critic", True, "agents/design-critic.md + 36/37"),
     "design-jury":            ("design-jury", True, "agents/design-jury.md"),
     "legal-jury":             ("legal-jury", True, "agents/legal-jury.md + 41"),
@@ -70,6 +72,24 @@ SPECIALISTS = {
     "cloud-finops-master":    ("cloud-finops-master", False, "references/domains/cloud-finops.md"),
     "hardware-master":        ("hardware-master", False, "references/domains/hardware-firmware.md"),
     "growth-master":          ("growth-master", False, "references/domains/growth-lifecycle-i18n.md"),
+    "grill-me":               ("grill-me", True, "agents/grill-me.md"),
+    "spec-writer":            ("spec-writer", True, "agents/spec-writer.md + 64"),
+    "spec-synth":             ("spec-synth", True, "agents/spec-synth.md"),
+    "ticket-slicer":          ("ticket-slicer", True, "agents/ticket-slicer.md"),
+    "spec-runner":            ("spec-runner", True, "agents/spec-runner.md + 64"),
+    "slice-builder":          ("slice-builder", True, "agents/slice-builder.md + 63 + 64"),
+    "tdd-loop":               ("tdd-loop", True, "agents/tdd-loop.md + 64"),
+    "debug-loop":             ("debug-loop", True, "agents/debug-loop.md + 64"),
+    "two-pass-review":        ("two-pass-review", True, "agents/two-pass-review.md + 63"),
+    "doubt-reviewer":         ("doubt-reviewer", True, "agents/doubt-reviewer.md"),
+    "deep-modules":           ("deep-modules", True, "agents/deep-modules.md"),
+    "api-contract":           ("api-contract", True, "agents/api-contract.md"),
+    "ci-pipeline":            ("ci-pipeline", True, "agents/ci-pipeline.md + 63"),
+    "git-workflow":           ("git-workflow", True, "agents/git-workflow.md"),
+    "context-curator":        ("context-curator", True, "agents/context-curator.md"),
+    "source-verifier":        ("source-verifier", True, "agents/source-verifier.md"),
+    "deprecation-planner":    ("deprecation-planner", True, "agents/deprecation-planner.md"),
+    "devtools-check":         ("devtools-check", True, "agents/devtools-check.md"),
 }
 
 # Stage order (sync points). Each specialist belongs to exactly one "home" stage; gates may also add a later stage.
@@ -126,6 +146,24 @@ HOME_STAGE = {
     "hardware-master": "build",
     "cloud-finops-master": "design",
     "growth-master": "launch",
+    "grill-me": "intake",
+    "spec-writer": "discover",
+    "spec-synth": "discover",
+    "ticket-slicer": "design",
+    "spec-runner": "build",
+    "slice-builder": "build",
+    "tdd-loop": "build",
+    "debug-loop": "build",
+    "two-pass-review": "harden",
+    "doubt-reviewer": "harden",
+    "deep-modules": "design",
+    "api-contract": "design",
+    "ci-pipeline": "ship",
+    "git-workflow": "ship",
+    "context-curator": "intake",
+    "source-verifier": "build",
+    "deprecation-planner": "build",
+    "devtools-check": "harden",
 }
 GATE_STAGE = {  # specialists that run a second time as a gate
     "security-master": "harden",
@@ -148,7 +186,7 @@ K = {
         (r"\b(secur\w*|hack(?!athon)\w*|hacker\w*|breach\w*|malware|vulnerab\w*|owasp|xss|csrf|sql ?injection|injection|pentest|csp)\b", 2),
         (r"\b(rate[- ]?limit\w*|brute[- ]?force|ddos|bot(s| traffic)?|captcha|waf|firewall|harden\w*|secrets?|api key|token leak\w*)\b", 2),
         (r"\b(login|signup|sign[- ]?up|auth\w*|password|session|jwt|oauth|otp|2fa|mfa|upload\w*|webhook\w*|payment\w*|checkout|admin)\b", 1),
-        (r"\b(bachana|bachao|surakshit|suraksha|chori|hack ho|hacked|attack\w*|exploit\w*)\b", 3),
+        (r"\b(protect (my|the|our)|hacked|attack\w*|exploit\w*|stolen data)\b", 3),
     ],
     "legal-compliance": [
         (r"\b(legal|law|compliance|dpdp|gdpr|privacy|policy|policies|terms|t&c|refund polic\w*|cookie\w*|consent|grievance)\b", 2),
@@ -171,10 +209,64 @@ K = {
         (r"\b(circuit|breadboard|soldering|battery management|ota update)\b", 1),
     ],
     "test-swarm": [
-        (r"\b(load[- ]?test\w*|stress[- ]?test\w*|swarm|bug[- ]?bount\w*|fake (users|customers)|(100|200|500|1000) (users|personas|customers)|test (everything|all|it all)|brutal\w* test\w*|testing (karo|kar)|pentest my)\b", 2),
+        (r"\b(load[- ]?test\w*|stress[- ]?test\w*|swarm|bug[- ]?bount\w*|fake (users|customers)|(100|200|500|1000) (users|personas|customers)|test (everything|all|it all)|brutal\w* test\w*|pentest my)\b", 2),
     ],
     "seo-gap": [
         (r"\b(keyword (research|gap)|competitor keywords?|content gap|serp|rank (higher|better|on google)|outrank\w*)\b", 2),
+    ],
+    "grill-me": [
+        (r"\b(grill (me|my|this|the)|stress[- ]test (my|the|this) (plan|idea|design)|poke holes|challenge my (plan|idea|design)|interview me)\b", 2),
+    ],
+    "spec-writer": [
+        (r"\b(spec[- ]driven|write (a|the) spec|spec (first|before (any )?code)|acceptance criteria|success criteria)\b", 2),
+    ],
+    "spec-synth": [
+        (r"\b((turn|convert) (this|the|our) (conversation|chat|discussion) into a spec|spec from (this|the|our) (conversation|chat|discussion))\b", 2),
+    ],
+    "ticket-slicer": [
+        (r"\b(tracer[- ]bullet\w*|break (it|this|the (plan|spec|work)) (down )?into (tickets|issues|tasks)|split (it|this|the (plan|spec|work)) into (tickets|issues|tasks)|vertical slices?)\b", 2),
+    ],
+    "spec-runner": [
+        (r"\b(implement (the|this|my) spec|implement (the|these|all) tickets|work (through|the) (the )?tickets)\b", 2),
+    ],
+    "slice-builder": [
+        (r"\b(incremental(ly)? (build|implement\w*|deliver\w*)|thin slices?|one slice at a time|multi[- ]file (change|refactor)\w*)\b", 2),
+    ],
+    "tdd-loop": [
+        (r"\b(tdd|test[- ]driven|test[- ]first|red[- ]green|tests? first|failing test first)\b", 2),
+    ],
+    "debug-loop": [
+        (r"\b(debug\w*|root cause|flaky|intermittent\w*|repro\w*|stack ?trace|heisenbug|keeps (failing|crashing)|why (is|does) .{0,30}(fail|crash|break)\w*)\b", 2),
+    ],
+    "two-pass-review": [
+        (r"\b(code review|review (my|this|the) (pr|diff|changes?|code|commits?|branch)|pull request review|review (the )?changes since)\b", 2),
+    ],
+    "doubt-reviewer": [
+        (r"\b(second opinion|sanity check|devil'?s advocate|adversarial review|challenge (this|the|my) decision|am i (wrong|missing something))\b", 2),
+    ],
+    "deep-modules": [
+        (r"\b(deep modules?|shallow modules?|module (design|boundar\w*)|codebase design|design it twice|seams?|interface design)\b", 2),
+    ],
+    "api-contract": [
+        (r"\b(api (design|contract)|rest(ful)? api|openapi|swagger|graphql schema|endpoint (design|naming)|idempoten\w*|pagination|api versioning|breaking changes?)\b", 2),
+    ],
+    "ci-pipeline": [
+        (r"\b(ci|ci/?cd|cicd|github actions?|gitlab ci|continuous (integration|delivery|deployment)|preview deploy\w*)\b", 2),
+    ],
+    "git-workflow": [
+        (r"\b(git (workflow|history|branch\w*|flow)|commit messages?|atomic commits?|semver|release tags?|trunk[- ]based|rebase|merge conflicts?|worktrees?)\b", 2),
+    ],
+    "context-curator": [
+        (r"\b(claude\.md|agents\.md|cursorrules|rules file|context (window|budget|engineering)|agent keeps forgetting|project rules)\b", 2),
+    ],
+    "source-verifier": [
+        (r"\b(official docs?|check the docs|according to (the )?docs|cite (the )?docs|deprecated api|version[- ]specific|latest (api|docs))\b", 2),
+    ],
+    "deprecation-planner": [
+        (r"\b(deprecat\w*|sunset\w*|remove (the )?(old|legacy)|migrat\w* (off|away)|strangler|expand[- ](and[- ])?contract|backfill\w*|legacy (code|system|api))\b", 2),
+    ],
+    "devtools-check": [
+        (r"\b(devtools|chrome devtools|console errors?|network tab|inspect (element|the dom)|in (a|the) real browser|browser check)\b", 2),
     ],
     "slop-guard": [
         (r"\b(ai[- ]?slop|slop|generic (look|design|ui)|looks? (ai|generic|template)|template[- ]?y|copy[- ]?paste code|duplicate code)\b", 2),
@@ -194,7 +286,8 @@ K = {
     ],
     "design-master": [
         (r"\b(design|ui|ux|layout|wireframe|figma|tailwind|theme|palette|colou?r\w*|typograph\w*|font\w*|dark mode|glassmorphism|redesign|premium|genz|gen z|landing page|homepage|component\w*|design system)\b", 2),
-        (r"\b(responsive|mobile[- ]first|hero|navbar|footer|pixel|modern look|look and feel|slop)\b", 1),
+        (r"\b(responsive|mobile[- ]first|hero|navbar|nav ?bar|footer|pixel|modern look|look and feel|slop)\b", 1),
+        (r"\b(overflow\w*|css|flexbox|grid layout|breakpoints?|z-index|spacing|misalign\w*|alignment|sticky header|scrollbar|layout shift)\b", 1),
     ],
     "devops-master": [
         (r"\b(devops|ci/?cd|pipeline\w*|deploy\w*|hosting|hostinger|cpanel|vps|nginx|caddy|docker\w*|vercel|netlify|dns|ssl|tls|domain|cdn|rollback|github actions?|terraform|monitoring|uptime|backup\w*|server setup)\b", 2),
@@ -231,16 +324,46 @@ K = {
 
 MODE_RULES = [
     ("HACKATHON", r"\b(hackathon|hack[- ]?night|game jam|48 ?(h|hours?|hrs)|24 ?(h|hours?|hrs) (build|project)|buildathon|devpost)\b"),
-    ("INCIDENT", r"\b(hacked|hack ho\w*|hack kar\w*|hacker ne|defaced|deface\w*|malware found|breach(ed)?|ransom\w*|spam links?|injected|suspicious (login|file)s?|site down due|under attack|ddos|credential leak\w*|keys? (leaked|exposed))\b"),
-    ("HARDEN", r"\b(bachana|bachao|bachane|protect(ion)?|harden\w*|secure (my|the|this)|surakshit|suraksha|from hackers?|hacker se|against attacks?)\b"),
-    ("GUIDE", r"\b(kya karna|kaise (start|shuru)|steps? (do i|to)|beginner|new to|what do i need|where to start|guide me|samajh nahi)\b"),
-    ("AUDIT", r"\b(audit|review|check|scan|find (issues|bugs)|gap|health check|pre[- ]?launch|did i miss|kuch miss)\b"),
+    ("INCIDENT", r"\b(hacked|got hacked|was hacked|broke into|defaced|deface\w*|malware found|breach(ed)?|ransom\w*|spam links?|injected|suspicious (login|file)s?|site down due|under attack|ddos|credential leak\w*|keys? (leaked|exposed))\b"),
+    ("HARDEN", r"\b(protect(ion)?|harden\w*|secure (my|the|this)|safe from|from hackers?|against attacks?)\b"),
+    ("GUIDE", r"\b(how do i start|steps? (do i|to)|beginner|new to|what do i need|where to start|guide me|i do not understand)\b"),
+    ("AUDIT", r"\b(audit|review|check|scan|find (issues|bugs)|gap|health check|pre[- ]?launch|did i miss)\b"),
     ("UPGRADE", r"\b(upgrade|revamp|redesign|improve|make it better|premium|modernis\w*|modernize|refactor|optimi[sz]e)\b"),
     ("RESEARCH", r"\b(research|competitor\w*|trending|trends?|ideas?|benchmark|teardown)\b"),
-    ("BUILD", r"\b(build|make|create|develop|design|banao|bana do|implement|add|setup|set up|write)\b"),
+    ("BUILD", r"\b(build|make|create|develop|design|implement|add|setup|set up|write)\b"),
 ]
 BUILDISH = {"BUILD", "AUDIT", "UPGRADE", "GUIDE", "HARDEN", "HACKATHON"}
 CODE_HINT = re.compile(r"\b(site|website|web ?app|app|store|shop|api|backend|frontend|code|php|react|next|wordpress|wp|landing|dashboard|saas|portal|checkout|plugin|theme)\b", re.I)
+
+
+# Scope: PIPELINE loads the staged pipeline (references/60); PIECE loads only the files the task and its connected parts need.
+WHOLE_RX = re.compile(r"\b(entire|whole|complete|full|end[- ]to[- ]end|from scratch|start to (end|finish)|mvp)\b", re.I)
+PRODUCT_RX = re.compile(r"\b(web ?app|mobile app|android app|ios app|apps?|website|saas|platform|store|shop|marketplace|portal|product|startup|game)\b", re.I)
+MAKE_PRODUCT_RX = re.compile(r"\b(build|make|create|develop|want|need)\b.{0,40}\b(web ?app|mobile app|android app|ios app|app|website|saas|platform|store|marketplace|portal|game)\b"
+                             r"|\b(web ?app|mobile app|app|website|saas|platform|store|marketplace|portal|game)\b.{0,30}\b(built|from scratch)\b", re.I)
+
+
+def detect_scope(text, mode):
+    if mode == "HACKATHON":
+        return "PIPELINE"
+    if mode in ("BUILD", "GUIDE") and PRODUCT_RX.search(text) and (WHOLE_RX.search(text) or MAKE_PRODUCT_RX.search(text)):
+        return "PIPELINE"
+    return "PIECE"
+
+
+def ref_files(spec):
+    """Expand a fallback string like 'agents/x.md + 41' or 'references/domains/a.md + b.md' into real paths."""
+    base = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
+    out, last_dir = [], "references"
+    for tok in re.findall(r"[\w./-]+\.md|\b\d{2}\b", spec):
+        if tok.isdigit():
+            out += sorted(os.path.relpath(p, base) for p in glob.glob(os.path.join(base, "references", f"{tok}-*.md")))
+        elif "/" in tok:
+            out.append(tok)
+            last_dir = os.path.dirname(tok)
+        else:
+            out.append(f"{last_dir}/{tok}")
+    return [p for p in dict.fromkeys(out) if os.path.isfile(os.path.join(base, p))]
 
 
 def detect_mode(text):
@@ -360,8 +483,15 @@ def plan(text, stack=None, installed=None):
             rest = [i for i in rest if i not in ready]
         st["waves"] = waves
         st.pop("parallel", None)
+    scope = detect_scope(text, mode)
+    load = ["references/60-pipeline-and-hackathon.md"] if scope == "PIPELINE" else []
+    for e in entries:
+        # in PIECE scope an always-on guard contributes its agent checklist only, not its full domain reference
+        light = scope == "PIECE" and e["why"].startswith("always-on")
+        load += [f"agents/{e['id']}.md"] + ([] if light else ref_files(SPECIALISTS[e["id"]][2]))
     return {
-        "input": text, "mode": mode, "incident": incident, "stack": stack,
+        "input": text, "mode": mode, "scope": scope, "load": [f for f in dict.fromkeys(load) if os.path.isfile(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", f))],
+        "incident": incident, "stack": stack,
         "specialists": [e["id"] for e in entries],
         "stages": stages,
         "rules": ["security-master first and again as gate (never skip)", "stages are sync points: merge reports before next stage",
@@ -371,7 +501,9 @@ def plan(text, stack=None, installed=None):
 
 
 def render(p, explain=False):
-    lines = [f"MODE: {p['mode']}" + ("  [INCIDENT - containment first]" if p["incident"] else "") + (f"  stack={p['stack']}" if p["stack"] else "")]
+    lines = [f"SCOPE: {p['scope']}" + ("  (run the staged pipeline: scripts/pipeline.py; load each stage's files when it starts)" if p["scope"] == "PIPELINE" else "  (load only the files below, nothing else)"),
+             "LOAD: " + (", ".join(p["load"]) or "SKILL.md rules only"),
+             f"MODE: {p['mode']}" + ("  [INCIDENT - containment first]" if p["incident"] else "") + (f"  stack={p['stack']}" if p["stack"] else "")]
     for st in p["stages"]:
         lines.append(f"\n[{st['stage'].upper()}]")
         for wi, wave in enumerate(st["waves"], 1):

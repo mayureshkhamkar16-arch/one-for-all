@@ -15,7 +15,7 @@ Readers want numbers before they trust the project. The right numbers, measured 
 
 ## Sample prompts (fixed; do not edit)
 
-The 15 prompts in `SAMPLE_PROMPTS` live in the script itself and cover: BUILD, INCIDENT, HARDEN, AUDIT, UPGRADE, RESEARCH, GUIDE across stacks (PHP, Next, WordPress, static, Node), with Hinglish mixed in.
+The 15 prompts in `SAMPLE_PROMPTS` live in the script itself and cover: BUILD, INCIDENT, HARDEN, AUDIT, UPGRADE, RESEARCH, GUIDE across stacks (PHP, Next, WordPress, static, Node).
 
 Changing the sample set means publishing a note in CHANGELOG under the version where it changed. Comparing numbers across different sample sets is dishonest.
 
