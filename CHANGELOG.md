@@ -4,6 +4,29 @@ All notable changes to one-for-all are documented in this file.
 
 This project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.0.0] - 2026-12-10
+
+Idea to tested, deployable product in one gated pipeline.
+
+### Added
+- One pipeline: `scripts/pipeline.py` (start, next, done, status) with gates that refuse to advance; `/ofa-go` for anyone, any language, broken or voice prompts (reference 60).
+- Hackathon mode: HACKATHON route mode, `/ofa-hack`, stages timeboxed to the event length, demo path first.
+- 200-persona test swarm: `scripts/swarm.py`, agent `test-swarm`, `/ofa-swarm` (reference 57). Built-in security, injection, CORS, cookie, error-leak, rate-limit, load, perf, a11y, SEO, i18n, link and robustness checks; deep mode runs semgrep, osv-scanner, gitleaks, nuclei, ZAP, lighthouse and axe when installed; report, fix queue, merge_reports output; refuses public targets without `--i-own-this`.
+- Deterministic slop gate: `scripts/slop_scan.py`, agent `slop-guard` (always on for BUILD, UPGRADE, HACKATHON), `/ofa-slop`. Design rules, the interaction floor, code-slop rules and a duplicated-block detector that enforces reuse.
+- Combined design layer (reference 59): ideas from impeccable, taste-skill, frontend-design, emilkowalski/skills, vercel-labs/web-interface-guidelines and ui-ux-pro-max, rewritten with credit.
+- Project brain: `scripts/brain.py`, agent `project-brain`, `/ofa-brain` (reference 58). Obsidian-ready vault, code import graph, linked stores, learned preferences, layered recall.
+- Token economy: `scripts/token_saver.py`, `/ofa-squeeze` (reference 56). Squeezes tool output, keeps errors verbatim, never compresses deliverables, auto-detects caveman, ponytail, i-have-adhd and headroom.
+- SEO competitor gap: `scripts/seo_gap.py`, agent `seo-gap`, `/ofa-seo-gap`.
+- Self-update: `scripts/self_update.py`, agent `self-update`, `/ofa-update` (reference 61).
+- CLI verbs: `go`, `next`, `done`, `swarm`, `slop`, `brain`, `seo-gap`, `update`, `squeeze`.
+- README rewritten outcome-first, with translations in Hindi, Spanish, Portuguese, French, German, Japanese, Simplified Chinese and Arabic (`docs/i18n/`); launch copy in `docs/launch.md`.
+- Tests for every new script (122 total).
+
+### Fixed
+- `agents/README.md` listed 40 fewer agents than shipped (check CS-03).
+- `project_memory.py` swallowed every exception while reading package.json; now catches only OSError and ValueError.
+- `radar.py` and `legal_alerts.py` carried two copies of the same URL-list parser; one shared helper now.
+
 ## [2.10.0] - 2026-12-09
 
 ### Added

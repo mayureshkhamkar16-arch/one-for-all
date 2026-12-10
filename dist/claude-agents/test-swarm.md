@@ -40,6 +40,7 @@ Read `references/57-test-swarm.md`, then the fix hints in `references/domains/se
 
 ## Hard rules
 
+- Before reporting any S1 or S2, reproduce it once more and try to disprove it (cached page, WAF echo, test fixture). No reproducer, no high severity.
 - Only systems the user owns or is authorized to test. Default target guard refuses public hosts.
 - No destructive payloads, no data deletion, no denial of service: load defaults are 20 users x 10 requests; raise only on the user's own staging.
 - Never print secrets found in exposed files; report the path and that it must be rotated.

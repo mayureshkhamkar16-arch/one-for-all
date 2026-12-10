@@ -1,12 +1,42 @@
 {
   "name": "one-for-all-suite",
-  "version": "2.10.0",
-  "description": "one-for-all: an orchestrator skill for any software or hardware project, with field specialists, routing evaluation, learning instincts and quality checks. The CLI wraps the Python tools.",
+  "version": "3.0.0",
+  "description": "one-for-all: idea to tested, deployable product. Gated pipeline, 200-persona test swarm, slop gate, project brain, hackathon mode. The CLI wraps the Python tools.",
   "type": "module",
-  "bin": { "one-for-all": "bin/cli.mjs" },
-  "files": ["bin/", "scripts/", "rules/", "agents/", "dist/", "gold/", "knowledge/", "references/", "templates/", "hooks/", "SKILL.md", "README.md", "LICENSE"],
-  "engines": { "node": ">=18" },
-  "scripts": { "eval": "node bin/cli.mjs eval", "bench": "node bin/cli.mjs bench", "test": "python3 -m unittest discover -s gold/tests" },
-  "keywords": ["claude-code", "codex", "agents", "skills", "orchestrator", "ai", "cli"],
+  "bin": {
+    "one-for-all": "bin/cli.mjs"
+  },
+  "files": [
+    "bin/",
+    "scripts/",
+    "rules/",
+    "agents/",
+    "dist/",
+    "gold/",
+    "knowledge/",
+    "references/",
+    "templates/",
+    "hooks/",
+    "SKILL.md",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "eval": "node bin/cli.mjs eval",
+    "bench": "node bin/cli.mjs bench",
+    "test": "python3 -m unittest discover -s gold/tests"
+  },
+  "keywords": [
+    "claude-code",
+    "codex",
+    "agents",
+    "skills",
+    "orchestrator",
+    "ai",
+    "cli"
+  ],
   "license": "MIT"
 }

@@ -1,17 +1,25 @@
 {
   "name": "one-for-all",
-  "version": "2.9.0",
-  "description": "Master orchestrator skill for software and hardware projects. Auto-router brain picks modules from the task, 62 specialist agents, 18 working stdlib-only scripts (doctor, rollback, session-export, bench, changelog-auto, project-memory, radar, streams, figma-export, watchdog, legal-alerts, runbook-gen, scaffold, mcp-server, integrations for GitHub/Slack/Linear/Notion, visual-receipts via headless chromium), GAN plan review, multi-model council, DSA coach, 14 release gates, receipts audit trail, adaptive learning profile, Design Unslop pack, Council of 9 Juries (design, legal, security, product, code-review, launch, pricing, ux-research with A/B mode, qa live-Playwright), /ofa-start cold-start chain, /ofa-doctor honest health check, /ofa-rollback session undo, OFA_OFFLINE air-gapped mode, combo default output style for minimum tokens, opt-in hooks on by default, 60 slash-command verbs, 14 UML + C4 + ERD + DFD + BPMN diagrams, 12 professional document templates, legal packs for 37+ jurisdictions, one consolidated language rulebook covering 23 languages and stacks (Python, TypeScript, JavaScript, Go, Rust, React, Next.js, Django, SQL, PHP, Laravel, WordPress, Java/Spring, Kotlin, Swift, C, C++, C#/.NET, Dart/Flutter, Ruby/Rails, Bash, Elixir, Embedded C for Arduino/ESP32/STM32). Zero dependencies, standard library only.",
+  "version": "3.0.0",
+  "description": "Idea to tested, deployable product in one gated pipeline. Refines broken or voice prompts in any language, researches, plans with UML, designs without AI slop, builds reusable code, runs a 200-persona test swarm (security, injection, load, perf, a11y, SEO, i18n, chaos) with auto-fix, ships with docs and legal guidance for 37+ jurisdictions. Project brain (Obsidian vault + code graph), token economy, hackathon mode, SEO competitor gap, self-update, 65 agents, 70 commands, 9 juries, 14 release gates. Zero dependencies, Python standard library only.",
   "author": "mayureshkhamkar16-arch",
   "homepage": "https://github.com/mayureshkhamkar16-arch/one-for-all",
   "repository": "https://github.com/mayureshkhamkar16-arch/one-for-all",
   "license": "MIT",
-  "skills": ["./"],
-  "commands": ["./commands/"],
+  "skills": [
+    "./"
+  ],
+  "commands": [
+    "./commands/"
+  ],
   "userConfig": {
     "hook_profile": {
       "type": "string",
-      "enum": ["off", "minimal", "standard"],
+      "enum": [
+        "off",
+        "minimal",
+        "standard"
+      ],
       "default": "standard",
       "description": "Hook profile. standard: guard + compact + text lint + session resume + stop receipt. minimal: guard + session resume + stop receipt. off: no hooks."
     },
