@@ -35,7 +35,7 @@ Date: 2026-12-10
 
 - Route: p50 50.85 ms, p95 62.25 ms, over 15 prompts
 - Lint full tree: 1212.6 ms
-- Repo size: 2746.3 KB across 641 files; 82 agents, 76 commands, 68 references
+- Repo size: 2746.3 KB across 641 files; 83 agents, 77 commands, 69 references
 - Gate pass rate: 474/474 (100.0%)
 
 Raw log: .ofa/bench/latest.json

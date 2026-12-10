@@ -36,7 +36,7 @@ Each attacker persona carries its own payload (XSS, SQLi, SSTI, traversal, CRLF,
 | errors | stack traces, framework debug pages, 5xx on malformed input | S2 |
 | rate | N rapid requests to `--rate-path` with no 429 | S2 on auth routes |
 | load | concurrent users, p50/p95/p99, rps, error rate | errors over 1 percent S2, p95 over 800ms S3 |
-| perf | TTFB, compression, page weight, mixed content | S3 |
+| perf | TTFB, compression, page weight, mixed content, render-blocking scripts, JavaScript weight, static asset caching, image dimensions and lazy loading, request count | S3 or S4; slow code itself goes to `speed-engineer` (reference 65) |
 | a11y | lang, alt, labels, button names, one h1 | unlabeled fields S2 |
 | SEO, i18n, mobile | title, description, canonical, OG, noindex, charset, viewport | viewport missing S2 |
 | responsive | `responsive_lint` rules on the served HTML and up to 10 same-origin stylesheets: zoom blocked, `100vw`, fixed px widths, inputs under 16px, px root font size, `100vh`, hidden overflow, fixed bars without safe area | zoom blocked or `100vw` S2, others S3 or S4; names the phone and tablet personas |

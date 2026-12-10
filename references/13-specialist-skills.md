@@ -81,6 +81,7 @@ Stages, waves, dependencies and mode rules are encoded in `scripts/route.py` (un
 | `integrations` | native GitHub, Slack, Linear, Notion via env-only keys | ship |
 | `offline-mode` | air-gapped mode via `OFA_OFFLINE=1`; every public network call refuses | intake |
 | `test-swarm` | 200-persona test swarm on the user's own app, every test type, auto-fix loop | harden + verify |
+| `speed-engineer` | Finds the slow code, rewrites it and proves the same answers plus a measured speed-up (`scripts/speed.py`, references/65) | harden |
 | `project-brain` | one common project brain (Obsidian vault + code graph), adapts to the user | intake + learn |
 | `slop-guard` | anti-slop and code-reuse gate after every write during build | build |
 | `seo-gap` | keyword and competitor gap from live pages | discover |

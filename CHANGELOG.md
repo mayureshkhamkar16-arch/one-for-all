@@ -6,7 +6,13 @@ This project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [3.0.1] - 2026-12-10
 
+### Added
+- Speed engine: `scripts/speed.py`, agent `speed-engineer`, `/ofa-speed` (reference 65). `scan` finds slow patterns (N+1 awaits, blocking I/O in handlers, effects without deps, regex and lookups in loops, queue pops from the front, eager images, blocking head scripts) and `--fix` lazy-loads images. `profile` runs a Node or Python command and lists the hot functions. `record` saves the original's answers for a function or command, `check` replays them and runs fresh inputs through the original and the rewrite side by side, `bench` times both interleaved, and `gate` passes only on identical answers, a measured speed-up and no fix-level pattern left. `restore` puts the original back. Covered by `gold/tests/test_speed.py`.
+- Swarm perf checks: render-blocking head scripts, images without width and height, eager images below the fold, too many asset requests, heavy JavaScript and static assets without long cache headers.
+- Router sends "make it faster", "too slow", "hot path", "N+1", "p95" and similar prompts to `speed-engineer`.
+
 ### Fixed
+- Hooks never worked: Claude Code passes the tool call as JSON on stdin, but `hooks.json` read `CLAUDE_TOOL_INPUT_*` environment variables that do not exist, so the destructive-command guard never blocked and the text lint never ran. The guard and the new PostToolUse hook now read stdin, and `OFA_HOOK_PROFILE=off` (documented but missing) now turns every hook off.
 - claude.ai refused the skill zip ("Zip contains too many files (maximum 200)"). `scripts/build_claude_ai.py` builds a 28-file upload: SKILL.md with a short note, LICENSE.txt, `unpack.py` and plain-text packs holding every other file (claude.ai also drops archives inside an upload, so a nested zip does not work). On first use Claude runs `unpack.py`, which rebuilds the skill in `/tmp/one-for-all` byte for byte. Every release gets it attached by `.github/workflows/release.yml`. Covered by `gold/tests/test_build_claude_ai.py`.
 - Test swarm covers every screen: each of the 200 personas has a width, assigned round-robin over all 14 from 280px to 5120px instead of a random pick from six. New `responsive` checks lint the served HTML and CSS for device-breaking rules, and `--deep` renders the page at each width with `viewport_audit.py`, naming the personas on any width that breaks. The report adds coverage per device.
 

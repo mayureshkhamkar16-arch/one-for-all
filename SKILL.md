@@ -49,6 +49,7 @@ Always-on guards (security, verification, slop) join every code task, but in PIE
 | RESEARCH | trends, competitors, ideas | teardown and extracted principles, no code |
 | LEGAL | privacy, terms, compliance questions | advice in the references/09 format |
 | DSA | algorithmic code, nested loops, user-scale sizing, complexity review | input shape + Big-O target + structure pick + pattern + one-line complexity comment + test triad (references/23, dsa-coach) |
+| SPEED | make it faster, slow code, profile, hot path, N+1 | `/ofa-speed`: profile, record behavior, rewrite, gate on same answers plus a measured speed-up (references/65, speed-engineer) |
 | HACKATHON | hackathon, game jam, 24 or 48 hour build | `/ofa-hack`: timeboxed pipeline, demo path first, quick gates, pitch (references/60) |
 | MAP | "where is X", "who depends on", onboarding to a new repo, pre-AUDIT | architecture diagram (archify) + file knowledge graph (understand-anything) in `.ofa/maps/` |
 
@@ -71,7 +72,7 @@ Mixed requests: GUIDE explains, BUILD executes.
 11 LEARN ledger, design log, skill patches; stage receipt written to `.ofa/receipts/<date>.md`
 ```
 
-Track the loop with `python3 scripts/pipeline.py` (references/60): it prints the next stage, its agents and commands, and refuses to advance until the gate passes. `slop-guard` runs after every write in BUILD; `test-swarm` runs in VERIFY.
+Track the loop with `python3 scripts/pipeline.py` (references/60): it prints the next stage, its agents and commands, and refuses to advance until the gate passes. `slop-guard` runs after every write in BUILD; the speed hook (`scripts/speed.py hook`, references/65) sends back N+1 calls, blocking I/O and effects without deps after every code write; `test-swarm` runs in VERIFY.
 
 Skip steps only for trivial work (typo, one-line change). Never skip BRAIN and VERIFY on production work. A change that alters scope or cost after approval returns to AG2.
 
@@ -110,7 +111,7 @@ The full task-to-file table and every slash command live in `references/62-routi
 
 ## Specialist agents and platforms
 
-Roster (the router picks; never load all): `security-master`, `legal-compliance`, `backend-data-master`, `ecommerce-master`, `design-master`, `design-critic`, `design-jury`, `legal-jury`, `security-jury`, `product-jury`, `code-review-jury`, `launch-jury`, `pricing-jury`, `ux-research-jury`, `qa-jury`, `reverse-engineer`, `benchmark-suite`, `red-team-self`, `mcp-server`, `project-memory`, `figma-export`, `research-streams`, `changelog-auto`, `observability-watchdog`, `brief-diff`, `competitor-radar`, `legal-change-alerts`, `runbook-generator`, `scaffold-from-screenshot`, `migration-safety`, `integrations`, `offline-mode`, `visual-receipts`, `test-swarm`, `project-brain`, `slop-guard`, `seo-gap`, `self-update`, `devops-master`, `qa-perf-a11y-master`, `seo-playbook`, `docs-master`, `motion-master`, `creative-studio`, `prompt-forge`, `lenisap-bits`, `mobile-master`, `ai-engineering-master`, `cloud-finops-master`, `hardware-master`, `growth-master`, `grill-me`, `spec-writer`, `spec-synth`, `ticket-slicer`, `spec-runner`, `slice-builder`, `tdd-loop`, `debug-loop`, `two-pass-review`, `doubt-reviewer`, `deep-modules`, `api-contract`, `ci-pipeline`, `git-workflow`, `context-curator`, `source-verifier`, `deprecation-planner`, `devtools-check`.
+Roster (the router picks; never load all): `security-master`, `legal-compliance`, `backend-data-master`, `ecommerce-master`, `design-master`, `design-critic`, `design-jury`, `legal-jury`, `security-jury`, `product-jury`, `code-review-jury`, `launch-jury`, `pricing-jury`, `ux-research-jury`, `qa-jury`, `reverse-engineer`, `benchmark-suite`, `red-team-self`, `mcp-server`, `project-memory`, `figma-export`, `research-streams`, `changelog-auto`, `observability-watchdog`, `brief-diff`, `competitor-radar`, `legal-change-alerts`, `runbook-generator`, `scaffold-from-screenshot`, `migration-safety`, `integrations`, `offline-mode`, `visual-receipts`, `test-swarm`, `speed-engineer`, `project-brain`, `slop-guard`, `seo-gap`, `self-update`, `devops-master`, `qa-perf-a11y-master`, `seo-playbook`, `docs-master`, `motion-master`, `creative-studio`, `prompt-forge`, `lenisap-bits`, `mobile-master`, `ai-engineering-master`, `cloud-finops-master`, `hardware-master`, `growth-master`, `grill-me`, `spec-writer`, `spec-synth`, `ticket-slicer`, `spec-runner`, `slice-builder`, `tdd-loop`, `debug-loop`, `two-pass-review`, `doubt-reviewer`, `deep-modules`, `api-contract`, `ci-pipeline`, `git-workflow`, `context-curator`, `source-verifier`, `deprecation-planner`, `devtools-check`.
 
 Plan with `python3 scripts/route.py "<request>" --stack php|next|wp|static|node --market XX --explain`. It returns the mode, stages and parallel waves; `security-master` and `qa-perf-a11y-master` are always present on build, audit, upgrade and harden work. Dispatch each wave in parallel, merge with `python3 scripts/merge_reports.py reports/*.json`, and block on open S1 or S2 findings. Details: references/14.
 

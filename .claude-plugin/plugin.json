@@ -88,6 +88,7 @@
     "./dist/claude-agents/spec-runner.md",
     "./dist/claude-agents/spec-synth.md",
     "./dist/claude-agents/spec-writer.md",
+    "./dist/claude-agents/speed-engineer.md",
     "./dist/claude-agents/tdd-loop.md",
     "./dist/claude-agents/test-swarm.md",
     "./dist/claude-agents/ticket-slicer.md",

@@ -55,6 +55,7 @@ SPECIALISTS = {
     "offline-mode":           ("offline-mode", True, "agents/offline-mode.md"),
     "visual-receipts":        ("visual-receipts", True, "agents/visual-receipts.md"),
     "test-swarm":             ("test-swarm", True, "agents/test-swarm.md + 57"),
+    "speed-engineer":         ("speed-engineer", True, "agents/speed-engineer.md + 65 + 23"),
     "project-brain":          ("project-brain", True, "agents/project-brain.md + 58"),
     "slop-guard":             ("slop-guard", True, "agents/slop-guard.md + 59"),
     "seo-gap":                ("seo-gap", True, "agents/seo-gap.md + domains/seo-master.md"),
@@ -128,6 +129,7 @@ HOME_STAGE = {
     "offline-mode": "intake",
     "visual-receipts": "harden",
     "test-swarm": "harden",
+    "speed-engineer": "harden",
     "project-brain": "intake",
     "slop-guard": "build",
     "seo-gap": "discover",
@@ -207,6 +209,10 @@ K = {
     "hardware-master": [
         (r"\b(firmware|pcb|schematic|kicad|gerber\w*|esp32|stm32|nrf52|rp2040|arduino|microcontroller|mcu|bom|embedded|iot device|sensor board|wearable)\b", 2),
         (r"\b(circuit|breadboard|soldering|battery management|ota update)\b", 1),
+    ],
+    "speed-engineer": [
+        (r"\b(speed (it|this|up|my)|make (it|this|my \w+|the \w+) (fast|faster|quicker)|faster code|too slow|is slow|runs slow|slow (function|code|endpoint|api|script|loop|query|queries|page|site|app|website|build|server|response)\w*|hot ?path|profil(e|er|ing) (it|this|my|the)|cpu[- ](bound|heavy|profile)|bottleneck\w*|n\+1|latency|p95|optimi[sz]e (performance|speed|this code|the code|my code|it))\b", 2),
+        (r"\b(slow|lag\w*|sluggish|perf\w*|speed)\b", 1),
     ],
     "test-swarm": [
         (r"\b(load[- ]?test\w*|stress[- ]?test\w*|swarm|bug[- ]?bount\w*|fake (users|customers)|(100|200|500|1000) (users|personas|customers)|test (everything|all|it all)|brutal\w* test\w*|pentest my)\b", 2),

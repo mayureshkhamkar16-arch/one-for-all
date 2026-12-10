@@ -33,9 +33,9 @@ Der Ausgabestil (ADHD + ponytail + caveman) ist ab jedem Sitzungsstart aktiv, un
 
 | Was | Anzahl |
 |---|---:|
-| Spezialisten-Agenten | 82 |
-| Slash-Befehle | 76 |
-| Referenzpakete (nur bei Bedarf geladen) | 88 |
+| Spezialisten-Agenten | 83 |
+| Slash-Befehle | 77 |
+| Referenzpakete (nur bei Bedarf geladen) | 89 |
 | Expertenjurys | 9 |
 | Release-Gates | 14 |
 | Test-Personas | 200 |
@@ -57,6 +57,7 @@ Der Ausgabestil (ADHD + ponytail + caveman) ist ab jedem Sitzungsstart aktiv, un
 ## Neu in 3.0
 
 - Testschwarm mit 200 Personas: Kunden, Barrierefreiheit, Mobil, Bug-Bounty, Pentester, Last und Chaos; Bericht und automatische Korrektur (`/ofa-swarm`)
+- Speed-Engine: findet die langsame Funktion in einem echten Lauf, schreibt sie schneller und besteht nur, wenn alle aufgezeichneten Fälle und neue Eingaben dieselben Antworten geben und der Code messbar schneller ist; ein Hook meldet N+1-Aufrufe und blockierendes I/O nach jeder Änderung (`/ofa-speed`)
 - Anti-Slop-Gate für UI und Code mit Copy-Paste-Erkennung, die Wiederverwendung erzwingt (`/ofa-slop`)
 - Obsidian-taugliches Projektgehirn: Code-Graph und deine Vorlieben (`/ofa-brain`)
 - Token-Ökonomie: komprimiert wird, was das Modell liest, nie was du bekommst (`/ofa-squeeze`)

@@ -18,10 +18,11 @@ Blocked by default (configurable via env var OFA_GUARD_ALLOW):
 This is a blocker, not a nag: the user approves by typing the command again in
 the chat after confirming, or disables by setting OFA_GUARD_ALLOW=1.
 
-Usage: python3 scripts/guard_destructive.py "<command>"
+Usage: python3 scripts/guard_destructive.py "<command>"   (or the hook JSON on stdin)
 """
 from __future__ import annotations
 
+import json
 import os
 import re
 import sys
@@ -50,9 +51,15 @@ PATTERNS = [
 def main() -> int:
     if ALLOW:
         return 0
-    if len(sys.argv) < 2:
+    cmd = " ".join(sys.argv[1:]).strip()
+    if not cmd and not sys.stdin.isatty():
+        # Claude Code sends the pending tool call as JSON on stdin (there is no CLAUDE_TOOL_INPUT_* variable).
+        try:
+            cmd = str((json.loads(sys.stdin.read() or "{}").get("tool_input") or {}).get("command") or "")
+        except ValueError:
+            return 0
+    if not cmd:
         return 0
-    cmd = " ".join(sys.argv[1:])
     for skip in SKIP:
         if skip and skip in cmd:
             return 0

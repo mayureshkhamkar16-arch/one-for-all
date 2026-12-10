@@ -33,9 +33,9 @@ iwr -useb https://raw.githubusercontent.com/mayureshkhamkar16-arch/one-for-all/m
 
 | 内容 | 数量 |
 |---|---:|
-| 专家智能体 | 82 |
-| 斜杠命令 | 76 |
-| 参考资料包 (只在需要时加载) | 88 |
+| 专家智能体 | 83 |
+| 斜杠命令 | 77 |
+| 参考资料包 (只在需要时加载) | 89 |
 | 专家评审团 | 9 |
 | 发布关卡 | 14 |
 | 测试角色 | 200 |
@@ -57,6 +57,7 @@ iwr -useb https://raw.githubusercontent.com/mayureshkhamkar16-arch/one-for-all/m
 ## 3.0 新功能
 
 - 200 人格测试群：普通客户、无障碍用户、移动端、漏洞赏金猎人、渗透测试、压测和混沌测试；报告并自动修复 (`/ofa-swarm`)
+- 速度引擎：在真实运行中找到慢函数并重写得更快，只有当所有录制用例和新输入的答案完全相同且实测更快时才通过；每次编辑后由钩子退回 N+1 调用和阻塞 I/O (`/ofa-speed`)
 - UI 与代码的 AI 糟粕关卡，带复制粘贴检测，强制代码复用 (`/ofa-slop`)
 - 可用 Obsidian 打开的项目大脑：代码依赖图和你的偏好 (`/ofa-brain`)
 - Token 节省：只压缩模型读取的内容，交付物质量不降 (`/ofa-squeeze`)

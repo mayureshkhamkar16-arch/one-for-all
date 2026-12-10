@@ -31,7 +31,7 @@ cd ~/.claude/skills/one-for-all
 ./install.sh
 ```
 
-Start a new Claude Code session. You get 76 `/ofa-*` commands, the standard hooks, and the output style (combo by default) switched on at session start. The installer also fetches the companion skills ponytail, caveman and i-have-adhd from GitHub at pinned commits; offline it skips them and OFA uses its bundled styles.
+Start a new Claude Code session. You get 77 `/ofa-*` commands, the standard hooks, and the output style (combo by default) switched on at session start. The installer also fetches the companion skills ponytail, caveman and i-have-adhd from GitHub at pinned commits; offline it skips them and OFA uses its bundled styles.
 
 Preview what the installer will do without writing anything:
 
