@@ -12,6 +12,8 @@ Steps:
 4. Minimal diffs. No commented-out blocks. Comments explain why, not what.
 5. Merge parallel reports with `python3 scripts/merge_reports.py reports/*.json`. Block on any open S1 or S2 finding.
 6. After each slice: `/ofa-verify` for the touched files, then move to the next slice.
-7. Receipt per slice.
+7. Receipt per slice, and one commit per task so any task can be reverted alone.
+8. `slop-guard` after every write: `python3 scripts/slop_scan.py <changed paths>`; errors block the slice.
+9. `--auto`: the approved plan is the only approval; tasks run back to back, and the run pauses on a failed gate or a risky step (migration, deletion, money path, auth change).
 
 Scope: $ARGUMENTS

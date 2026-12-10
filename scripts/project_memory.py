@@ -38,7 +38,7 @@ def detect_stack():
             ]:
                 if key in deps:
                     detected.append(label)
-        except Exception:
+        except (OSError, ValueError):  # unreadable or invalid package.json: skip node detection
             pass
     if (ROOT / "composer.json").exists():
         detected.append("PHP (composer)")

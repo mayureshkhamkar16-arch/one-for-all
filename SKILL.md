@@ -42,6 +42,7 @@ When the user gives a free-form task without naming modules, **route first, then
 | RESEARCH | trends, competitors, ideas | teardown and extracted principles, no code |
 | LEGAL | privacy, terms, compliance questions | advice in the references/09 format |
 | DSA | algorithmic code, nested loops, user-scale sizing, complexity review | input shape + Big-O target + structure pick + pattern + one-line complexity comment + test triad (references/23, dsa-coach) |
+| HACKATHON | hackathon, game jam, 24 or 48 hour build | `/ofa-hack`: timeboxed pipeline, demo path first, quick gates, pitch (references/60) |
 | MAP | "where is X", "who depends on", onboarding to a new repo, pre-AUDIT | architecture diagram (archify) + file knowledge graph (understand-anything) in `.ofa/maps/` |
 
 Mixed requests: GUIDE explains, BUILD executes.
@@ -62,6 +63,8 @@ Mixed requests: GUIDE explains, BUILD executes.
 10 DELIVER files, how to run, evidence, risks, legal advice, next step
 11 LEARN ledger, design log, skill patches; stage receipt written to `.ofa/receipts/<date>.md`
 ```
+
+Track the loop with `python3 scripts/pipeline.py` (references/60): it prints the next stage, its agents and commands, and refuses to advance until the gate passes. `slop-guard` runs after every write in BUILD; `test-swarm` runs in VERIFY.
 
 Skip steps only for trivial work (typo, one-line change). Never skip BRAIN and VERIFY on production work. A change that alters scope or cost after approval returns to AG2.
 
@@ -169,6 +172,14 @@ The `legal-compliance` agent gives advice, not only flags. Resolve jurisdictions
 | UI animation, dialog, toast, drawer, page transition, reduced motion | references/domains/animation-emil.md |
 | premium design, hero, landing, anti-slop, signature moment | references/domains/impeccable-design.md, references/05-design-direction-anti-slop.md |
 | legal and compliance outside India (EU, UK, US states, LatAm, APAC, Gulf, Africa) | references/legal/other-regions.md, sector packs under `references/legal/`, `legal-compliance` |
+| one pipeline idea to ship, non-coders, voice or broken prompts in any language | references/60-pipeline-and-hackathon.md, `scripts/pipeline.py`, `/ofa-go` |
+| hackathon, 24 or 48 hour build, demo day | references/60-pipeline-and-hackathon.md, `/ofa-hack` |
+| test everything: 200 personas, security, injection, load, perf, a11y, SEO, i18n, chaos; report and auto-fix | references/57-test-swarm.md, `test-swarm`, `scripts/swarm.py`, `/ofa-swarm` |
+| project brain, Obsidian vault, code graph, remember preferences | references/58-project-brain.md, `project-brain`, `scripts/brain.py`, `/ofa-brain` |
+| AI slop in UI or code, duplicate code, reuse check, interaction floor, combined design skills | references/59-design-layer.md, `slop-guard`, `scripts/slop_scan.py`, `/ofa-slop` |
+| keyword research, competitor content gap, outrank | `seo-gap`, `scripts/seo_gap.py`, `/ofa-seo-gap` |
+| keep OFA current, stale facts, package drift, new release | references/61-self-update.md, `self-update`, `scripts/self_update.py`, `/ofa-update` |
+| token economy, compress logs/JSON/traces, auto-wire caveman/ponytail/adhd/headroom | references/56-token-economy.md, `scripts/token_saver.py`, `/ofa-squeeze` |
 | pick the right model per subtask, save tokens | references/25-model-routing.md, `model-router`, `scripts/model_pick.py` |
 | live research, last 30 days, Reddit + HN + YT + X + TikTok + news | references/26-live-research.md, `/ofa-live` |
 | AI-looking UI, "clean this up", generic slop | references/27-anti-slop-audit.md, `unslop`, `/ofa-unslop` |
@@ -210,10 +221,28 @@ All agents obey references/15: all-device (UC-01), security and abuse baseline (
 - No emojis. No em dashes or en dashes; use commas, colons, parentheses or hyphens. Correct grammar and spelling.
 - Comments explain why, in English, never what. UI strings, toasts and errors in English unless the project is localized. Commit messages in English.
 - Only the code that is needed. No dead code, no commented-out blocks, no demo scaffolding.
+- Reuse before writing: search the repo (and `.ofa/brain/code-map.md`) for an existing helper, component or pattern before adding one. `slop_scan.py` flags duplicated blocks (SL-C14); a second copy of the same logic is a defect.
 - Verify every dependency, API and flag exists before using it (references/18). Pin versions with a lockfile.
 - Tailwind utility classes and design tokens for styling unless the project already uses something else; no inline styles. Semantic HTML first, component second, animation third; the page works with JavaScript slow or off.
 - Every async UI has loading, empty, error and success states. Every form validates on client and server, has accessible errors and spam control.
 - Config and secrets come from environment variables; commit `.env.example`, never `.env`.
+
+## Engineering discipline (no excuses)
+
+- Turn every task into a check you can run: "fix the bug" means "write a test that reproduces it, then make it pass". Plans list `step -> verify: check`.
+- Surgical changes: every changed line traces to the request. Unrelated dead code is reported, not deleted. If 200 lines could be 50, rewrite before review.
+- Debugging is phase-gated: reproduce with a failing check, minimize, hypothesize, instrument, fix, add the regression test. No fix before a reproducer.
+- Review in two passes in separate contexts: spec compliance first, code quality second. Keep each change near 100 lines; label review notes S1 to S4, Nit, Optional or FYI.
+- Test mix by count: about 80 percent unit, 15 percent integration, 5 percent end-to-end.
+- Commands orchestrate, agents hold the discipline: a slash command may call agents, never another slash command; a jury persona never calls another persona.
+
+| Excuse | Answer |
+|---|---|
+| "It is a small change, tests can wait" | small changes break prod too; the reproducer is the change |
+| "I will clean it up later" | later never ships; leave it clean or leave a `shortcut:` comment with the limit |
+| "It works on my machine" | run the gate; evidence or it did not happen |
+| "The user did not ask for security" | security is never optional (references/15 UC-02) |
+| "One more abstraction makes it flexible" | flexibility nobody asked for is cost; reuse what exists |
 
 ## Token discipline
 
@@ -221,7 +250,7 @@ All agents obey references/15: all-device (UC-01), security and abuse baseline (
 - Do not paste large files into chat; write files and report paths. Do not re-read what is already in context. Batch independent tool calls.
 - Research budgets: quick fact 1 search; design research 5 to 8 sources; deep competitive 10 to 20. Stop when each decision is backed.
 - Summaries 8 lines or fewer unless depth is requested. Load reference files on demand; never all of them.
-- Compress big tool output before it enters context (logs, JSON, traces); keep errors intact.
+- Compress big tool output before it enters context: `python3 scripts/token_saver.py squeeze - --stats` (references/56). Errors and security lines stay verbatim; deliverables are never compressed.
 
 ## Confidentiality and safety
 
@@ -247,6 +276,14 @@ Install with `python3 scripts/install_commands.py` (user-level) or add `--projec
 - `/ofa-ledger [search|add|review] [args]` - read, append, or search the mistake ledgers
 - `/ofa-map [path]` - run `archify` and `understand-anything`; diagram plus knowledge graph in `.ofa/maps/`
 - `/ofa-adhd`, `/ofa-caveman`, `/ofa-ponytail`, `/ofa-combo`, `/ofa-impeccable` - switch output style for the session (reference 24). All styles are bundled; no separate download.
+- `/ofa-go <idea>` - anyone, any language: refine the idea, confirm, run the whole pipeline (reference 60)
+- `/ofa-hack <idea>` - hackathon mode, timeboxed to the event length
+- `/ofa-swarm [url]` - 200-persona test swarm, report, auto-fix S1/S2 (reference 57)
+- `/ofa-brain [sync|ask|note|prefer]` - project brain (reference 58)
+- `/ofa-slop [path]` - deterministic slop and duplicate-code scan, fixed by slop-guard (reference 59)
+- `/ofa-seo-gap <yours> <competitors>` - keyword and competitor gap
+- `/ofa-update` - self-update check and verified patch loop (reference 61)
+- `/ofa-squeeze <file|detect|plan>` - compress tool output, detect installed token savers (reference 56)
 - `/ofa-only <topic>` - narrow load, only the references and agents a topic needs
 - `/ofa-live <topic>` - last-30-days research, cited brief
 - `/ofa-unslop <path>` - audit a UI for AI aesthetics; fix in ten ordered passes

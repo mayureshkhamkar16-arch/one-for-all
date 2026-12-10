@@ -60,4 +60,6 @@ Given a public URL, infer the stack, hosting, CDN, analytics, likely database sh
 - A guess is labelled "best guess". A confirmed tell gets the exact header or path as evidence.
 - Never claim an internal fact (DB, ORM, schema) unless a public endpoint confirms it. "Likely Postgres because the search facet count returns exact zero" is honest; "they use Postgres" is not.
 - Never recommend bypassing a paywall, reversing a client-side gate, or decompiling obfuscated JS.
+- Every conclusion ships with its evidence and its limits, and the report ends with what is still unknown.
+- Binary or native app analysis (Ghidra, IDA, Hopper; the `rea` MCP toolkit, MIT) only for software the user owns or is licensed and legally allowed to analyze. Never to defeat licensing, DRM or anti-cheat.
 - Receipts list every URL fetched and every header inspected, so the audit trail is rebuildable.

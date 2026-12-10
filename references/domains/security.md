@@ -453,6 +453,10 @@ Before considering a feature "done," confirm:
 
 ---
 
+## Tool index
+
+- trimstray/the-book-of-secret-knowledge (MIT): curated CLI, network, pentest and hardening tools with one-liners. Use it to pick a tool, then verify the tool's own docs before running it, and only against systems the user owns or is authorized to test.
+
 ## Verification discipline
 
 Security guidance shifts - hashing-parameter recommendations roughly 10x

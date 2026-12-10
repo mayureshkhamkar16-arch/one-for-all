@@ -29,16 +29,19 @@ def parse_cfg():
     if not CFG.exists():
         print(f"WARN: no config at {CFG}; create it with lines like `- https://example.com/pricing` (max 5)", file=sys.stderr)
         return []
+    return read_url_list(CFG, 5)
+
+
+def read_url_list(path, limit):
+    """`- https://...` lines from a config file, comments skipped. Shared with legal_alerts.py."""
     urls = []
-    for line in CFG.read_text(encoding="utf-8").splitlines():
+    for line in path.read_text(encoding="utf-8").splitlines():
         line = line.strip()
-        if not line or line.startswith("#"):
-            continue
         if line.startswith("- "):
             line = line[2:].strip()
-        if line.startswith("http://") or line.startswith("https://"):
+        if line.startswith(("http://", "https://")):
             urls.append(line)
-    return urls[:5]
+    return urls[:limit]
 
 
 def fetch(url, timeout=15):

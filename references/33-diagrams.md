@@ -269,6 +269,10 @@ Prefer draw.io or Cloudcraft when the audience expects vendor icons. D2 with ico
 
 For enterprise architecture. Three layers (business, application, technology), stereotyped boxes and arrows. Draw in Archi; export to PNG.
 
+## Further reading
+
+- donnemartin/system-design-primer (CC BY-SA 4.0, ideas only): scalability, caching, load balancing, queues, consistency trade-offs, back-of-envelope numbers. Link it in HLD docs; do not copy its text.
+
 ## Rules the orchestrator follows
 
 - Pick the smallest diagram that answers the question.
