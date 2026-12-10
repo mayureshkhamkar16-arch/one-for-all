@@ -1,8 +1,10 @@
 #!/usr/bin/env bash
 # One-for-All: one-command installer.
 #
-# Installs every /ofa-* slash command and the opt-in hooks into the user's
-# Claude Code config. Idempotent, with a backup of settings.json before any write.
+# A user-level install runs quick-install.sh on this checkout, so the result is the same as the
+# one-line install: the skill in ~/.claude/skills, every /ofa-* command, every agent, the hooks,
+# the companion skills, and the skill in every other AI tool found. --project, --dry-run and
+# --uninstall work on this checkout in place. Idempotent; settings.json is backed up before a write.
 # Works on any POSIX shell with Python 3.8 or newer.
 #
 # Usage:
@@ -30,11 +32,6 @@ AUTHOR=""
 DOCTOR=0
 
 die() { echo "error: $*" >&2; exit 2; }
-
-# Refuse to run as root to keep the blast radius small.
-if [ "$(id -u 2>/dev/null || echo 1000)" = "0" ] && [ -z "${OFA_ALLOW_ROOT:-}" ]; then
-  die "refusing to run as root. If you really mean it: OFA_ALLOW_ROOT=1 ./install.sh"
-fi
 
 while [ $# -gt 0 ]; do
   case "$1" in
@@ -90,7 +87,17 @@ if [ "$UNINSTALL" -eq 1 ]; then
   exit 0
 fi
 
+if [ -z "$PROJECT" ] && [ -z "$DRY" ]; then
+  [ "$NO_HOOKS" -eq 1 ] && PROFILE=off
+  [ "$NO_COMPANIONS" -eq 1 ] && export OFA_NO_COMPANIONS=1
+  OFA_SRC="$HERE" OFA_PROFILE="$PROFILE" exec bash "$HERE/quick-install.sh"
+fi
+
 python3 "$HERE/scripts/install_commands.py" $PROJECT $DRY
+# Agents too, so a project install is as complete as a user install.
+if [ -n "$PROJECT" ]; then
+  [ -n "$DRY" ] && echo "would copy $(ls "$HERE/dist/claude-agents" | wc -l | tr -d ' ') agents to ./.claude/agents" || { mkdir -p .claude/agents && cp "$HERE/dist/claude-agents/"*.md .claude/agents/; }
+fi
 if [ "$NO_HOOKS" -eq 0 ]; then
   python3 "$HERE/scripts/install_hooks.py" --profile "$PROFILE" $PROJECT $DRY
 fi

@@ -10,10 +10,10 @@ From a broken prompt to deployed code, in any country and any language, with zer
 
 *One skill. Every specialist. Only the ones your task needs.*
 
-[![version](https://img.shields.io/badge/version-3.0.1-black)](CHANGELOG.md)
+[![version](https://img.shields.io/badge/version-3.0.2-black)](CHANGELOG.md)
 [![license](https://img.shields.io/badge/license-MIT-black)](LICENSE)
 [![deps](https://img.shields.io/badge/dependencies-0-black)](#proof-not-promises)
-[![tests](https://img.shields.io/badge/tests-173_passing-black)](gold/tests)
+[![tests](https://img.shields.io/badge/tests-175_passing-black)](gold/tests)
 [![gates](https://img.shields.io/badge/suite_checks-480%2F480-black)](scripts/check_suite.py)
 [![routing](https://img.shields.io/badge/routing_recall-1.0-black)](scripts/route_eval.py)
 
@@ -391,7 +391,7 @@ Full specs: [`agents/`](agents). Dispatch rules: [`agents/README.md`](agents/REA
 Run these on your own checkout. Every number on this page comes from them.
 
 ```bash
-python3 -m unittest discover -s gold/tests   # 173 tests
+python3 -m unittest discover -s gold/tests   # 175 tests
 python3 scripts/check_suite.py               # 480/480 consistency checks
 python3 scripts/route_eval.py                # 42 prompts: routing recall 1.0, wrong loads 0
 python3 scripts/slop_scan.py scripts         # OFA scans its own code: 0 errors
@@ -437,7 +437,7 @@ The installers add ponytail, caveman and i-have-adhd for you, pinned and opt-out
 
 - Security testing runs only on your own app or a target you are authorized to test. The swarm refuses public hosts unless you pass `--i-own-this`.
 - No secrets in code, logs, URLs or client bundles. Exposed secrets are reported by file path and must be rotated, never printed.
-- Destructive commands are blocked by a hook unless you opt in (the hook reads the tool call Claude Code sends on stdin; tested in a real session). No root execution unless `OFA_ALLOW_ROOT=1`.
+- Destructive commands are blocked by a hook unless you opt in (the hook reads the tool call Claude Code sends on stdin; tested in a real session).
 
 Threat model: [SECURITY.md](SECURITY.md).
 

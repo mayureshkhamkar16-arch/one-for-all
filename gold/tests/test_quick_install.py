@@ -45,6 +45,31 @@ class QuickInstallTests(unittest.TestCase):
                 self.assertFalse(Path(h, d).exists(), d)
             self.assertIn("no other AI tool found", r.stdout)
 
+    def test_clone_install_sh_is_as_complete_as_one_line(self):
+        # An AI that clones the repo and runs ./install.sh (even as root) must get everything, not only the skill.
+        with tempfile.TemporaryDirectory() as h:
+            Path(h, ".codex").mkdir()
+            clone = Path(h, ".claude/skills/one-for-all")
+            shutil.copytree(ROOT, clone, ignore=shutil.ignore_patterns("__pycache__", ".ofa", "reports"))
+            env = dict(os.environ, HOME=h, OFA_NO_COMPANIONS="1")
+            r = subprocess.run(["bash", str(clone / "install.sh")], env=env, capture_output=True, text=True, timeout=300)
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            self.assertTrue((clone / "SKILL.md").is_file())
+            self.assertEqual(sorted(p.name for p in Path(h, ".claude/skills").iterdir()), ["one-for-all"])
+            self.assertEqual(len(list(Path(h, ".claude/agents").glob("*.md"))), len(list((ROOT / "dist/claude-agents").glob("*.md"))))
+            self.assertEqual(len(list(Path(h, ".claude/commands").glob("ofa-*.md"))), len(list((ROOT / "commands").glob("ofa-*.md"))))
+            self.assertIn("speed.py", Path(h, ".claude/settings.json").read_text())
+            self.assertTrue(Path(h, ".agents/skills/one-for-all/scripts/speed.py").is_file())
+            self.assertFalse(Path(h, ".agents/skills/one-for-all/.git").exists())
+
+    def test_profile_off_installs_no_hooks(self):
+        with tempfile.TemporaryDirectory() as h:
+            env = dict(os.environ, HOME=h, OFA_SRC=str(ROOT), OFA_NO_COMPANIONS="1", OFA_PROFILE="off")
+            r = subprocess.run(["bash", str(ROOT / "quick-install.sh")], env=env, capture_output=True, text=True, timeout=300)
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            self.assertFalse(Path(h, ".claude/settings.json").exists())
+            self.assertTrue(Path(h, ".claude/agents").is_dir())
+
 
 if __name__ == "__main__":
     unittest.main()
