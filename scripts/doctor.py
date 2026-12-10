@@ -58,10 +58,11 @@ def doctor():
     ))
 
     commands = sorted((ROOT / "commands").glob("*.md"))
-    skill_text = (ROOT / "SKILL.md").read_text(encoding="utf-8") if (ROOT / "SKILL.md").exists() else ""
+    # The command catalog lives in references/62 since SKILL.md was slimmed; count both.
+    skill_text = "".join(p.read_text(encoding="utf-8") for p in (ROOT / "SKILL.md", ROOT / "references" / "62-routing-and-commands.md") if p.exists())
     orphan_commands = [c.stem for c in commands if f"`/{c.stem}" not in skill_text and f"/{c.stem}" not in skill_text]
     findings.append(check(
-        f"commands referenced in SKILL.md ({len(commands)} total)",
+        f"commands referenced in SKILL.md or references/62 ({len(commands)} total)",
         not orphan_commands,
         f"orphan: {', '.join(orphan_commands)}" if orphan_commands else "",
     ))

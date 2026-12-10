@@ -112,7 +112,8 @@ def show(s):
     print("Agents: " + ", ".join(agents))
     print("Run:")
     for c in cmds:
-        print(f"  {c}")
+        # absolute path, so the command works from the user's project folder, not only from the skill folder
+        print("  " + c.replace("python3 scripts/", f'python3 "{HERE}"/'))
     print("Gate: " + (", ".join(gate(g)[1] for g in gates) if gates else "user confirms") + "\nThen: pipeline.py done")
 
 
