@@ -10,10 +10,10 @@ From a broken prompt to deployed code, in any country and any language, with zer
 
 *One skill. Every specialist. Only the ones your task needs.*
 
-[![version](https://img.shields.io/badge/version-3.0.0-black)](CHANGELOG.md)
+[![version](https://img.shields.io/badge/version-3.0.1-black)](CHANGELOG.md)
 [![license](https://img.shields.io/badge/license-MIT-black)](LICENSE)
 [![deps](https://img.shields.io/badge/dependencies-0-black)](#proof-not-promises)
-[![tests](https://img.shields.io/badge/tests-150_passing-black)](gold/tests)
+[![tests](https://img.shields.io/badge/tests-151_passing-black)](gold/tests)
 [![gates](https://img.shields.io/badge/suite_checks-474%2F474-black)](scripts/check_suite.py)
 [![routing](https://img.shields.io/badge/routing_recall-1.0-black)](scripts/route_eval.py)
 
@@ -379,7 +379,7 @@ Full specs: [`agents/`](agents). Dispatch rules: [`agents/README.md`](agents/REA
 Run these on your own checkout. Every number on this page comes from them.
 
 ```bash
-python3 -m unittest discover -s gold/tests   # 150 tests
+python3 -m unittest discover -s gold/tests   # 151 tests
 python3 scripts/check_suite.py               # 474/474 consistency checks
 python3 scripts/route_eval.py                # 42 prompts: routing recall 1.0, wrong loads 0
 python3 scripts/slop_scan.py scripts         # OFA scans its own code: 0 errors
@@ -396,7 +396,8 @@ python3 scripts/doctor.py                    # health check of your install
 |---|---|
 | Claude Code | plugin marketplace (above), or `./install.sh --project` |
 | Codex (OpenAI) | copy `dist/codex-agents/*.toml` into `.codex/agents/`; `AGENTS.md` tells Codex how to delegate |
-| ChatGPT, Claude web or desktop | upload the skill zip or paste `SKILL.md`; for the style in every chat, paste the [always-on style line](INSTALL.md#3-claude-desktop--claude-web) into your preferences |
+| Claude web or desktop | upload [`one-for-all-claude-ai.zip`](https://github.com/mayureshkhamkar16-arch/one-for-all/releases/latest/download/one-for-all-claude-ai.zip) (claude.ai allows 200 files per skill; this build packs the rest) in Settings, Capabilities, Skills; for the style in every chat, paste the [always-on style line](INSTALL.md#3-claude-desktop--claude-web) into your preferences |
+| ChatGPT | upload or paste `SKILL.md` and ask it to follow it |
 | Gemini CLI, Cursor, Zed, Trae, Qwen, Kiro, local models | put "Read `SKILL.md` and follow it" in the system prompt; details in [INSTALL.md](INSTALL.md) |
 
 Requirements: Python 3.8 or newer for the scripts. Without Python, the Markdown skill still works; you lose the deterministic router and scanners.
