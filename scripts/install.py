@@ -22,17 +22,19 @@ SKILL_HOME = Path.home() / ".claude" / "skills" / "one-for-all"
 
 
 def stable_copy(argv):
-    """Copy this tree to SKILL_HOME (old copy kept as .bak) and rerun the install from there."""
+    """Copy this tree to SKILL_HOME (old copy kept in ~/.ofa-backup) and rerun the install from there."""
     rest = [a for a in argv if a != "--stable"]
     if SKILL_HOME.exists() and ROOT == SKILL_HOME.resolve():
         return main(rest)
     if "--dry-run" in argv:
         print(f"would copy {ROOT} -> {SKILL_HOME}")
         return main(rest)
-    bak = SKILL_HOME.with_name("one-for-all.bak")
+    # Outside the skills folder: a backup inside it loads as a second skill with the same name.
+    bak = Path.home() / ".ofa-backup" / "claude" / "one-for-all"
     if SKILL_HOME.exists():
         shutil.rmtree(bak, ignore_errors=True)
-        SKILL_HOME.rename(bak)
+        bak.parent.mkdir(parents=True, exist_ok=True)
+        shutil.move(str(SKILL_HOME), str(bak))
     shutil.copytree(ROOT, SKILL_HOME, ignore=shutil.ignore_patterns(".git", "node_modules", "__pycache__"))
     print(f"skill copied to {SKILL_HOME}")
     return subprocess.run([sys.executable, "-I", str(SKILL_HOME / "scripts" / "install.py"), *rest]).returncode

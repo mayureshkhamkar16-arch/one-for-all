@@ -80,17 +80,21 @@ Pick one path only. Installing the same skill twice by different methods loads i
 /plugin install one-for-all@one-for-all
 ```
 
-**Mac or Linux terminal**
+**Mac or Linux terminal** (Claude Code, plus Codex, Gemini CLI, Cursor, GitHub Copilot and OpenCode when they are installed)
 
 ```bash
 curl -sSL https://raw.githubusercontent.com/mayureshkhamkar16-arch/one-for-all/main/quick-install.sh | bash
 ```
 
-**Windows PowerShell**
+**Windows PowerShell** (same tools)
 
 ```powershell
 iwr -useb https://raw.githubusercontent.com/mayureshkhamkar16-arch/one-for-all/main/install.ps1 | iex
 ```
+
+**Claude web or desktop, ChatGPT, or any chat AI with file upload and code execution**
+
+Download [`one-for-all-claude-ai.zip`](https://github.com/mayureshkhamkar16-arch/one-for-all/releases/latest/download/one-for-all-claude-ai.zip). In Claude, upload it in Settings, Capabilities, Skills. In other chat AIs, attach it and say: "Unzip this, read one-for-all/SKILL.md and follow it." It holds the whole skill as text packs and rebuilds itself on first use.
 
 Check that it works:
 
@@ -397,11 +401,12 @@ python3 scripts/doctor.py                    # health check of your install
 
 | AI | How to load |
 |---|---|
-| Claude Code | plugin marketplace (above), or `./install.sh --project` |
-| Codex (OpenAI) | copy `dist/codex-agents/*.toml` into `.codex/agents/`; `AGENTS.md` tells Codex how to delegate |
+| Claude Code | plugin marketplace or the one-line installer (above), or `./install.sh --project` |
+| Codex (OpenAI), Gemini CLI | the one-line installer puts the skill in `~/.agents/skills/` and the Codex agents in `~/.codex/agents/`; `AGENTS.md` tells Codex how to delegate |
+| Cursor, GitHub Copilot, OpenCode | the one-line installer puts the skill in `~/.cursor/skills/`, `~/.copilot/skills/` or `~/.config/opencode/skills/` |
 | Claude web or desktop | upload [`one-for-all-claude-ai.zip`](https://github.com/mayureshkhamkar16-arch/one-for-all/releases/latest/download/one-for-all-claude-ai.zip) (claude.ai allows 200 files per skill; this build ships the rest as text packs) in Settings, Capabilities, Skills; for the style in every chat, paste the [always-on style line](INSTALL.md#3-claude-desktop--claude-web) into your preferences |
-| ChatGPT | upload or paste `SKILL.md` and ask it to follow it |
-| Gemini CLI, Cursor, Zed, Trae, Qwen, Kiro, local models | put "Read `SKILL.md` and follow it" in the system prompt; details in [INSTALL.md](INSTALL.md) |
+| ChatGPT and other chat AIs | attach the same zip and ask it to unzip and follow `one-for-all/SKILL.md` |
+| Zed, Trae, Qwen, Kiro, local models | put "Read `SKILL.md` and follow it" in the system prompt; details in [INSTALL.md](INSTALL.md) |
 
 Requirements: Python 3.8 or newer for the scripts. Without Python, the Markdown skill still works; you lose the deterministic router and scanners.
 

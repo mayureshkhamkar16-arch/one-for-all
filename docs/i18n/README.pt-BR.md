@@ -25,6 +25,8 @@ curl -sSL https://raw.githubusercontent.com/mayureshkhamkar16-arch/one-for-all/m
 iwr -useb https://raw.githubusercontent.com/mayureshkhamkar16-arch/one-for-all/main/install.ps1 | iex
 ```
 
+As duas últimas linhas também instalam a skill no Codex, Gemini CLI, Cursor, GitHub Copilot e OpenCode, se estiverem instalados. Para Claude web ou desktop, ChatGPT ou qualquer IA de chat que aceite arquivos: baixe [`one-for-all-claude-ai.zip`](https://github.com/mayureshkhamkar16-arch/one-for-all/releases/latest/download/one-for-all-claude-ai.zip) e envie (no Claude: Configurações, Capacidades, Skills), ou anexe e escreva: "Descompacte isto, leia one-for-all/SKILL.md e siga."
+
 Depois digite `/ofa-go <sua ideia>`. Não precisa saber programar: escreva do seu jeito, no seu idioma, ou cole a transcrição de um áudio.
 
 O estilo de saída (ADHD + ponytail + caveman) liga no início de cada sessão, e o instalador adiciona sozinho as skills companheiras ponytail, caveman e i-have-adhd. Para desligar: `OFA_NO_COMPANIONS=1`.

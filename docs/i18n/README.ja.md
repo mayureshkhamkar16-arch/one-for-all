@@ -25,6 +25,8 @@ curl -sSL https://raw.githubusercontent.com/mayureshkhamkar16-arch/one-for-all/m
 iwr -useb https://raw.githubusercontent.com/mayureshkhamkar16-arch/one-for-all/main/install.ps1 | iex
 ```
 
+最後の 2 行は、Codex、Gemini CLI、Cursor、GitHub Copilot、OpenCode が入っていれば、それらにもスキルを入れます。Claude の Web 版やデスクトップ版、ChatGPT など、ファイルを添付できるチャット AI では [`one-for-all-claude-ai.zip`](https://github.com/mayureshkhamkar16-arch/one-for-all/releases/latest/download/one-for-all-claude-ai.zip) をダウンロードしてアップロードするか (Claude では 設定、機能、スキル)、添付して「これを解凍し、one-for-all/SKILL.md を読んで従って」と伝えてください。
+
 あとは `/ofa-go <あなたのアイデア>` と入力するだけ。コーディングの知識は不要です。崩れた文章でも、日本語でも、音声メモの書き起こしでも構いません。
 
 出力スタイル (ADHD + ponytail + caveman) はセッション開始時に毎回自動でオンになり、インストーラーは補助 skill の ponytail、caveman、i-have-adhd も自動で入れます。不要なら `OFA_NO_COMPANIONS=1`。

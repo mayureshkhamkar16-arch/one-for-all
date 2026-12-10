@@ -25,6 +25,8 @@ curl -sSL https://raw.githubusercontent.com/mayureshkhamkar16-arch/one-for-all/m
 iwr -useb https://raw.githubusercontent.com/mayureshkhamkar16-arch/one-for-all/main/install.ps1 | iex
 ```
 
+最后两行还会把技能装进已安装的 Codex、Gemini CLI、Cursor、GitHub Copilot 和 OpenCode。Claude 网页版或桌面版、ChatGPT 或任何可上传文件的聊天 AI：下载 [`one-for-all-claude-ai.zip`](https://github.com/mayureshkhamkar16-arch/one-for-all/releases/latest/download/one-for-all-claude-ai.zip) 并上传 (Claude 中：设置、功能、技能)，或作为附件发送并说："解压它，阅读 one-for-all/SKILL.md 并照做。"
+
 然后输入 `/ofa-go <你的想法>`。不需要会写代码：写得乱也行，用中文也行，粘贴语音转写也行。
 
 每次会话开始时，输出风格 (ADHD + ponytail + caveman) 会自动开启，安装程序也会自动装好配套 skill：ponytail、caveman 和 i-have-adhd。不需要的话：`OFA_NO_COMPANIONS=1`。
