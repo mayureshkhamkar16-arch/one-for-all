@@ -100,7 +100,7 @@ FIX = {
     "rate": "Add per-IP and per-account rate limits returning 429 with Retry-After on auth, forms and APIs.",
     "trace": "Disable the TRACE method at the server.",
     "load": "Profile the slow route, add caching and indexes, move heavy work to a queue, then re-run the load test.",
-    "perf": "Enable gzip or brotli, cache static assets with long max-age and hashed names, cut page weight.",
+    "perf": "Enable gzip or brotli, cache static assets with long max-age and hashed names, cut page weight, defer scripts, size and lazy-load images; for slow code run speed.py (references/65).",
     "a11y": "Add lang, alt text, labels, accessible names and one h1; run axe for contrast (references/21).",
     "seo": "Add title, meta description, canonical, Open Graph tags and one h1 (references/domains/seo-master.md).",
     "i18n": "Declare lang, UTF-8 charset and dir=rtl for RTL locales.",
@@ -175,11 +175,19 @@ class Page(html.parser.HTMLParser):
         super().__init__()
         self.tags, self.links, self.imgs_no_alt, self.inputs, self.labels_for, self.h1 = [], set(), 0, [], set(), 0
         self.attrs_html, self.meta, self.title, self._in_title, self.buttons_empty, self._btn = {}, {}, "", False, 0, None
-        self.css = []
+        self.css, self.scripts, self.imgs, self._head = [], [], [], False
 
     def handle_starttag(self, tag, attrs):
         a = dict(attrs)
         self.tags.append(tag)
+        if tag == "head":
+            self._head = True
+        elif tag == "body":
+            self._head = False
+        if tag == "script" and a.get("src"):
+            self.scripts.append((a, self._head))
+        if tag == "img":
+            self.imgs.append(a)
         if tag == "html":
             self.attrs_html = a
         elif tag == "a" and a.get("href"):
@@ -208,6 +216,8 @@ class Page(html.parser.HTMLParser):
             self._btn = bool(a.get("aria-label") or a.get("title"))
 
     def handle_endtag(self, tag):
+        if tag == "head":
+            self._head = False
         if tag == "title":
             self._in_title = False
         elif tag == "button" and self._btn is False:
@@ -418,6 +428,41 @@ class Swarm:
             where = ", ".join(f"{h['file']}:{h['line']}" for h in hs[:3])
             self.add("responsive", RL_SEV[rule], f"{rule} {hs[0]['message']}", f"{len(hs)} hit(s): {where}", small)
 
+    def perf_assets(self, page, ph, cap=15):
+        """What a user on a slow phone feels: blocking scripts, JS weight, caching, image layout and loading."""
+        blocking = [a["src"] for a, in_head in page.scripts if in_head and not ({"defer", "async"} & set(a)) and a.get("type") != "module"]
+        if blocking:
+            self.add("perf", "S3", f"{len(blocking)} render-blocking script(s) in <head>", ", ".join(blocking[:5]), ph)
+        no_dims = sum(1 for a in page.imgs if not (a.get("width") and a.get("height")) and "aspect" not in (a.get("style") or "") and "fill" not in a)
+        if no_dims:
+            self.add("perf", "S4", f"{no_dims} image(s) without width and height (layout shift)", "img without width/height", ph)
+        eager = sum(1 for a in page.imgs[1:] if "loading" not in a)
+        if eager >= 3:
+            self.add("perf", "S4", f"{eager} images after the first load eagerly", 'add loading="lazy" (speed.py scan --fix)', ph)
+        base = urllib.parse.urlsplit(self.url)
+        assets = [a["src"] for a, _ in page.scripts] + list(page.css)
+        if len(assets) > 25:
+            self.add("perf", "S4", f"{len(assets)} script and stylesheet requests on the home page", "bundle or drop unused files", ph)
+        js_bytes, cached, checked = 0, 0, 0
+        for href in assets[:cap]:
+            u = urllib.parse.urljoin(self.url + "/", href)
+            if urllib.parse.urlsplit(u).netloc != base.netloc:
+                continue
+            r = fetch(u, timeout=self.timeout)
+            if r["status"] != 200:
+                continue
+            checked += 1
+            if href in [a["src"] for a, _ in page.scripts]:
+                js_bytes += int(r["headers"].get("content-length") or r["bytes"])
+            cc = (r["headers"].get("cache-control") or "").lower()
+            m = re.search(r"max-age=(\d+)", cc)
+            cached += "immutable" in cc or bool(m and int(m.group(1)) >= 86400)
+        self.stats["js_bytes"] = js_bytes
+        if js_bytes > 350_000:
+            self.add("perf", "S3", f"JavaScript on the home page is {js_bytes // 1024}KB", "same-origin scripts; split by route and drop unused libraries (speed.py scan flags heavy imports)", ph)
+        if checked and not cached:
+            self.add("perf", "S3", "Static assets are not cached", f"0 of {checked} scripts/stylesheets send Cache-Control max-age of a day or more; use hashed names and immutable", ph)
+
     def viewports(self, out, by_width):
         """Real render at every persona width with scripts/viewport_audit.py (needs Python Playwright)."""
         argv = [sys.executable, os.path.join(HERE, "viewport_audit.py"), self.url, "--out", os.path.join(out, "viewports"),
@@ -541,6 +586,7 @@ def run(url, count=200, seed=7, users=20, requests=10, rate_path="/", src=None, 
     if page:
         sw.links(page)
         sw.responsive(page, home["body"], by_width)
+        sw.perf_assets(page, by.get("mobile", []) + by.get("customer", []))
     passed = {p["id"]: sw.inject(p) for p in ps if "attack" in p}
     sw.rate(rate_path)
     sw.load(users, requests)

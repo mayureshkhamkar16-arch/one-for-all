@@ -21,7 +21,7 @@ From a broken prompt to deployed code, in any country and any language, with zer
 
 English | [Hindi](docs/i18n/README.hi.md) | [Español](docs/i18n/README.es.md) | [Português](docs/i18n/README.pt-BR.md) | [Français](docs/i18n/README.fr.md) | [Deutsch](docs/i18n/README.de.md) | [日本語](docs/i18n/README.ja.md) | [简体中文](docs/i18n/README.zh-CN.md) | [العربية](docs/i18n/README.ar.md)
 
-[Install](#install-in-one-line) | [Start here](#start-here) | [What it can do](#what-it-can-do) | [All 82 specialists](#all-82-specialists) | [Proof](#proof-not-promises) | [FAQ](#faq)
+[Install](#install-in-one-line) | [Start here](#start-here) | [What it can do](#what-it-can-do) | [All 83 specialists](#all-83-specialists) | [Proof](#proof-not-promises) | [FAQ](#faq)
 
 </div>
 
@@ -47,9 +47,9 @@ refine -> research -> plan -> design -> build -> verify -> deliver -> learn
 
 | What is inside | Count | What it gives you |
 |---|---:|---|
-| Specialist agents | 82 | an expert playbook for each field: design, backend, mobile, security, testing, SEO, legal, DevOps and more |
-| Slash commands | 76 | one command per stage when you want a single step |
-| Reference packs | 88 | 68 deep references plus 20 domain packs, loaded only on demand |
+| Specialist agents | 83 | an expert playbook for each field: design, backend, mobile, security, testing, SEO, legal, DevOps and more |
+| Slash commands | 77 | one command per stage when you want a single step |
+| Reference packs | 89 | 69 deep references plus 20 domain packs, loaded only on demand |
 | Expert juries | 9 | design, code review, security, QA, legal, product, pricing, UX research, launch |
 | Release gates | 14 | checks a build must pass before it ships |
 | Test personas | 200 | simulated users who attack your app before real users do |
@@ -134,6 +134,7 @@ Type what you want in plain words, in any language. Or use the command in the se
 | review my changes | `/ofa-review` | `two-pass-review` |
 | make my UI stop looking AI-made | `/ofa-slop`, `/ofa-unslop` | `slop-guard`, `unslop`, `design-master` |
 | attack my app before users do | `/ofa-swarm` | `test-swarm` |
+| make slow code fast, and prove nothing broke | `/ofa-speed` | `speed-engineer` |
 | secure a site that was hacked | "my site got hacked" | `security-master` first, then DevOps and legal |
 | rank on Google and AI search | `/ofa-seo-gap` | `seo-gap`, `seo-playbook` |
 | get a privacy policy | `/ofa-legal` | `legal-compliance` |
@@ -198,6 +199,7 @@ The core `SKILL.md` is 177 lines. A single task usually loads 2 to 6 more files.
 | Review | a two-axis review (your standards, and "does it do what was asked"), a fresh-context doubt reviewer, a code review jury | `/ofa-review`, `/ofa-doubt` |
 | Design | one strong direction instead of a template, design and color psychology, font pairing, a deterministic AI-slop scanner, a 10-persona design jury, screenshot to scaffold, scroll and motion | `/ofa-design-3`, `/ofa-palette`, `/ofa-slop` |
 | Test and security | 200 simulated users: customers, screen-reader users, phones on 3G, RTL readers, pentesters, bug bounty hunters, load bots, chaos agents. Headers, XSS, SQLi, SSTI, CORS, rate limits, p95 latency, accessibility, SEO, i18n. Scored report, fix queue, auto-fix, re-run | `/ofa-swarm`, `/ofa-harden` |
+| Speed | profiles the real run to find the hot function, rewrites it, and passes only when every recorded case and fresh inputs give the same answers and the new code is measurably faster; a hook hands N+1 calls, blocking I/O and effects without deps back to the model after every write | `/ofa-speed` |
 | Ship and run | CI/CD with quality gates, deploy steps, runbooks, uptime watchdog, rollback, incident mode (containment first), safe database migrations | `/ofa-ship`, `/ofa-incident` |
 | Grow | technical and on-page SEO, schema, keyword and competitor gap from live pages, answers for AI search, launch copy, pricing and product juries | `/ofa-seo-gap`, `/ofa-brag` |
 | Research | last-30-days research with cited sources, competitor radar, reverse engineering of a public site's stack | `/ofa-live`, `/ofa-reverse` |
@@ -205,9 +207,9 @@ The core `SKILL.md` is 177 lines. A single task usually loads 2 to 6 more files.
 | Memory and tokens | a project brain (Obsidian-ready vault plus code graph) that learns your preferences; tool output squeezed before the model reads it, with the full text saved to disk | `/ofa-brain`, `/ofa-squeeze` |
 | Self-improvement | flags stale references and outdated packages, then patches them on a branch after checking dated sources | `/ofa-update` |
 
-All 76 commands: [`commands/`](commands).
+All 77 commands: [`commands/`](commands).
 
-## All 82 specialists
+## All 83 specialists
 
 Click a group to open it. The router picks from this list; you never load all of them.
 
@@ -303,7 +305,7 @@ Click a group to open it. The router picks from this list; you never load all of
 </details>
 
 <details>
-<summary><b>Review and test</b> (9)</summary>
+<summary><b>Review and test</b> (10)</summary>
 
 | Specialist | What it does |
 |---|---|
@@ -314,6 +316,7 @@ Click a group to open it. The router picks from this list; you never load all of
 | `qa-perf-a11y-master` | Master QA/performance/accessibility/device-compatibility agent |
 | `qa-jury` | 6-fake-customer council that tests a LIVE website or deployed app for bugs, broken flows, perf regressions, and friction |
 | `test-swarm` | Runs 200 simulated personas (customers, power users, accessibility users, mobile and locale users, QA testers, bug... |
+| `speed-engineer` | Makes slow code fast and proves it still behaves the same |
 | `devtools-check` | Verifies browser-facing changes in a real browser through the Chrome DevTools MCP server |
 | `benchmark-suite` | Runs OFA's self-measurement scripts and reports deterministic numbers (routing speed, agent plan size, context... |
 
@@ -410,7 +413,7 @@ The installers add ponytail, caveman and i-have-adhd for you, pinned and opt-out
 
 **Do I need to know how to code?** No, not for `/ofa-go`. You describe the idea and confirm the brief. OFA does the rest and explains what it did.
 
-**Will it load all 82 specialists and burn my tokens?** No. The router loads only what the task needs; a single task usually adds 2 to 6 files.
+**Will it load all 83 specialists and burn my tokens?** No. The router loads only what the task needs; a single task usually adds 2 to 6 files.
 
 **Can I use just one part?** Yes. Ask for one thing in plain words, or run one command such as `/ofa-swarm` or `/ofa-legal`.
 
@@ -424,7 +427,7 @@ The installers add ponytail, caveman and i-have-adhd for you, pinned and opt-out
 
 - Security testing runs only on your own app or a target you are authorized to test. The swarm refuses public hosts unless you pass `--i-own-this`.
 - No secrets in code, logs, URLs or client bundles. Exposed secrets are reported by file path and must be rotated, never printed.
-- Destructive commands are blocked by a hook unless you opt in. No root execution unless `OFA_ALLOW_ROOT=1`.
+- Destructive commands are blocked by a hook unless you opt in (the hook reads the tool call Claude Code sends on stdin; tested in a real session). No root execution unless `OFA_ALLOW_ROOT=1`.
 
 Threat model: [SECURITY.md](SECURITY.md).
 

@@ -20,14 +20,16 @@ class Vuln(http.server.BaseHTTPRequestHandler):
     def do_GET(self):
         u = urllib.parse.urlsplit(self.path)
         q = urllib.parse.parse_qs(u.query)
-        if u.path == "/s.css":
+        if u.path == "/app.js":
+            body, code = "console.log(1)\n", 200
+        elif u.path == "/s.css":
             body, code = ".hero{width:100vw}\n", 200
         elif u.path == "/.env":
             body, code = "DB_PASSWORD=hunter2\n", 200
         elif "q" in q:
             body, code = f"<html><body>You searched {q['q'][0]}</body></html>", 200
         else:
-            body, code = '<html><head><link rel="stylesheet" href="/s.css"></head><body><img src="a.png"><form><input name="email"></form></body></html>', 200
+            body, code = '<html><head><link rel="stylesheet" href="/s.css"><script src="/app.js"></script></head><body><img src="a.png"><form><input name="email"></form></body></html>', 200
         self.send_response(code)
         self.send_header("Content-Type", "text/html")
         self.send_header("Server", "Apache/2.4.1")
@@ -61,6 +63,10 @@ class SwarmTests(unittest.TestCase):
                 self.assertTrue(os.path.isfile(os.path.join(d, "reports/verify-test-swarm.json")))
                 self.assertIn("load", rep["stats"])
                 self.assertEqual(len(rep["devices"]), 14)
+                titles = " | ".join(f["title"] for f in rep["findings"] if f["check"] == "perf")
+                self.assertIn("render-blocking script", titles)
+                self.assertIn("Static assets are not cached", titles)
+                self.assertIn("without width and height", titles)
         finally:
             srv.shutdown()
 

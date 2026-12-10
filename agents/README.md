@@ -72,6 +72,7 @@ Dispatch prompt = **COMMON (below) + `agents/<id>.md` + context packet** (refere
 | ux-research-jury.md | 6-user-type council |
 | visual-receipts.md | Attaches a PNG screenshot to every design, landing-page, or scaffold receipt so the audit trail shows what... |
 | test-swarm.md | 200 simulated personas (customers, a11y, mobile, locale, QA, bug bounty, pentest, load, chaos) on your own app; report, fix queue, auto-fix S1/S2 |
+| speed-engineer.md | Profiles the slow run, records the original, rewrites the hot function, and passes only on identical answers (recorded and fresh inputs) plus a measured speed-up |
 | project-brain.md | One Obsidian-ready brain per project in .ofa/brain: code graph, linked stores, learned user preferences |
 | slop-guard.md | Runs during BUILD: deterministic slop and duplicate-code scan, interaction floor, multi-width render; fixes before moving on |
 | seo-gap.md | Keyword and competitor gap: missing terms, heading topics, schema, depth, seed keyword placement |

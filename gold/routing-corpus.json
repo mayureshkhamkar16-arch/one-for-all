@@ -263,6 +263,26 @@
       "expect": [
         "context-curator"
       ]
+    },
+    {
+      "prompt": "my app is too slow, make it faster",
+      "expect": [
+        "speed-engineer",
+        "qa-perf-a11y-master"
+      ]
+    },
+    {
+      "prompt": "speed up this python function and prove it still works",
+      "expect": [
+        "speed-engineer"
+      ]
+    },
+    {
+      "prompt": "the checkout api has high latency and n+1 queries",
+      "expect": [
+        "speed-engineer",
+        "backend-data-master"
+      ]
     }
   ]
 }

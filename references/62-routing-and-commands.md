@@ -79,6 +79,7 @@ Loaded on demand. `scripts/route.py` names the rows a task needs; read only thos
 | legal and compliance outside India (EU, UK, US states, LatAm, APAC, Gulf, Africa) | references/legal/other-regions.md, sector packs under `references/legal/`, `legal-compliance` |
 | one pipeline idea to ship, non-coders, voice or broken prompts in any language | references/60-pipeline-and-hackathon.md, `scripts/pipeline.py`, `/ofa-go` |
 | hackathon, 24 or 48 hour build, demo day | references/60-pipeline-and-hackathon.md, `/ofa-hack` |
+| slow code, make it faster, profile, hot path, N+1, latency; prove the rewrite behaves the same | references/65-speed-engine.md, `speed-engineer`, `scripts/speed.py`, `/ofa-speed` |
 | test everything: 200 personas, security, injection, load, perf, a11y, SEO, i18n, chaos; report and auto-fix | references/57-test-swarm.md, `test-swarm`, `scripts/swarm.py`, `/ofa-swarm` |
 | project brain, Obsidian vault, code graph, remember preferences | references/58-project-brain.md, `project-brain`, `scripts/brain.py`, `/ofa-brain` |
 | AI slop in UI or code, duplicate code, reuse check, interaction floor, combined design skills | references/59-design-layer.md, `slop-guard`, `scripts/slop_scan.py`, `/ofa-slop` |
@@ -128,6 +129,7 @@ Install with `python3 scripts/install_commands.py` (user-level) or add `--projec
 - `/ofa-go <idea>` - anyone, any language: refine the idea, confirm, run the whole pipeline (reference 60)
 - `/ofa-hack <idea>` - hackathon mode, timeboxed to the event length
 - `/ofa-swarm [url]` - 200-persona test swarm, report, auto-fix S1/S2 (reference 57)
+- `/ofa-speed [command|path]` - profile, record the original, rewrite, gate on identical answers plus a measured speed-up (reference 65)
 - `/ofa-brain [sync|ask|note|prefer]` - project brain (reference 58)
 - `/ofa-slop [path]` - deterministic slop and duplicate-code scan, fixed by slop-guard (reference 59)
 - `/ofa-seo-gap <yours> <competitors>` - keyword and competitor gap

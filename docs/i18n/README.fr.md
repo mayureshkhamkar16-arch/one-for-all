@@ -33,9 +33,9 @@ Le style de sortie (ADHD + ponytail + caveman) s'active au début de chaque sess
 
 | Quoi | Nombre |
 |---|---:|
-| Agents spécialistes | 82 |
-| Commandes slash | 76 |
-| Packs de référence (chargés seulement au besoin) | 88 |
+| Agents spécialistes | 83 |
+| Commandes slash | 77 |
+| Packs de référence (chargés seulement au besoin) | 89 |
 | Jurys d'experts | 9 |
 | Portes de mise en production | 14 |
 | Personas de test | 200 |
@@ -57,6 +57,7 @@ Le style de sortie (ADHD + ponytail + caveman) s'active au début de chaque sess
 ## Nouveautés de la 3.0
 
 - Essaim de tests à 200 personas : clients, accessibilité, mobile, bug bounty, pentesters, charge et chaos ; rapport et correction automatique (`/ofa-swarm`)
+- Moteur de vitesse : trouve la fonction lente sur une vraie exécution, la réécrit plus vite et ne valide que si tous les cas enregistrés et de nouvelles entrées donnent les mêmes réponses et que le code est mesurablement plus rapide ; un hook renvoie les appels N+1 et les E/S bloquantes après chaque modification (`/ofa-speed`)
 - Porte anti-slop pour l'UI et le code avec un détecteur de copier-coller qui impose la réutilisation (`/ofa-slop`)
 - Cerveau de projet compatible Obsidian : graphe du code et vos préférences (`/ofa-brain`)
 - Économie de tokens : on compresse ce que lit le modèle, jamais ce que vous recevez (`/ofa-squeeze`)
