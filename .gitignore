@@ -35,6 +35,7 @@ __pycache__/
 *.pyc
 gold/llm-eval/tasks.json
 
-# hook installer backups
+# machine-specific output of ./install.sh --project (absolute paths); only .claude/CLAUDE.md is shared
+.claude/settings.json
 .claude/settings.json.bak-*
 .claude/commands/

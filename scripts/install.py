@@ -93,7 +93,9 @@ def main(argv):
     for label, (script, *args) in steps:
         print(f"installing {label}", flush=True)
         try:
-            subprocess.run([sys.executable, "-I", str(ROOT / "scripts" / script), *args], check=False)
+            # --project installers write to ./.claude, so run them inside the project, not the caller's folder.
+            subprocess.run([sys.executable, "-I", str(ROOT / "scripts" / script), *args], check=False,
+                           cwd=base if project else None)
         except OSError as e:
             print(f"{label} skipped: {e}")
     return 0

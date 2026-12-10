@@ -42,6 +42,7 @@ Idea to tested, deployable product in one gated pipeline.
 - npm install (`npx one-for-all-suite install`) now copies the skill to `~/.claude/skills/one-for-all` first (`install.py --stable`), then installs agents, commands, hooks and companions; before, hooks pointed at the npx cache folder and no commands were installed.
 - claude.ai: SKILL.md applies the default style from the first reply when no hook runs, and INSTALL.md gives a one-paste always-on style line for preferences.
 - `install.sh` summary lists the real command count, the style hook and the companions.
+- `install.py --project DIR` wrote commands and hooks into the caller's folder instead of DIR (the test suite kept rewriting the repo's own `.claude/`). The repo no longer tracks `.claude/settings.json`, whose hooks pointed at another machine's path and could block every Bash call for contributors.
 - Stale numbers: benchmark sample in reference 43, landing page version, INSTALL.md, the 8 translated READMEs.
 - `agents/README.md` listed 40 fewer agents than shipped (check CS-03).
 - `project_memory.py` swallowed every exception while reading package.json; now catches only OSError and ValueError.
