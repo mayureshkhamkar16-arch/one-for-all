@@ -37,3 +37,4 @@ gold/llm-eval/tasks.json
 
 # hook installer backups
 .claude/settings.json.bak-*
+.claude/commands/
