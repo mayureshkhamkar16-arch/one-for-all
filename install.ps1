@@ -1,6 +1,7 @@
-# one-for-all: one-line Windows installer for Claude Code
+# one-for-all: one-line Windows installer for Claude Code and every other AI tool found on this machine
 # Usage:
 #   iwr -useb https://raw.githubusercontent.com/mayureshkhamkar16-arch/one-for-all/main/install.ps1 | iex
+#   (CI) $env:OFA_SRC = <local checkout>   # install from a checkout instead of downloading
 #   (local) .\install.ps1 -NoHooks            # commands only
 #   (local) .\install.ps1 -NoCompanions       # skip ponytail, caveman, i-have-adhd
 #   (local) .\install.ps1 -HookProfile minimal
@@ -22,39 +23,70 @@ $tmp = "$env:TEMP\one-for-all-install"
 
 Write-Host ""
 Write-Host "================================================" -ForegroundColor Cyan
-Write-Host "  one-for-all: Claude Code skill installer" -ForegroundColor Cyan
+Write-Host "  one-for-all: skill installer (Claude Code + other AI tools)" -ForegroundColor Cyan
 Write-Host "================================================" -ForegroundColor Cyan
 Write-Host ""
 
 if (Test-Path $tmp) { Remove-Item -Recurse -Force $tmp }
 New-Item -ItemType Directory -Force -Path $tmp | Out-Null
 
-Write-Host "[1/4] Downloading from github.com/$repo..." -ForegroundColor Yellow
-$zipUrl = "https://github.com/$repo/archive/refs/heads/$branch.zip"
-$zipPath = "$tmp\ofa.zip"
-Invoke-WebRequest -UseBasicParsing -Uri $zipUrl -OutFile $zipPath
-
-Write-Host "[2/4] Extracting..." -ForegroundColor Yellow
-Expand-Archive -Force -Path $zipPath -DestinationPath $tmp
-$src = Get-ChildItem -Directory $tmp | Where-Object { $_.Name -like "one-for-all-*" } | Select-Object -First 1
+if ($env:OFA_SRC) {
+  # Local checkout instead of a download (used by CI).
+  Write-Host "[1/4] Using local copy $env:OFA_SRC" -ForegroundColor Yellow
+  $src = Get-Item $env:OFA_SRC
+} else {
+  Write-Host "[1/4] Downloading from github.com/$repo..." -ForegroundColor Yellow
+  $zipUrl = "https://github.com/$repo/archive/refs/heads/$branch.zip"
+  $zipPath = "$tmp\ofa.zip"
+  Invoke-WebRequest -UseBasicParsing -Uri $zipUrl -OutFile $zipPath
+  Write-Host "[2/4] Extracting..." -ForegroundColor Yellow
+  Expand-Archive -Force -Path $zipPath -DestinationPath $tmp
+  $src = Get-ChildItem -Directory $tmp | Where-Object { $_.Name -like "one-for-all-*" } | Select-Object -First 1
+}
+if (-not $src -or -not (Test-Path "$($src.FullName)\SKILL.md")) { throw "download incomplete, SKILL.md missing" }
 
 Write-Host "[3/4] Preparing .claude folders..." -ForegroundColor Yellow
 foreach ($d in @("skills", "commands", "agents")) {
   New-Item -ItemType Directory -Force -Path "$dest\$d" | Out-Null
 }
 
-if (Test-Path "$dest\skills\one-for-all") {
-  if (Test-Path "$dest\skills\one-for-all.bak") { Remove-Item -Recurse -Force "$dest\skills\one-for-all.bak" }
-  Rename-Item "$dest\skills\one-for-all" "one-for-all.bak"
+# Old copies go outside every skills folder; a backup inside one loads as a second skill with the same name.
+$backup = "$env:USERPROFILE\.ofa-backup"
+function Put-Skill([string]$skills, [string]$tag) {
+  if (Test-Path "$skills\one-for-all") {
+    New-Item -ItemType Directory -Force -Path "$backup\$tag" | Out-Null
+    if (Test-Path "$backup\$tag\one-for-all") { Remove-Item -Recurse -Force "$backup\$tag\one-for-all" }
+    Move-Item "$skills\one-for-all" "$backup\$tag\one-for-all"
+  }
+  New-Item -ItemType Directory -Force -Path $skills | Out-Null
+  Copy-Item -Recurse -Force "$($src.FullName)" "$skills\one-for-all"
+  if (Test-Path "$skills\one-for-all\.git") { Remove-Item -Recurse -Force "$skills\one-for-all\.git" }
 }
-
+if (Test-Path "$dest\skills\one-for-all.bak") {
+  New-Item -ItemType Directory -Force -Path "$backup\claude" | Out-Null
+  if (Test-Path "$backup\claude\one-for-all.bak") { Remove-Item -Recurse -Force "$backup\claude\one-for-all.bak" }
+  Move-Item "$dest\skills\one-for-all.bak" "$backup\claude\one-for-all.bak"
+}
 Write-Host "[4/4] Installing skill, commands, agents..." -ForegroundColor Yellow
-Copy-Item -Recurse -Force "$($src.FullName)" "$dest\skills\one-for-all"
+Put-Skill "$dest\skills" "claude"
 Copy-Item -Recurse -Force "$dest\skills\one-for-all\commands\*" "$dest\commands\"
 if (Test-Path "$dest\skills\one-for-all\dist\claude-agents") {
   Copy-Item -Recurse -Force "$dest\skills\one-for-all\dist\claude-agents\*" "$dest\agents\"
 }
-
+# Other AI tools read the same SKILL.md folder (Agent Skills format). Install only for tools present here.
+$h = $env:USERPROFILE
+$others = @()
+if ((Test-Path "$h\.codex") -or (Test-Path "$h\.gemini") -or (Test-Path "$h\.agents\skills")) {
+  Put-Skill "$h\.agents\skills" "agents"   # Codex and Gemini CLI both read ~/.agents/skills
+  $others += "Codex/Gemini-CLI"
+}
+if (Test-Path "$h\.codex") {
+  New-Item -ItemType Directory -Force -Path "$h\.codex\agents" | Out-Null
+  Copy-Item -Force "$($src.FullName)\dist\codex-agents\*.toml" "$h\.codex\agents\"
+}
+if (Test-Path "$h\.cursor") { Put-Skill "$h\.cursor\skills" "cursor"; $others += "Cursor" }
+if (Test-Path "$h\.copilot") { Put-Skill "$h\.copilot\skills" "copilot"; $others += "Copilot" }
+if (Test-Path "$h\.config\opencode") { Put-Skill "$h\.config\opencode\skills" "opencode"; $others += "OpenCode" }
 Remove-Item -Recurse -Force $tmp
 
 $hooksMsg = "skipped"
@@ -97,6 +129,8 @@ Write-Host "  Commands: $dest\commands  (/ofa-plan, /ofa-build, ...)"
 Write-Host "  Agents:   $dest\agents"
 Write-Host "  Hooks:    $hooksMsg"
 Write-Host "  Companions: $compMsg"
+if ($others.Count -gt 0) { Write-Host "  Also in:  $($others -join ', ')" } else { Write-Host "  Also in:  no other AI tool found; rerun after installing one" }
 Write-Host ""
-Write-Host "  Next: restart Claude Code, then try /ofa-go build me a landing page"
+Write-Host "  Next: restart your AI tool, then try /ofa-go build me a landing page"
+Write-Host "        (tools without slash commands: ask it to use the one-for-all skill)"
 Write-Host ""

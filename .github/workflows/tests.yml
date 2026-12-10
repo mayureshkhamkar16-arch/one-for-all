@@ -10,3 +10,35 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: "${{ matrix.python }}" }
       - run: python3 -m unittest discover -s gold/tests -v
+
+  installer-macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -m unittest gold/tests/test_quick_install.py -v
+
+  installer-windows:
+    runs-on: windows-latest
+    defaults: { run: { shell: pwsh } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: One-line installer puts the skill in every AI tool found
+        env: { OFA_NO_COMPANIONS: "1" }
+        run: |
+          $h = $env:USERPROFILE
+          foreach ($d in @(".codex", ".gemini", ".cursor", ".copilot", ".config\opencode", ".claude\skills\one-for-all.bak")) { New-Item -ItemType Directory -Force -Path "$h\$d" | Out-Null }
+          $env:OFA_SRC = "$PWD"
+          ./install.ps1
+          foreach ($d in @(".claude\skills", ".agents\skills", ".cursor\skills", ".copilot\skills", ".config\opencode\skills")) {
+            if (-not (Test-Path "$h\$d\one-for-all\scripts\speed.py")) { throw "missing skill in $d" }
+            if (Test-Path "$h\$d\one-for-all\.git") { throw ".git copied into $d" }
+            if ((Get-ChildItem "$h\$d").Count -ne 1) { throw "extra folder in $d" }
+          }
+          if (-not (Test-Path "$h\.ofa-backup\claude\one-for-all.bak")) { throw "old backup not moved out" }
+          if (-not (Test-Path "$h\.claude\commands\ofa-speed.md")) { throw "commands missing" }
+          $n = (Get-ChildItem "$h\.codex\agents\*.toml").Count
+          if ($n -ne (Get-ChildItem "dist\codex-agents\*.toml").Count) { throw "codex agents: $n" }
+          if (-not (Select-String -Path "$h\.claude\settings.json" -Pattern "speed.py" -Quiet)) { throw "hooks missing" }
+          ./install.ps1

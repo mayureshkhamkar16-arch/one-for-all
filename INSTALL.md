@@ -31,6 +31,8 @@ cd ~/.claude/skills/one-for-all
 ./install.sh
 ```
 
+The same line also installs the skill for every other AI tool it finds: Codex and Gemini CLI (`~/.agents/skills/one-for-all`, plus the Codex agents in `~/.codex/agents/`), Cursor (`~/.cursor/skills/`), GitHub Copilot (`~/.copilot/skills/`) and OpenCode (`~/.config/opencode/skills/`). Rerun it after installing a new tool. Old copies move to `~/.ofa-backup/`, never into a skills folder, so no tool loads the skill twice. Windows: `iwr -useb https://raw.githubusercontent.com/mayureshkhamkar16-arch/one-for-all/main/install.ps1 | iex` does the same.
+
 Start a new Claude Code session. You get 77 `/ofa-*` commands, the standard hooks, and the output style (combo by default) switched on at session start. The installer also fetches the companion skills ponytail, caveman and i-have-adhd from GitHub at pinned commits; offline it skips them and OFA uses its bundled styles.
 
 Preview what the installer will do without writing anything:
@@ -57,7 +59,9 @@ Switch profiles or disable parts:
 
 The plugin brings the skill, commands, agents and hooks. Plugins run no install script, so the first session start fetches the companion skills in the background (once a day at most until they are present; log in `~/.claude/.ofa-companions.log`). They load from the next session. `OFA_NO_COMPANIONS=1` opts out.
 
-## 3. Claude desktop / Claude web
+## 3. Claude desktop / Claude web (and ChatGPT or any chat AI with file upload)
+
+Other chat AIs: attach the same zip and say "Unzip this, read one-for-all/SKILL.md and follow it." Code execution must be on.
 
 claude.ai accepts at most 200 files per skill zip and OFA has about 500, and drops archives inside the upload, so use the claude.ai build: SKILL.md, `unpack.py` and about 25 plain-text packs. On first use Claude runs `unpack.py`, which rebuilds the full skill in `/tmp/one-for-all` byte for byte. Nothing is cut.
 
@@ -75,6 +79,8 @@ Use the one-for-all combo style in every reply: answer first, in one line. Max f
 
 ## 4. Codex / ChatGPT agent environments
 
+The one-line installer (section 1) does this for you when `~/.codex` exists. By hand:
+
 1. Place the repo where your tool reads skills, for example `.agents/skills/one-for-all`.
 2. Copy `AGENTS.md` into the project root.
 3. Copy `dist/codex-agents/*.toml` into `.codex/agents/` or `~/.codex/agents/`.
@@ -83,7 +89,7 @@ Codex delegates to the specialist agents automatically. Shell and Python helpers
 
 ## 5. Cursor
 
-Cursor reads `.cursorrules` and `AGENTS.md`. Two paths:
+The one-line installer (section 1) puts the skill in `~/.cursor/skills/one-for-all` when `~/.cursor` exists. Cursor also reads `.cursorrules` and `AGENTS.md`. Two paths:
 
 - **Project rules**: copy `SKILL.md` content into `.cursorrules` at the repo root.
 - **Workspace skill**: drop the folder at `./.cursor/skills/one-for-all/` and reference it in your prompts.

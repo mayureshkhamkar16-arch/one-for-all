@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
-# one-for-all: one-line Mac/Linux installer for Claude Code
+# one-for-all: one-line Mac/Linux installer for Claude Code and every other AI tool found on this machine
 # Usage: curl -sSL https://raw.githubusercontent.com/mayureshkhamkar16-arch/one-for-all/main/quick-install.sh | bash
 # Skip the companion skills (ponytail, caveman, i-have-adhd): ... | OFA_NO_COMPANIONS=1 bash
+# Install from a local checkout instead of downloading (used by the tests): OFA_SRC=/path/to/one-for-all
 
 set -euo pipefail
 
@@ -12,33 +13,66 @@ TMP="$(mktemp -d)"
 
 echo ""
 echo "================================================"
-echo "  one-for-all: Claude Code skill installer"
+echo "  one-for-all: skill installer (Claude Code + other AI tools)"
 echo "================================================"
 echo ""
 
 trap 'rm -rf "$TMP"' EXIT
 
-echo "[1/4] Downloading from github.com/$REPO..."
-curl -sSL "https://github.com/$REPO/archive/refs/heads/$BRANCH.tar.gz" -o "$TMP/ofa.tar.gz"
+if [ -n "${OFA_SRC:-}" ]; then
+  echo "[1/4] Using local copy $OFA_SRC"
+  SRC="$OFA_SRC"
+else
+  echo "[1/4] Downloading from github.com/$REPO..."
+  curl -fsSL "https://github.com/$REPO/archive/refs/heads/$BRANCH.tar.gz" -o "$TMP/ofa.tar.gz"
+  echo "[2/4] Extracting..."
+  tar -xzf "$TMP/ofa.tar.gz" -C "$TMP"
+  SRC="$(find "$TMP" -maxdepth 1 -type d -name 'one-for-all-*' | head -1)"
+fi
+[ -f "$SRC/SKILL.md" ] || { echo "error: download incomplete, SKILL.md missing" >&2; exit 1; }
 
-echo "[2/4] Extracting..."
-tar -xzf "$TMP/ofa.tar.gz" -C "$TMP"
-SRC="$(find "$TMP" -maxdepth 1 -type d -name 'one-for-all-*' | head -1)"
+# Old copies go outside every skills folder; a backup inside one loads as a second skill with the same name.
+BACKUP="$HOME/.ofa-backup"
+put_skill() {
+  if [ -d "$1/one-for-all" ]; then
+    mkdir -p "$BACKUP/$2"
+    rm -rf "$BACKUP/$2/one-for-all"
+    mv "$1/one-for-all" "$BACKUP/$2/one-for-all"
+  fi
+  mkdir -p "$1"
+  cp -R "$SRC" "$1/one-for-all"
+  rm -rf "$1/one-for-all/.git"
+}
 
 echo "[3/4] Preparing .claude folders..."
 mkdir -p "$DEST/skills" "$DEST/commands" "$DEST/agents"
-
-if [ -d "$DEST/skills/one-for-all" ]; then
-  rm -rf "$DEST/skills/one-for-all.bak" 2>/dev/null || true
-  mv "$DEST/skills/one-for-all" "$DEST/skills/one-for-all.bak"
+# Backups made by older installers sit inside the skills folder and load as a duplicate skill.
+if [ -d "$DEST/skills/one-for-all.bak" ]; then
+  mkdir -p "$BACKUP/claude"
+  rm -rf "$BACKUP/claude/one-for-all.bak"
+  mv "$DEST/skills/one-for-all.bak" "$BACKUP/claude/one-for-all.bak"
 fi
 
 echo "[4/4] Installing skill, commands, agents..."
-cp -R "$SRC" "$DEST/skills/one-for-all"
+put_skill "$DEST/skills" claude
 cp -R "$DEST/skills/one-for-all/commands/." "$DEST/commands/"
 if [ -d "$DEST/skills/one-for-all/dist/claude-agents" ]; then
   cp -R "$DEST/skills/one-for-all/dist/claude-agents/." "$DEST/agents/"
 fi
+
+# Other AI tools read the same SKILL.md folder (Agent Skills format). Install only for tools present here.
+OTHERS=""
+if [ -d "$HOME/.codex" ] || [ -d "$HOME/.gemini" ] || [ -d "$HOME/.agents/skills" ]; then
+  put_skill "$HOME/.agents/skills" agents   # Codex and Gemini CLI both read ~/.agents/skills
+  OTHERS="$OTHERS Codex/Gemini-CLI"
+fi
+if [ -d "$HOME/.codex" ]; then
+  mkdir -p "$HOME/.codex/agents"
+  cp "$SRC/dist/codex-agents/"*.toml "$HOME/.codex/agents/"
+fi
+if [ -d "$HOME/.cursor" ]; then put_skill "$HOME/.cursor/skills" cursor; OTHERS="$OTHERS Cursor"; fi
+if [ -d "$HOME/.copilot" ]; then put_skill "$HOME/.copilot/skills" copilot; OTHERS="$OTHERS Copilot"; fi
+if [ -d "$HOME/.config/opencode" ]; then put_skill "$HOME/.config/opencode/skills" opencode; OTHERS="$OTHERS OpenCode"; fi
 
 # Hooks switch the output style on at session start and set OFA_SKILL_DIR for the scripts.
 HOOKS="skipped (python3 not found; run scripts/install_hooks.py later)"
@@ -59,6 +93,8 @@ echo "  Skill:    $DEST/skills/one-for-all"
 echo "  Commands: $DEST/commands  (/ofa-plan, /ofa-build, ...)"
 echo "  Agents:   $DEST/agents"
 echo "  Hooks:    $HOOKS"
+echo "  Also in: ${OTHERS:- (no other AI tool found; rerun after installing one)}"
 echo ""
-echo "  Next: restart Claude Code, then try /ofa-go build me a landing page"
+echo "  Next: restart your AI tool, then try /ofa-go build me a landing page"
+echo "        (tools without slash commands: ask it to use the one-for-all skill)"
 echo ""
