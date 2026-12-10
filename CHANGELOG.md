@@ -7,7 +7,7 @@ This project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ## [3.0.1] - 2026-12-10
 
 ### Fixed
-- claude.ai refused the skill zip ("Zip contains too many files (maximum 200)"). `scripts/build_claude_ai.py` builds a 3-file upload: SKILL.md with a short extraction note, LICENSE, and `ofa-bundle.zip` holding the whole skill, which Claude extracts to `/tmp/one-for-all` on first use. Every release gets it attached by `.github/workflows/release.yml`. Covered by `gold/tests/test_build_claude_ai.py`.
+- claude.ai refused the skill zip ("Zip contains too many files (maximum 200)"). `scripts/build_claude_ai.py` builds a 28-file upload: SKILL.md with a short note, LICENSE.txt, `unpack.py` and plain-text packs holding every other file (claude.ai also drops archives inside an upload, so a nested zip does not work). On first use Claude runs `unpack.py`, which rebuilds the skill in `/tmp/one-for-all` byte for byte. Every release gets it attached by `.github/workflows/release.yml`. Covered by `gold/tests/test_build_claude_ai.py`.
 
 ## [3.0.0] - 2026-12-10
 

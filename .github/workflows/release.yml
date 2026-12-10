@@ -1,6 +1,6 @@
 name: release-assets
 
-# claude.ai accepts at most 200 files per skill zip, so each release gets a ready-to-upload build.
+# claude.ai keeps at most 200 files per skill zip, so each release gets a ready-to-upload build.
 on:
   release:
     types: [published]

@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
-"""claude.ai rejects a skill zip with more than 200 files; the build must stay under it and keep the whole skill."""
-import io
+"""claude.ai keeps at most 200 files per skill and drops archives inside it; the build must fit and unpack exactly."""
 import subprocess
 import sys
 import tempfile
@@ -9,23 +8,28 @@ import zipfile
 from pathlib import Path
 
 sys.dont_write_bytecode = True
-CLI = str(Path(__file__).resolve().parent.parent.parent / "scripts" / "build_claude_ai.py")
+ROOT = Path(__file__).resolve().parent.parent.parent
+CLI = str(ROOT / "scripts" / "build_claude_ai.py")
 
 
 class BuildClaudeAiTests(unittest.TestCase):
-    def test_zip_fits_and_bundle_holds_the_skill(self):
+    def test_zip_fits_and_unpacks_byte_for_byte(self):
         with tempfile.TemporaryDirectory() as d:
             out = Path(d, "ofa.zip")
             r = subprocess.run([sys.executable, "-I", CLI, str(out)], capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stderr)
             z = zipfile.ZipFile(out)
-            self.assertLessEqual(len(z.namelist()), 200)
-            skill = z.read("one-for-all/SKILL.md").decode()
-            self.assertTrue(skill.startswith('---\nname: "one-for-all"'))
-            self.assertIn("ofa-bundle.zip", skill)
-            inner = zipfile.ZipFile(io.BytesIO(z.read("one-for-all/ofa-bundle.zip"))).namelist()
-            for must in ("SKILL.md", "scripts/route.py", "references/24-output-styles.md", "agents/design-master.md"):
-                self.assertIn(must, inner)
+            names = z.namelist()
+            self.assertLessEqual(len(names), 200)
+            self.assertFalse([n for n in names if n.endswith(".zip")])
+            self.assertTrue(z.read("one-for-all/SKILL.md").decode().startswith('---\nname: "one-for-all"'))
+            z.extractall(d)
+            dest = Path(d, "unpacked")
+            r = subprocess.run([sys.executable, "-I", str(Path(d, "one-for-all", "unpack.py")), str(dest)],
+                               capture_output=True, text=True)
+            self.assertEqual(r.returncode, 0, r.stderr)
+            for f in ("SKILL.md", "scripts/route.py", "references/24-output-styles.md", ".claude-plugin/icon.png"):
+                self.assertEqual((dest / f).read_bytes(), (ROOT / f).read_bytes(), f)
 
 
 if __name__ == "__main__":

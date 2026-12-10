@@ -1,0 +1,53 @@
+#!/usr/bin/env python3
+"""Rebuild the one-for-all skill folder from the text packs of the claude.ai build.
+
+  python3 unpack.py [DEST]   default DEST: /tmp/one-for-all
+
+claude.ai keeps at most 200 files per skill and drops archives inside the upload, so the build ships the
+skill as plain-text packs (packs/*.txt). This writes every file back, byte for byte. Stdlib only.
+"""
+import base64
+import sys
+from pathlib import Path
+
+sys.dont_write_bytecode = True
+# Split so this source never contains a full marker and can pack itself.
+HEAD, END = "@@@OFA-" + "FILE ", "@@@OFA-" + "END@@@"
+
+
+def unpack(packs, dest):
+    count = 0
+    for pack in sorted(packs):
+        text = pack.read_bytes().decode("utf-8")  # read_text would turn CRLF into LF
+        pos = 0
+        while True:
+            start = text.find(HEAD, pos)
+            if start < 0:
+                break
+            eol = text.index("\n", start)
+            path, enc = text[start + len(HEAD):eol].rstrip("@").split(" ")
+            stop = text.index("\n" + END, eol)
+            body = text[eol + 1:stop]
+            target = (dest / path).resolve()
+            if dest.resolve() not in target.parents:
+                raise SystemExit(f"refusing path outside {dest}: {path}")
+            target.parent.mkdir(parents=True, exist_ok=True)
+            if enc == "base64":
+                target.write_bytes(base64.b64decode(body))
+            else:
+                target.write_bytes(body.encode("utf-8"))
+            count += 1
+            pos = stop + len(END) + 1
+    return count
+
+
+def main(argv):
+    dest = Path(argv[0] if argv else "/tmp/one-for-all")
+    here = Path(__file__).resolve().parent
+    n = unpack(list((here / "packs").glob("*.txt")), dest)
+    print(f"unpacked {n} files to {dest}")
+    return 0 if n else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

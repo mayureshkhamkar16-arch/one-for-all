@@ -396,7 +396,7 @@ python3 scripts/doctor.py                    # health check of your install
 |---|---|
 | Claude Code | plugin marketplace (above), or `./install.sh --project` |
 | Codex (OpenAI) | copy `dist/codex-agents/*.toml` into `.codex/agents/`; `AGENTS.md` tells Codex how to delegate |
-| Claude web or desktop | upload [`one-for-all-claude-ai.zip`](https://github.com/mayureshkhamkar16-arch/one-for-all/releases/latest/download/one-for-all-claude-ai.zip) (claude.ai allows 200 files per skill; this build packs the rest) in Settings, Capabilities, Skills; for the style in every chat, paste the [always-on style line](INSTALL.md#3-claude-desktop--claude-web) into your preferences |
+| Claude web or desktop | upload [`one-for-all-claude-ai.zip`](https://github.com/mayureshkhamkar16-arch/one-for-all/releases/latest/download/one-for-all-claude-ai.zip) (claude.ai allows 200 files per skill; this build ships the rest as text packs) in Settings, Capabilities, Skills; for the style in every chat, paste the [always-on style line](INSTALL.md#3-claude-desktop--claude-web) into your preferences |
 | ChatGPT | upload or paste `SKILL.md` and ask it to follow it |
 | Gemini CLI, Cursor, Zed, Trae, Qwen, Kiro, local models | put "Read `SKILL.md` and follow it" in the system prompt; details in [INSTALL.md](INSTALL.md) |
 

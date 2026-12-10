@@ -59,11 +59,11 @@ The plugin brings the skill, commands, agents and hooks. Plugins run no install 
 
 ## 3. Claude desktop / Claude web
 
-claude.ai accepts at most 200 files per skill zip and OFA has about 500, so use the claude.ai build: three files, with the rest packed in `ofa-bundle.zip` that Claude extracts on first use. Nothing is cut.
+claude.ai accepts at most 200 files per skill zip and OFA has about 500, and drops archives inside the upload, so use the claude.ai build: SKILL.md, `unpack.py` and about 25 plain-text packs. On first use Claude runs `unpack.py`, which rebuilds the full skill in `/tmp/one-for-all` byte for byte. Nothing is cut.
 
 1. Download [`one-for-all-claude-ai.zip`](https://github.com/mayureshkhamkar16-arch/one-for-all/releases/latest/download/one-for-all-claude-ai.zip) from the latest release, or build it: `python3 scripts/build_claude_ai.py`.
 2. Open Claude, go to Settings, Capabilities, Skills. Remove an older one-for-all first.
-3. Upload the zip. Code execution must be on, so Claude can extract the bundle and run the scripts.
+3. Upload the zip. Code execution must be on, so Claude can unpack the skill and run the scripts.
 
 Hooks and shell helpers do not apply on claude.ai (no local shell). The style is on whenever the skill is loaded; to keep it on in every chat, paste this once into Settings, Profile, personal preferences (or a Project's instructions):
 

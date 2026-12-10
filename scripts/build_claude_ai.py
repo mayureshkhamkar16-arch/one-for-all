@@ -1,15 +1,16 @@
 #!/usr/bin/env python3
 """Build the claude.ai upload zip for one-for-all.
 
-claude.ai refuses a skill zip with more than 200 files, and OFA has about 500. The upload therefore holds
-three files: SKILL.md (with a short note on top), LICENSE, and ofa-bundle.zip with the whole skill inside.
-On first use Claude extracts the bundle to /tmp/one-for-all and works from there, so nothing is cut.
+claude.ai refuses a skill zip with more than 200 files and drops archives inside it, and OFA has about 600
+files. The upload therefore holds SKILL.md (with a short note on top), LICENSE.txt, unpack.py and a few
+plain-text packs (packs/*.txt) that hold every other file. On first use Claude runs unpack.py, which writes
+the skill to /tmp/one-for-all byte for byte, and works from there. Nothing is cut.
 
   build_claude_ai.py [OUT]   default OUT: ./one-for-all-claude-ai.zip
 
 Stdlib only.
 """
-import io
+import base64
 import subprocess
 import sys
 import zipfile
@@ -18,13 +19,16 @@ from pathlib import Path
 sys.dont_write_bytecode = True
 ROOT = Path(__file__).resolve().parent.parent
 MAX_FILES = 200
+PACK_BYTES = 400_000  # keeps each pack a modest size for upload and for reading
+# Split so this source never contains a full marker and can pack itself.
+HEAD, END = "@@@OFA-" + "FILE ", "@@@OFA-" + "END@@@"
 # Not used on claude.ai: CI, the npm CLI, the website, Claude Code project files.
 SKIP = (".github/", "cli/", "docs/", ".claude/", "package.json")
 NOTE = """
-> **claude.ai build.** claude.ai accepts at most 200 files per skill, so every other file of this skill is packed in
-> `ofa-bundle.zip`, next to this SKILL.md. Before the first step that names a file under `agents/`, `references/`,
-> `scripts/`, `rules/`, `templates/`, `knowledge/` or `hooks/`, extract it once (skip if `/tmp/one-for-all/SKILL.md` exists):
-> `python3 -c "import sys, zipfile; zipfile.ZipFile(sys.argv[1]).extractall('/tmp/one-for-all')" <this skill folder>/ofa-bundle.zip`
+> **claude.ai build.** claude.ai keeps at most 200 files per skill, so the rest of this skill is packed in
+> `packs/*.txt` next to this SKILL.md. Before the first step that names a file under `agents/`, `references/`,
+> `scripts/`, `rules/`, `templates/`, `knowledge/` or `hooks/`, rebuild it once (skip if `/tmp/one-for-all/SKILL.md` exists):
+> `python3 <this skill folder>/unpack.py`
 > Then read and run every path this skill names from `/tmp/one-for-all`, for example `python3 /tmp/one-for-all/scripts/route.py "<request>"`.
 > No hooks run here, so apply the default output style (combo, reference 24) from your first reply.
 """
@@ -45,16 +49,39 @@ def skill_md():
     return text[:end] + NOTE + text[end:]
 
 
+def entry(name):
+    raw = (ROOT / name).read_bytes()
+    try:
+        body, enc = raw.decode("utf-8"), "utf-8"
+    except UnicodeDecodeError:
+        body, enc = base64.b64encode(raw).decode("ascii"), "base64"
+    if END in body or " " in name:
+        raise SystemExit(f"error: cannot pack {name}")
+    return f"{HEAD}{name} {enc}@@@\n{body}\n{END}\n"
+
+
+def packs(names):
+    """One pack per top-level folder, split when large, so a pack's name says what is inside."""
+    groups = {}
+    for n in names:
+        # A leading dot would make a hidden file, which an upload may drop.
+        g = n.split("/")[0].lstrip(".") if "/" in n else "root"
+        parts = groups.setdefault(g, [[]])
+        e = entry(n)
+        if parts[-1] and sum(map(len, parts[-1])) + len(e) > PACK_BYTES:
+            parts.append([])
+        parts[-1].append(e)
+    return {f"{g}-{i}": "".join(p) for g, ps in groups.items() for i, p in enumerate(ps, 1)}
+
+
 def build(out):
-    bundle = io.BytesIO()
     names = files()
-    with zipfile.ZipFile(bundle, "w", zipfile.ZIP_DEFLATED) as z:
-        for n in names:
-            z.write(ROOT / n, n)
     with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
         z.writestr("one-for-all/SKILL.md", skill_md())
-        z.write(ROOT / "LICENSE", "one-for-all/LICENSE")
-        z.writestr("one-for-all/ofa-bundle.zip", bundle.getvalue())
+        z.write(ROOT / "LICENSE", "one-for-all/LICENSE.txt")
+        z.write(ROOT / "scripts" / "unpack_packs.py", "one-for-all/unpack.py")
+        for name, text in packs(names).items():
+            z.writestr(f"one-for-all/packs/{name}.txt", text)
         count = len(z.namelist())
     if count > MAX_FILES:
         raise SystemExit(f"error: {count} files, claude.ai allows {MAX_FILES}")
@@ -66,8 +93,8 @@ def main(argv):
         print(__doc__)
         return 0
     out = Path(argv[0] if argv else "one-for-all-claude-ai.zip").resolve()
-    count, bundled = build(out)
-    print(f"wrote {out}: {count} files ({bundled} inside ofa-bundle.zip). Upload it in claude.ai: Settings, Capabilities, Skills.")
+    count, packed = build(out)
+    print(f"wrote {out}: {count} files ({packed} packed). Upload it in claude.ai: Settings, Capabilities, Skills.")
     return 0
 
 
