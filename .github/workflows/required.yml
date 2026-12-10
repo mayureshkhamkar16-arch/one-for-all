@@ -21,8 +21,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: |
-          node bin/cli.mjs --help
-          node bin/cli.mjs eval
+          node cli/one-for-all.mjs --help
+          node cli/one-for-all.mjs eval
   verify:
     runs-on: ubuntu-latest
     steps:

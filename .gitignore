@@ -34,3 +34,6 @@ node_modules/
 __pycache__/
 *.pyc
 gold/llm-eval/tasks.json
+
+# hook installer backups
+.claude/settings.json.bak-*

@@ -109,9 +109,9 @@ cat <<EOF
 one-for-all installed.
 
   Skill root:  $HERE
-  Commands:    /ofa-plan /ofa-build /ofa-audit /ofa-harden /ofa-incident
-               /ofa-verify /ofa-ship /ofa-legal /ofa-dsa /ofa-ledger
-  Hooks:       $([ "$NO_HOOKS" -eq 1 ] && echo 'skipped' || echo "profile=$PROFILE")
+  Commands:    $(ls "$HERE/commands" | grep -c '^ofa-') /ofa-* commands; start with /ofa-go <your idea>
+  Hooks:       $([ "$NO_HOOKS" -eq 1 ] && echo 'skipped' || echo "profile=$PROFILE (output style on at session start)")
+  Companions:  $([ "${NO_COMPANIONS:-0}" -eq 1 ] || [ "${OFA_NO_COMPANIONS:-0}" = "1" ] && echo 'skipped' || echo 'ponytail, caveman, i-have-adhd (see lines above)')
 
 Controls:
   OFA_GUARD_ALLOW=1              disable the destructive-command guard for a session

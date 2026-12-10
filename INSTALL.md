@@ -65,7 +65,13 @@ Upload the folder as a skill:
 2. Open Claude, go to Settings, Skills.
 3. Upload the zip.
 
-Hooks and shell helpers do not apply on claude.ai (no local shell), so the style does not switch on by itself there; say "use combo style" or name a mode. Commands are not slash commands here; invoke modes by name in your prompt: "enter AUDIT mode", "enter DSA mode". Upload the companion skills separately if you want them.
+Hooks and shell helpers do not apply on claude.ai (no local shell). The style is on whenever the skill is loaded; to keep it on in every chat, paste this once into Settings, Profile, personal preferences (or a Project's instructions):
+
+```text
+Use the one-for-all combo style in every reply: answer first, in one line. Max five bullets per section, max three sections. Numbers over adverbs, tables over paragraphs, diff-only for code. Smallest complete change: reuse existing code, no "for later" code. No filler openers, no summaries. End with one "skipped" line and one "risk" line. Never compress deliverables such as code, docs or legal text.
+```
+
+ Commands are not slash commands here; invoke modes by name in your prompt: "enter AUDIT mode", "enter DSA mode". Upload the companion skills separately if you want them.
 
 ## 4. Codex / ChatGPT agent environments
 

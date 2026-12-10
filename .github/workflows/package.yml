@@ -12,5 +12,5 @@ jobs:
         run: npm pack --dry-run
       - name: node CLI help and eval
         run: |
-          node bin/cli.mjs --help
-          node bin/cli.mjs eval
+          node cli/one-for-all.mjs --help
+          node cli/one-for-all.mjs eval

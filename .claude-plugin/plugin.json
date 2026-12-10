@@ -96,5 +96,21 @@
     "./dist/claude-agents/unslop.md",
     "./dist/claude-agents/ux-research-jury.md",
     "./dist/claude-agents/visual-receipts.md"
-  ]
+  ],
+  "network": {
+    "hosts": [
+      "api.anthropic.com",
+      "api.github.com",
+      "api.linear.app",
+      "api.notion.com",
+      "api.openai.com",
+      "generativelanguage.googleapis.com",
+      "github.com",
+      "hacker-news.firebaseio.com",
+      "hooks.slack.com",
+      "pypi.org",
+      "raw.githubusercontent.com",
+      "registry.npmjs.org"
+    ]
+  }
 }

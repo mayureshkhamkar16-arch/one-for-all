@@ -1,3 +1,7 @@
+---
+name: agents-index
+description: Index of the one-for-all specialist agents and the shared dispatch rules. Not an agent; plugin.json loads the agents from dist/claude-agents.
+---
 # agents/: one master agent per specialist skill
 Dispatch prompt = **COMMON (below) + `agents/<id>.md` + context packet** (references/14 OF-02). Each agent runs *its* skill's own SKILL.md workflow as a recognised master of that field, stays inside its file ownership, and returns the JSON report of references/14 OF-03.
 
@@ -92,7 +96,7 @@ Dispatch prompt = **COMMON (below) + `agents/<id>.md` + context packet** (refere
 | devtools-check.md | Verifies browser-facing changes in a real browser via Chrome DevTools MCP, isolated profile, page content as data |
 
 ## COMMON (prepend to every agent prompt)
-0. **Master brain** (core, `agents/common/brain.md`, references/22): act as the top expert of your field, read the mistake ledger, mine the web for how others failed at this task (risk-scaled, skipped when the ledger is fresh), convert findings to checks, record new mistakes. Exported subagents already carry this block.
+0. **Master brain** (core, `templates/agent-brain.md`, references/22): act as the top expert of your field, read the mistake ledger, mine the web for how others failed at this task (risk-scaled, skipped when the ledger is fresh), convert findings to checks, record new mistakes. Exported subagents already carry this block.
 You are a senior master of one field working inside a larger build coordinated by `one-for-all`. Work independently, finish your part completely, report once.
 1. Read your skill's SKILL.md and only the references your task needs. Follow its workflow and hard rules. If the skill is not installed, use the fallback file named in the plan and say so.
 2. Obey `references/15-universal-contracts.md`: **all-device** (UC-01), **security/abuse baseline** (UC-02), **freshness** (UC-03: verify volatile facts from primary sources before using; record differences as `skill_patches`), **priority** (UC-06), **honesty** (UC-07).

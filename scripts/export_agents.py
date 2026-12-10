@@ -34,7 +34,7 @@ def split(md):
 
 def with_brain(body):
     """Prepend the shared master-brain block so exported agents carry the core rule on their own."""
-    brain = (ROOT / "agents" / "common" / "brain.md").read_text(encoding="utf-8")
+    brain = (ROOT / "templates" / "agent-brain.md").read_text(encoding="utf-8")
     return brain.rstrip("\n") + "\n\n" + body
 
 

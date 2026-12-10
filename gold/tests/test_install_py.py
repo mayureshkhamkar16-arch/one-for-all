@@ -1,0 +1,38 @@
+#!/usr/bin/env python3
+"""npx installs from a cache folder that can vanish, so install.py --stable must copy the skill first."""
+import os
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+sys.dont_write_bytecode = True
+CLI = str(Path(__file__).resolve().parent.parent.parent / "scripts" / "install.py")
+
+
+def run(home, *a):
+    env = {**os.environ, "HOME": home, "USERPROFILE": home, "OFA_NO_COMPANIONS": "1"}
+    return subprocess.run([sys.executable, "-I", CLI, *a], capture_output=True, text=True, env=env)
+
+
+class InstallPyTests(unittest.TestCase):
+    def test_stable_dry_run_writes_nothing(self):
+        with tempfile.TemporaryDirectory() as h:
+            r = run(h, "--stable", "--dry-run", "--claude")
+            self.assertEqual(r.returncode, 0, r.stderr)
+            self.assertIn("would copy", r.stdout)
+            self.assertEqual(os.listdir(h), [])
+
+    def test_stable_installs_skill_commands_and_hooks_into_copy(self):
+        with tempfile.TemporaryDirectory() as h:
+            r = run(h, "--stable", "--claude")
+            self.assertEqual(r.returncode, 0, r.stderr)
+            claude = Path(h, ".claude")
+            self.assertTrue((claude / "skills" / "one-for-all" / "SKILL.md").is_file())
+            self.assertGreater(len(list((claude / "commands").glob("ofa-*.md"))), 50)
+            self.assertIn(str(claude / "skills" / "one-for-all"), (claude / "settings.json").read_text())
+
+
+if __name__ == "__main__":
+    unittest.main()
