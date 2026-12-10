@@ -35,4 +35,6 @@ Entry: `python3 scripts/pipeline.py <start|next|done|status|reset>`. Commands: `
 | deliver | 8 percent | public URL, 90-second backup video, README with screenshots, 3-slide pitch |
 | learn | 2 percent | retro note for the next event |
 
+Free data for demos: public-apis/public-apis (MIT) lists free APIs by category (weather, finance, maps, open data). Check each API's terms, rate limits and key requirements before the demo depends on it; cache responses so the demo survives a flaky network.
+
 Token discipline in hackathons: route grunt work (search, boilerplate, file moves) to the cheapest capable model (reference 25), squeeze every log (reference 56), load only the references the stage needs (`/ofa-only`). The brain and the mistake ledger mean the second hackathon starts smarter than the first.

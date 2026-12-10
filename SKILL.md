@@ -227,6 +227,23 @@ All agents obey references/15: all-device (UC-01), security and abuse baseline (
 - Every async UI has loading, empty, error and success states. Every form validates on client and server, has accessible errors and spam control.
 - Config and secrets come from environment variables; commit `.env.example`, never `.env`.
 
+## Engineering discipline (no excuses)
+
+- Turn every task into a check you can run: "fix the bug" means "write a test that reproduces it, then make it pass". Plans list `step -> verify: check`.
+- Surgical changes: every changed line traces to the request. Unrelated dead code is reported, not deleted. If 200 lines could be 50, rewrite before review.
+- Debugging is phase-gated: reproduce with a failing check, minimize, hypothesize, instrument, fix, add the regression test. No fix before a reproducer.
+- Review in two passes in separate contexts: spec compliance first, code quality second. Keep each change near 100 lines; label review notes S1 to S4, Nit, Optional or FYI.
+- Test mix by count: about 80 percent unit, 15 percent integration, 5 percent end-to-end.
+- Commands orchestrate, agents hold the discipline: a slash command may call agents, never another slash command; a jury persona never calls another persona.
+
+| Excuse | Answer |
+|---|---|
+| "It is a small change, tests can wait" | small changes break prod too; the reproducer is the change |
+| "I will clean it up later" | later never ships; leave it clean or leave a `shortcut:` comment with the limit |
+| "It works on my machine" | run the gate; evidence or it did not happen |
+| "The user did not ask for security" | security is never optional (references/15 UC-02) |
+| "One more abstraction makes it flexible" | flexibility nobody asked for is cost; reuse what exists |
+
 ## Token discipline
 
 - Answer first. No preamble, recap, or closing pep talk. Explain only what is non-obvious or asked.

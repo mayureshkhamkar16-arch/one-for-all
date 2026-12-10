@@ -2,19 +2,23 @@
 """Token economy: cut what the model READS, never what the user GETS (references/56).
 
   token_saver.py detect [--home DIR] [--project DIR] [--json]
-  token_saver.py squeeze [FILE|-] [--max-lines 200] [--json-items 3] [--stats]
+  token_saver.py squeeze [FILE|-] [--max-lines 200] [--json-items 3] [--stats] [--raw-dir .ofa/raw] [--no-raw]
   token_saver.py plan [--json]
 
 detect   find installed external savers (caveman, ponytail, i-have-adhd, headroom) and say which bundled
          style OFA uses when one is missing.
 squeeze  compress tool output before it enters context: dedupe repeats, fold look-alike runs, trim long
          JSON arrays and strings, cap length. Error, warning and security lines are always kept verbatim.
+         Never worse than raw (returns the input when squeezing would not shrink it); nothing hidden (the
+         full output is saved under --raw-dir and the squeezed view ends with its path).
 plan     print the stage-to-style map: compressed for internal work, full quality for deliverables.
 Stdlib only. Exit: 0 ok, 2 usage error.
 """
+import hashlib
 import json
 import os
 import re
+import shutil
 import sys
 
 SAVERS = {
@@ -22,9 +26,10 @@ SAVERS = {
     "ponytail": "smallest complete code change, diff-only review",
     "i-have-adhd": "answer-first reply shape",
     "headroom": "context-window budgeting",
+    "rtk": "shell output compression hook (Rust binary, rtk-ai/rtk)",
 }
 BUNDLED = {"caveman": "references/24 caveman", "ponytail": "references/24 ponytail",
-           "i-have-adhd": "references/24 ADHD", "headroom": "references/56 squeeze + budgets"}
+           "i-have-adhd": "references/24 ADHD", "headroom": "references/56 squeeze + budgets", "rtk": "token_saver.py squeeze"}
 
 KEEP_RX = re.compile(r"error|fail|exception|traceback|warn|denied|refused|fatal|panic|critical|"
                      r"vulnerab|cve-|\bs1\b|\bs2\b|assert|segfault|timeout|not found|undefined", re.I)
@@ -62,7 +67,8 @@ def detect(home, project):
     names = set(_skill_dirs(home, project))
     out = []
     for saver, role in SAVERS.items():
-        found = any(saver == n or n.endswith(":" + saver) or n.startswith(saver) for n in names)
+        found = any(saver == n or n.endswith(":" + saver) or n.startswith(saver) for n in names) or \
+            (saver == "rtk" and bool(shutil.which("rtk")))
         out.append({"saver": saver, "role": role, "installed": found,
                     "uses": "external skill" if found else BUNDLED[saver]})
     return out
@@ -157,9 +163,19 @@ def main(argv):
             return 0
         if cmd == "squeeze":
             src = next((a for a in rest if not a.startswith("--") and a not in
-                        (opt("--max-lines", ""), opt("--json-items", ""))), "-")
+                        (opt("--max-lines", ""), opt("--json-items", ""), opt("--raw-dir", ""))), "-")
             text = sys.stdin.read() if src == "-" else open(src, encoding="utf-8", errors="replace").read()
             out = squeeze(text, int(opt("--max-lines", 200)), int(opt("--json-items", 3)))
+            if len(out) >= len(text.rstrip("\n")):
+                out = text.rstrip("\n")  # never worse than raw
+            elif "--no-raw" not in rest:
+                # nothing hidden: the full output stays on disk and the squeezed view says where
+                raw_dir = opt("--raw-dir", os.path.join(".ofa", "raw"))
+                os.makedirs(raw_dir, exist_ok=True)
+                path = os.path.join(raw_dir, hashlib.sha256(text.encode()).hexdigest()[:12] + ".log")
+                with open(path, "w", encoding="utf-8") as f:
+                    f.write(text)
+                out += f"\n[full output: {path}]"
             print(out)
             if "--stats" in rest:
                 print(f"squeeze: {len(text)} -> {len(out)} chars, about {len(text) // 4} -> {len(out) // 4} tokens",

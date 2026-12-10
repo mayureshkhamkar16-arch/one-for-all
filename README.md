@@ -5,7 +5,7 @@
 [![version](https://img.shields.io/badge/version-3.0.0-black)](CHANGELOG.md)
 [![license](https://img.shields.io/badge/license-MIT-black)](LICENSE)
 [![deps](https://img.shields.io/badge/dependencies-0-black)](#proof-not-promises)
-[![tests](https://img.shields.io/badge/tests-122_passing-black)](gold/tests)
+[![tests](https://img.shields.io/badge/tests-123_passing-black)](gold/tests)
 [![gates](https://img.shields.io/badge/suite_checks-366%2F366-black)](scripts/check_suite.py)
 [![any-ai](https://img.shields.io/badge/runs_on-Claude_%7C_Codex_%7C_Gemini_%7C_Cursor_%7C_Zed_%7C_Qwen_%7C_Trae_%7C_Kiro-black)](#runs-on)
 
@@ -84,7 +84,7 @@ Everything from 2.x stays: auto-router, 65 agents, 9 juries, GAN plan review, mu
 Run these on your checkout. Every number below comes from them.
 
 ```bash
-python3 -m unittest discover -s gold/tests   # 122 tests
+python3 -m unittest discover -s gold/tests   # 123 tests
 python3 scripts/check_suite.py               # 366/366 consistency checks
 python3 scripts/route_eval.py                # routing recall 1.0, wrong loads 0
 python3 scripts/slop_scan.py scripts         # OFA scans itself: 0 errors
@@ -139,4 +139,4 @@ CI runs `scripts/lint_text.py` (no emojis, no em dashes), `scripts/check_suite.p
 
 ## License and credits
 
-MIT. Built by [Mayuresh Khamkar](https://github.com/mayureshkhamkar16-arch). Ideas credited in `references/59-design-layer.md` and the [CHANGELOG](CHANGELOG.md): impeccable, taste-skill, frontend-design, emilkowalski/skills, vercel-labs/web-interface-guidelines, ui-ux-pro-max, caveman, ponytail, headroom, claude-mem, superpowers, trailofbits skills, Claude-BugHunter, obsidian-skills, last30days-skill. Copyleft sources were used for ideas only, never text.
+MIT. Built by [Mayuresh Khamkar](https://github.com/mayureshkhamkar16-arch). Ideas credited in `references/59-design-layer.md` and the [CHANGELOG](CHANGELOG.md): impeccable, taste-skill, frontend-design, emilkowalski/skills, vercel-labs/web-interface-guidelines, ui-ux-pro-max, caveman, ponytail, headroom, claude-mem, superpowers, trailofbits skills, Claude-BugHunter, obsidian-skills, last30days-skill. mattpocock/skills, addyosmani/agent-skills, andrej-karpathy-skills, rtk, rea, agent-reach, system-design-primer, the-book-of-secret-knowledge, public-apis, awesome-design-md. Copyleft and share-alike sources were used for ideas only, never text.

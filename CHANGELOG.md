@@ -20,7 +20,10 @@ Idea to tested, deployable product in one gated pipeline.
 - Self-update: `scripts/self_update.py`, agent `self-update`, `/ofa-update` (reference 61).
 - CLI verbs: `go`, `next`, `done`, `swarm`, `slop`, `brain`, `seo-gap`, `update`, `squeeze`.
 - README rewritten outcome-first, with translations in Hindi, Spanish, Portuguese, French, German, Japanese, Simplified Chinese and Arabic (`docs/i18n/`); launch copy in `docs/launch.md`.
-- Tests for every new script (122 total).
+- Tests for every new script.
+- Engineering discipline section in SKILL.md: verifiable goals, surgical changes, phase-gated debugging, two-pass review, test mix, an excuse-and-answer table (ideas from multica-ai/andrej-karpathy-skills, mattpocock/skills, addyosmani/agent-skills, obra/superpowers).
+- Token economy promises from rtk-ai/rtk: never worse than raw, full output kept in `.ofa/raw/`, rtk auto-detected.
+- `/ofa-build --auto` with one commit per task; evidence-and-unknowns contract for reverse engineering (morluto/rea); source fallbacks and read-only rule for live research (Panniantong/agent-reach); further-reading links to system-design-primer, the-book-of-secret-knowledge, public-apis and awesome-design-md.
 
 ### Fixed
 - `agents/README.md` listed 40 fewer agents than shipped (check CS-03).

@@ -33,6 +33,13 @@ Pipe any large tool output through `token_saver.py squeeze - --stats` before rea
 - JSON arrays keep the first N items plus `{"_omitted_items": n}`; long strings are cut unless they hold a keep word.
 - Over the cap: head 30 percent, every kept line from the middle, tail 50 percent.
 
+## Promises (from rtk-ai/rtk, Apache-2.0 CLI)
+
+- Never worse than raw: when squeezing would not shrink the output, the raw text is returned.
+- Nothing hidden: the full output is saved to `.ofa/raw/<hash>.log` and the squeezed view ends with its path. `--no-raw` opts out.
+- Never blocks: on any parse failure, fall back to plain-text squeezing or raw output.
+- If `rtk` is installed (`rtk init -g`), `token_saver.py detect` reports it; let it compress shell output at the hook level and use `squeeze` for everything else. Savings in command output are not savings in total cost; measure both.
+
 ## Budgets
 
 | Work | Budget |

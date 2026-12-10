@@ -66,6 +66,10 @@ Pattern comes from `VoltAgent/awesome-design-md` and `rohitg00/awesome-claude-de
 - Signature-moment ideation: XL.
 - Reference research: L (plus `/ofa-live design <industry>` for current Dribbble and Awwwards picks).
 
+## Examples
+
+VoltAgent/awesome-design-md (MIT) collects DESIGN.md files modeled on real product design systems. Read two or three for structure; never copy a brand's tokens into another product.
+
 ## Receipt
 
 `python3 scripts/receipt.py --stage design-md --command "draft or update" --note "<field changed>"`.
