@@ -7,7 +7,7 @@ This repository is the `one-for-all` skill. For any build, design, audit, upgrad
 2. For each wave in the plan, spawn one custom agent per specialist, using the agent whose name equals the specialist id (`.codex/agents/<id>.toml`, copied from `dist/codex-agents/`). Run the agents of a wave in parallel. Wait for all of them before starting the next wave.
 3. Give each agent: the stage goal, the context packet from `references/14-orchestration-flow.md`, the files it owns, and prior stage reports.
 4. Each agent writes `reports/<stage>-<agent>.json` and edits only files it owns. Merge with `python3 scripts/merge_reports.py reports/*.json`.
-5. Open S1 or S2 findings and failed gates block the stage. After three failed loops, stop and ask the user for the decision.
+5. Open S1 or S2 findings and failed gates block the stage. On any failure follow SKILL.md "When something fails": fix alone only when exactly one safe, reversible fix exists; otherwise ask the user one question with options, recommended first. After three failed loops, always ask.
 6. If subagents are unavailable, run the same agent specs one after another in this session.
 
 ## Rules for every agent
