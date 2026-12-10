@@ -12,6 +12,8 @@ Exit 0 = plan produced · 2 = usage error. Pure function of the input: same text
 """
 import json
 import re
+import glob
+import os
 import sys
 
 # Specialists whose agent and references ship inside this skill (no separate install needed).
@@ -243,6 +245,36 @@ BUILDISH = {"BUILD", "AUDIT", "UPGRADE", "GUIDE", "HARDEN", "HACKATHON"}
 CODE_HINT = re.compile(r"\b(site|website|web ?app|app|store|shop|api|backend|frontend|code|php|react|next|wordpress|wp|landing|dashboard|saas|portal|checkout|plugin|theme)\b", re.I)
 
 
+# Scope: PIPELINE loads the staged pipeline (references/60); PIECE loads only the files the task and its connected parts need.
+WHOLE_RX = re.compile(r"\b(entire|whole|complete|full|pura|poora|puri|poori|sab kuch|end[- ]to[- ]end|from scratch|start to (end|finish)|zero se|mvp)\b", re.I)
+PRODUCT_RX = re.compile(r"\b(web ?app|mobile app|android app|ios app|apps?|website|saas|platform|store|shop|marketplace|portal|product|startup|game)\b", re.I)
+MAKE_PRODUCT_RX = re.compile(r"\b(build|make|create|develop|banao|bana do|banana|chahiye)\b.{0,40}\b(web ?app|mobile app|android app|ios app|app|website|saas|platform|store|marketplace|portal|game)\b"
+                             r"|\b(web ?app|mobile app|app|website|saas|platform|store|marketplace|portal|game)\b.{0,30}\b(banana|banao|bana do|bana de|chahiye|build)\b", re.I)
+
+
+def detect_scope(text, mode):
+    if mode == "HACKATHON":
+        return "PIPELINE"
+    if mode in ("BUILD", "GUIDE") and PRODUCT_RX.search(text) and (WHOLE_RX.search(text) or MAKE_PRODUCT_RX.search(text)):
+        return "PIPELINE"
+    return "PIECE"
+
+
+def ref_files(spec):
+    """Expand a fallback string like 'agents/x.md + 41' or 'references/domains/a.md + b.md' into real paths."""
+    base = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
+    out, last_dir = [], "references"
+    for tok in re.findall(r"[\w./-]+\.md|\b\d{2}\b", spec):
+        if tok.isdigit():
+            out += sorted(os.path.relpath(p, base) for p in glob.glob(os.path.join(base, "references", f"{tok}-*.md")))
+        elif "/" in tok:
+            out.append(tok)
+            last_dir = os.path.dirname(tok)
+        else:
+            out.append(f"{last_dir}/{tok}")
+    return [p for p in dict.fromkeys(out) if os.path.isfile(os.path.join(base, p))]
+
+
 def detect_mode(text):
     for name, rx in MODE_RULES:
         if re.search(rx, text, re.I):
@@ -360,8 +392,15 @@ def plan(text, stack=None, installed=None):
             rest = [i for i in rest if i not in ready]
         st["waves"] = waves
         st.pop("parallel", None)
+    scope = detect_scope(text, mode)
+    load = ["references/60-pipeline-and-hackathon.md"] if scope == "PIPELINE" else []
+    for e in entries:
+        # in PIECE scope an always-on guard contributes its agent checklist only, not its full domain reference
+        light = scope == "PIECE" and e["why"].startswith("always-on")
+        load += [f"agents/{e['id']}.md"] + ([] if light else ref_files(SPECIALISTS[e["id"]][2]))
     return {
-        "input": text, "mode": mode, "incident": incident, "stack": stack,
+        "input": text, "mode": mode, "scope": scope, "load": [f for f in dict.fromkeys(load) if os.path.isfile(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", f))],
+        "incident": incident, "stack": stack,
         "specialists": [e["id"] for e in entries],
         "stages": stages,
         "rules": ["security-master first and again as gate (never skip)", "stages are sync points: merge reports before next stage",
@@ -371,7 +410,9 @@ def plan(text, stack=None, installed=None):
 
 
 def render(p, explain=False):
-    lines = [f"MODE: {p['mode']}" + ("  [INCIDENT - containment first]" if p["incident"] else "") + (f"  stack={p['stack']}" if p["stack"] else "")]
+    lines = [f"SCOPE: {p['scope']}" + ("  (run the staged pipeline: scripts/pipeline.py; load each stage's files when it starts)" if p["scope"] == "PIPELINE" else "  (load only the files below, nothing else)"),
+             "LOAD: " + (", ".join(p["load"]) or "SKILL.md rules only"),
+             f"MODE: {p['mode']}" + ("  [INCIDENT - containment first]" if p["incident"] else "") + (f"  stack={p['stack']}" if p["stack"] else "")]
     for st in p["stages"]:
         lines.append(f"\n[{st['stage'].upper()}]")
         for wi, wave in enumerate(st["waves"], 1):

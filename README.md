@@ -5,7 +5,7 @@
 [![version](https://img.shields.io/badge/version-3.0.0-black)](CHANGELOG.md)
 [![license](https://img.shields.io/badge/license-MIT-black)](LICENSE)
 [![deps](https://img.shields.io/badge/dependencies-0-black)](#proof-not-promises)
-[![tests](https://img.shields.io/badge/tests-123_passing-black)](gold/tests)
+[![tests](https://img.shields.io/badge/tests-125_passing-black)](gold/tests)
 [![gates](https://img.shields.io/badge/suite_checks-366%2F366-black)](scripts/check_suite.py)
 [![any-ai](https://img.shields.io/badge/runs_on-Claude_%7C_Codex_%7C_Gemini_%7C_Cursor_%7C_Zed_%7C_Qwen_%7C_Trae_%7C_Kiro-black)](#runs-on)
 
@@ -63,6 +63,18 @@ Every capability sits in one gated pipeline (`scripts/pipeline.py`). A stage can
 | 7 | Verify | 14 release gates plus the 200-persona swarm, auto-fix loop | no open S1 or S2 |
 | 8 | Deliver | deploy, env vars, runbook, handover docs, legal guidance | README and runbook |
 | 9 | Learn | decisions and mistakes saved to the project brain | retro note |
+
+## Whole pipeline or one pipe
+
+Ask for a whole product ("build me a food delivery app", "complete SaaS", any hackathon) and OFA runs the full gated pipeline. Ask for one thing ("fix this bug", "write a privacy policy", "audit my SEO") and the router loads only that part and what it connects to:
+
+```
+$ python3 scripts/route.py "seo audit traffic drop sitemap"
+SCOPE: PIECE  (load only the files below, nothing else)
+LOAD: agents/seo-playbook.md, references/domains/seo-master.md, agents/security-master.md
+```
+
+The core `SKILL.md` is 175 lines; everything else loads on demand.
 
 ## What is new in 3.0
 
