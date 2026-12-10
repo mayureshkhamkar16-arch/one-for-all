@@ -80,5 +80,10 @@ Stages, waves, dependencies and mode rules are encoded in `scripts/route.py` (un
 | `migration-safety` | DB migration reversibility, locking, online DDL, expand-contract | harden |
 | `integrations` | native GitHub, Slack, Linear, Notion via env-only keys | ship |
 | `offline-mode` | air-gapped mode via `OFA_OFFLINE=1`; every public network call refuses | intake |
+| `test-swarm` | 200-persona test swarm on the user's own app, every test type, auto-fix loop | harden + verify |
+| `project-brain` | one common project brain (Obsidian vault + code graph), adapts to the user | intake + learn |
+| `slop-guard` | anti-slop and code-reuse gate after every write during build | build |
+| `seo-gap` | keyword and competitor gap from live pages | discover |
+| `self-update` | keeps OFA's own references and versions current, verified | intake (weekly) |
 | `visual-receipts` | PNG screenshot per design output via headless chromium | harden |
 

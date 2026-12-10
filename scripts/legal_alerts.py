@@ -18,22 +18,15 @@ ROOT = Path.cwd()
 CFG = ROOT / ".ofa" / "legal-alerts.yml"
 STATE = ROOT / ".ofa" / "legal-alerts"
 UA = "OFA-legal-alerts/1.0"
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from radar import read_url_list  # noqa: E402  shared config parser
 
 
 def load_cfg():
     if not CFG.exists():
         print(f"WARN: no config at {CFG}; add one URL per line prefixed with `- `", file=sys.stderr)
         return []
-    urls = []
-    for line in CFG.read_text(encoding="utf-8").splitlines():
-        line = line.strip()
-        if not line or line.startswith("#"):
-            continue
-        if line.startswith("- "):
-            line = line[2:].strip()
-        if line.startswith("http"):
-            urls.append(line)
-    return urls[:20]
+    return read_url_list(CFG, 20)
 
 
 def can_fetch(slug, min_hours=1):

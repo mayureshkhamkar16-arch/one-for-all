@@ -52,6 +52,11 @@ SPECIALISTS = {
     "integrations":           ("integrations", True, "agents/integrations.md"),
     "offline-mode":           ("offline-mode", True, "agents/offline-mode.md"),
     "visual-receipts":        ("visual-receipts", True, "agents/visual-receipts.md"),
+    "test-swarm":             ("test-swarm", True, "agents/test-swarm.md + 57"),
+    "project-brain":          ("project-brain", True, "agents/project-brain.md + 58"),
+    "slop-guard":             ("slop-guard", True, "agents/slop-guard.md + 59"),
+    "seo-gap":                ("seo-gap", True, "agents/seo-gap.md + domains/seo-master.md"),
+    "self-update":            ("self-update", True, "agents/self-update.md + 61"),
     "devops-master":          ("devops-master", True, "references/domains/devops-deployment.md"),
     "qa-perf-a11y-master":    ("qa-perf-a11y-master", True, "references/01c-checklist-performance-seo-a11y.md + 01d"),
     "seo-playbook":           ("seo-playbook", True, "references/domains/seo-master.md"),
@@ -102,6 +107,11 @@ HOME_STAGE = {
     "integrations": "ship",
     "offline-mode": "intake",
     "visual-receipts": "harden",
+    "test-swarm": "harden",
+    "project-brain": "intake",
+    "slop-guard": "build",
+    "seo-gap": "discover",
+    "self-update": "intake",
     "creative-studio": "design",
     "motion-master": "design",
     "lenisap-bits": "design",
@@ -135,7 +145,7 @@ DEPENDS = {
 THRESHOLD = 2
 K = {
     "security-master": [
-        (r"\b(secur\w*|hack\w*|hacker\w*|breach\w*|malware|vulnerab\w*|owasp|xss|csrf|sql ?injection|injection|pentest|csp)\b", 2),
+        (r"\b(secur\w*|hack(?!athon)\w*|hacker\w*|breach\w*|malware|vulnerab\w*|owasp|xss|csrf|sql ?injection|injection|pentest|csp)\b", 2),
         (r"\b(rate[- ]?limit\w*|brute[- ]?force|ddos|bot(s| traffic)?|captcha|waf|firewall|harden\w*|secrets?|api key|token leak\w*)\b", 2),
         (r"\b(login|signup|sign[- ]?up|auth\w*|password|session|jwt|oauth|otp|2fa|mfa|upload\w*|webhook\w*|payment\w*|checkout|admin)\b", 1),
         (r"\b(bachana|bachao|surakshit|suraksha|chori|hack ho|hacked|attack\w*|exploit\w*)\b", 3),
@@ -159,6 +169,15 @@ K = {
     "hardware-master": [
         (r"\b(firmware|pcb|schematic|kicad|gerber\w*|esp32|stm32|nrf52|rp2040|arduino|microcontroller|mcu|bom|embedded|iot device|sensor board|wearable)\b", 2),
         (r"\b(circuit|breadboard|soldering|battery management|ota update)\b", 1),
+    ],
+    "test-swarm": [
+        (r"\b(load[- ]?test\w*|stress[- ]?test\w*|swarm|bug[- ]?bount\w*|fake (users|customers)|(100|200|500|1000) (users|personas|customers)|test (everything|all|it all)|brutal\w* test\w*|testing (karo|kar)|pentest my)\b", 2),
+    ],
+    "seo-gap": [
+        (r"\b(keyword (research|gap)|competitor keywords?|content gap|serp|rank (higher|better|on google)|outrank\w*)\b", 2),
+    ],
+    "slop-guard": [
+        (r"\b(ai[- ]?slop|slop|generic (look|design|ui)|looks? (ai|generic|template)|template[- ]?y|copy[- ]?paste code|duplicate code)\b", 2),
     ],
     "growth-master": [
         (r"\b(growth|cro|conversion rate|a/?b test\w*|experiment\w*|email (flow|lifecycle|marketing)|newsletter|drip|abandoned cart|retention|funnel|analytics plan|localiz\w*|localis\w*|i18n|l10n|translation\w*|multilingual)\b", 2),
@@ -211,6 +230,7 @@ K = {
 }
 
 MODE_RULES = [
+    ("HACKATHON", r"\b(hackathon|hack[- ]?night|game jam|48 ?(h|hours?|hrs)|24 ?(h|hours?|hrs) (build|project)|buildathon|devpost)\b"),
     ("INCIDENT", r"\b(hacked|hack ho\w*|hack kar\w*|hacker ne|defaced|deface\w*|malware found|breach(ed)?|ransom\w*|spam links?|injected|suspicious (login|file)s?|site down due|under attack|ddos|credential leak\w*|keys? (leaked|exposed))\b"),
     ("HARDEN", r"\b(bachana|bachao|bachane|protect(ion)?|harden\w*|secure (my|the|this)|surakshit|suraksha|from hackers?|hacker se|against attacks?)\b"),
     ("GUIDE", r"\b(kya karna|kaise (start|shuru)|steps? (do i|to)|beginner|new to|what do i need|where to start|guide me|samajh nahi)\b"),
@@ -219,7 +239,7 @@ MODE_RULES = [
     ("RESEARCH", r"\b(research|competitor\w*|trending|trends?|ideas?|benchmark|teardown)\b"),
     ("BUILD", r"\b(build|make|create|develop|design|banao|bana do|implement|add|setup|set up|write)\b"),
 ]
-BUILDISH = {"BUILD", "AUDIT", "UPGRADE", "GUIDE", "HARDEN"}
+BUILDISH = {"BUILD", "AUDIT", "UPGRADE", "GUIDE", "HARDEN", "HACKATHON"}
 CODE_HINT = re.compile(r"\b(site|website|web ?app|app|store|shop|api|backend|frontend|code|php|react|next|wordpress|wp|landing|dashboard|saas|portal|checkout|plugin|theme)\b", re.I)
 
 
@@ -275,9 +295,15 @@ def plan(text, stack=None, installed=None):
         if "security-master" not in picked:
             picked["security-master"] = 1
             why["security-master"] = "always-on: security threat-model before build + gate before ship"
-        if mode in {"BUILD", "UPGRADE", "AUDIT", "HARDEN"} and codey and "qa-perf-a11y-master" not in picked:
+        if mode in {"BUILD", "UPGRADE", "AUDIT", "HARDEN", "HACKATHON"} and codey and "qa-perf-a11y-master" not in picked:
             picked["qa-perf-a11y-master"] = 1
             why["qa-perf-a11y-master"] = "always-on: verification gate (tests, a11y, performance)"
+        if mode in {"BUILD", "UPGRADE", "HACKATHON"} and codey and "slop-guard" not in picked:
+            picked["slop-guard"] = 1
+            why["slop-guard"] = "always-on: anti-slop and reuse check after every write"
+        if mode == "HACKATHON" and "test-swarm" not in picked:
+            picked["test-swarm"] = 1
+            why["test-swarm"] = "hackathon: quick 200-persona swarm before the demo"
     if "ecommerce-master" in picked:
         for dep, reason in (("backend-data-master", "ecommerce depends on API/DB design"),
                             ("legal-compliance", "store: consumer law, sales tax or VAT or GST, policy pages")):

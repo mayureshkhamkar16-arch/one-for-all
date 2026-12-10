@@ -12,12 +12,22 @@ const HELP = `one-for-all <command> [args]
   eval            run the routing regression eval (scripts/route_eval.py)
   bench           print the quality scorecard (scripts/quality_bench.py)
   rules "<task>"  list the language rule files a task needs (scripts/rules_pick.py)
+  go "<idea>"     start the idea-to-ship pipeline (scripts/pipeline.py start)
+  next | done     show or finish the current pipeline stage
+  swarm <url>     200-persona test swarm on your own app (scripts/swarm.py run)
+  slop [path]     AI-slop and duplicate-code scan (scripts/slop_scan.py)
+  brain [cmd]     project brain: sync, ask, note, prefer (scripts/brain.py)
+  seo-gap ...     keyword and competitor gap (scripts/seo_gap.py)
+  update          check what in OFA is stale (scripts/self_update.py check)
   squeeze [file]  compress logs/JSON before an AI reads them (scripts/token_saver.py)
   instincts       rebuild the cross-domain instincts (scripts/instincts.py --rebuild)
 
 Requires python3 on PATH.`;
 const MAP = { install: "install.py", eval: "route_eval.py", bench: "quality_bench.py",
-             rules: "rules_pick.py", instincts: "instincts.py", squeeze: "token_saver.py" };
+             rules: "rules_pick.py", instincts: "instincts.py", squeeze: "token_saver.py",
+             brain: "brain.py", "seo-gap": "seo_gap.py" };
+const SUB = { go: ["pipeline.py", "start"], next: ["pipeline.py", "next"], done: ["pipeline.py", "done"], swarm: ["swarm.py", "run"],
+             slop: ["slop_scan.py"], update: ["self_update.py", "check"], squeeze: ["token_saver.py", "squeeze"] };
 
 function py(script, args) {
   const r = spawnSync("python3", [join(ROOT, "scripts", script), ...args], { stdio: "inherit" });
@@ -28,6 +38,6 @@ function py(script, args) {
 const [cmd, ...rest] = process.argv.slice(2);
 if (!cmd || cmd === "-h" || cmd === "--help") { console.log(HELP); process.exit(0); }
 if (cmd === "instincts") py("instincts.py", ["--rebuild", ...rest]);
-else if (cmd === "squeeze") py("token_saver.py", ["squeeze", ...rest]);
+else if (SUB[cmd]) py(SUB[cmd][0], [...SUB[cmd].slice(1), ...(cmd === "slop" && !rest.length ? ["."] : rest)]);
 else if (MAP[cmd]) py(MAP[cmd], rest);
 else { console.error(`unknown command: ${cmd}\n\n${HELP}`); process.exit(2); }
