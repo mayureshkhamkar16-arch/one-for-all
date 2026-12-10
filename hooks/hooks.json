@@ -1,6 +1,4 @@
 {
-  "_comment": "One-for-All hooks. Merged into ~/.claude/settings.json by scripts/install_hooks.py. Env toggle: OFA_HOOK_PROFILE=off|minimal|standard (default standard). The installer picks the matching subset.",
-  "profile": "standard",
   "hooks": {
     "SessionStart": [
       {

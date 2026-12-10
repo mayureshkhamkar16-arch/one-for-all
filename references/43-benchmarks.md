@@ -31,12 +31,12 @@ Changing the sample set means publishing a note in CHANGELOG under the version w
 ```
 # OFA benchmarks
 
-Date: 2026-12-08
+Date: 2026-12-10
 
-- Route: p50 37.25 ms, p95 44.01 ms, over 15 prompts
-- Lint full tree: 698.98 ms
-- Repo size: 1890.3 KB across 470 files; 60 agents, 62 commands, 59 references
-- Gate pass rate: 343/343 (100.0%)
+- Route: p50 50.85 ms, p95 62.25 ms, over 15 prompts
+- Lint full tree: 1212.6 ms
+- Repo size: 2746.3 KB across 641 files; 82 agents, 76 commands, 68 references
+- Gate pass rate: 474/474 (100.0%)
 
 Raw log: .ofa/bench/latest.json
 ```

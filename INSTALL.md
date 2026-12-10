@@ -17,13 +17,21 @@ The skill lives entirely in Markdown. Scripts under `scripts/` are helpers for r
 
 ## 1. Claude Code (recommended)
 
+One line (macOS, Linux, WSL):
+
 ```bash
-git clone https://github.com/<you>/one-for-all ~/.claude/skills/one-for-all
+curl -sSL https://raw.githubusercontent.com/mayureshkhamkar16-arch/one-for-all/main/quick-install.sh | bash
+```
+
+Or from a clone:
+
+```bash
+git clone https://github.com/mayureshkhamkar16-arch/one-for-all ~/.claude/skills/one-for-all
 cd ~/.claude/skills/one-for-all
 ./install.sh
 ```
 
-Start a new Claude Code session. Ten `/ofa-*` commands and five opt-in hooks become available. See `README.md` for the command list.
+Start a new Claude Code session. You get 76 `/ofa-*` commands, the standard hooks, and the output style (combo by default) switched on at session start. The installer also fetches the companion skills ponytail, caveman and i-have-adhd from GitHub at pinned commits; offline it skips them and OFA uses its bundled styles.
 
 Preview what the installer will do without writing anything:
 
@@ -31,24 +39,23 @@ Preview what the installer will do without writing anything:
 ./install.sh --dry-run
 ```
 
-Switch profiles or disable hooks:
+Switch profiles or disable parts:
 
 ```bash
-./install.sh --minimal      # guard + session resume + stop receipt
-./install.sh --no-hooks     # commands only
-./install.sh --uninstall    # remove everything (safe, backed up)
+./install.sh --minimal         # guard + session resume + stop receipt
+./install.sh --no-hooks        # commands only
+./install.sh --no-companions   # skip ponytail, caveman, i-have-adhd (or OFA_NO_COMPANIONS=1)
+./install.sh --uninstall       # remove everything (safe, backed up)
 ```
 
 ## 2. Claude Code via plugin marketplace
 
-If the repo is public and has `.claude-plugin/plugin.json`:
-
 ```
-/plugin marketplace add https://github.com/<you>/one-for-all
+/plugin marketplace add mayureshkhamkar16-arch/one-for-all
 /plugin install one-for-all@one-for-all
 ```
 
-The plugin UI reads `plugin.json` and installs the commands and hooks for you.
+The plugin brings the skill, commands, agents and hooks. Plugins run no install script, so the first session start fetches the companion skills in the background (once a day at most until they are present; log in `~/.claude/.ofa-companions.log`). They load from the next session. `OFA_NO_COMPANIONS=1` opts out.
 
 ## 3. Claude desktop / Claude web
 
@@ -58,7 +65,7 @@ Upload the folder as a skill:
 2. Open Claude, go to Settings, Skills.
 3. Upload the zip.
 
-Hooks and shell helpers do not apply on claude.ai (no local shell). The Markdown operating loop still works. Commands are not slash commands here; invoke modes by name in your prompt: "enter AUDIT mode", "enter DSA mode".
+Hooks and shell helpers do not apply on claude.ai (no local shell), so the style does not switch on by itself there; say "use combo style" or name a mode. Commands are not slash commands here; invoke modes by name in your prompt: "enter AUDIT mode", "enter DSA mode". Upload the companion skills separately if you want them.
 
 ## 4. Codex / ChatGPT agent environments
 

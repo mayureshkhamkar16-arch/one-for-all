@@ -87,6 +87,18 @@ def main(argv):
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_text(text, encoding="utf-8")
                 wrote += 1
+    # Claude Code loads every .md under agents/ (README, common/) unless plugin.json lists the agents.
+    plugin = ROOT / ".claude-plugin" / "plugin.json"
+    if claude_dir == ROOT / "dist" / "claude-agents" and plugin.is_file():
+        data = json.loads(plugin.read_text(encoding="utf-8"))
+        want = [f"./dist/claude-agents/{s.name}" for s in sorted((ROOT / "agents").glob("*.md")) if s.name not in SKIP]
+        if data.get("agents") != want:
+            if check:
+                drift.append(str(plugin))
+            else:
+                data["agents"] = want
+                plugin.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+                wrote += 1
     if check:
         if drift:
             print("out of date:\n  " + "\n  ".join(drift), file=sys.stderr)

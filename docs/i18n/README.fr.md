@@ -1,6 +1,10 @@
 # one-for-all
 
-**Tapez l'idée. Obtenez un produit testé et déployable. Toute langue, toute stack, tout pays.**
+**La seule skill dont un vibe coder a besoin pour livrer une app web ou mobile prête pour la production.**
+
+D'un prompt bancal à du code déployé, dans n'importe quel pays et n'importe quelle langue, sans AI slop et avec un test de 200 personas.
+
+*Apprend de vous. S'améliore toute seule. Amène tous les spécialistes à chaque tâche et ne réveille que ceux qui servent.*
 
 [Documentation complète (English)](../../README.md)
 
@@ -23,6 +27,21 @@ iwr -useb https://raw.githubusercontent.com/mayureshkhamkar16-arch/one-for-all/m
 
 Tapez ensuite `/ofa-go <votre idée>`. Aucune connaissance en code nécessaire : écrivez-la approximativement, dans votre langue, ou collez la transcription d'un message vocal.
 
+Le style de sortie (ADHD + ponytail + caveman) s'active au début de chaque session, et l'installateur ajoute de lui-même les skills compagnes ponytail, caveman et i-have-adhd. Pour désactiver : `OFA_NO_COMPANIONS=1`.
+
+## Ce qu'il contient
+
+| Quoi | Nombre |
+|---|---:|
+| Agents spécialistes | 82 |
+| Commandes slash | 76 |
+| Packs de référence (chargés seulement au besoin) | 88 |
+| Jurys d'experts | 9 |
+| Portes de mise en production | 14 |
+| Personas de test | 200 |
+| Juridictions avec repères juridiques | 37+ |
+| Dépendances | 0 |
+
 ## Le pipeline
 
 1. Entrée : toute langue ; voix ou vidéo converties en texte
@@ -44,6 +63,9 @@ Tapez ensuite `/ofa-go <votre idée>`. Aucune connaissance en code nécessaire :
 - Mode hackathon : pipeline minuté pour 48 heures, démo d'abord (`/ofa-hack`)
 - Écart de mots-clés face aux concurrents (`/ofa-seo-gap`)
 - Mise à jour automatique avec sources vérifiées (`/ofa-update`)
+- Tout le pipeline ou une seule pièce : OFA ne charge que les fichiers utiles à la tâche (`/ofa-go` ou une seule commande)
+- Quand quelque chose échoue, il vous pose une question avec des options, la recommandée en premier
+- Style de sortie actif au début de chaque session ; skills compagnes installées automatiquement
 
 ## Sécurité
 

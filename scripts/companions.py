@@ -7,6 +7,9 @@ full skills. Each one is pinned to a reviewed commit, so a later upstream change
 
   companions.py status
   companions.py install [--dry-run] [--dest DIR]   default DIR: ~/.claude/skills
+  companions.py auto [--dest DIR]   SessionStart path: start a background install at most once a day
+
+Plugin installs run no install script, so the SessionStart hook calls `auto`. OFA_NO_COMPANIONS=1 opts out.
 
 Network failures are reported and skipped, never fatal. OFA_OFFLINE=1 skips downloads. Stdlib plus git.
 """
@@ -15,6 +18,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 from pathlib import Path
 
 sys.dont_write_bytecode = True
@@ -56,6 +60,24 @@ def fetch(repo, sha, sub, target):
     return []
 
 
+def auto(dest):
+    """Never blocks the session: the download runs detached and logs to ~/.claude/.ofa-companions.log."""
+    if os.environ.get("OFA_NO_COMPANIONS") == "1" or os.environ.get("OFA_OFFLINE") == "1" or not shutil.which("git"):
+        return 0
+    missing = [n for n in COMPANIONS if not installed(dest, n)]
+    marker = dest.parent / ".ofa-companions-tried"
+    if not missing or (marker.is_file() and time.time() - marker.stat().st_mtime < 86400):
+        return 0
+    dest.mkdir(parents=True, exist_ok=True)
+    marker.touch()
+    with open(dest.parent / ".ofa-companions.log", "a") as log:
+        subprocess.Popen([sys.executable, str(Path(__file__).resolve()), "install", "--dest", str(dest)],
+                         stdin=subprocess.DEVNULL, stdout=log, stderr=log, start_new_session=True)
+    print(f"[OFA] Installing companion skills in the background: {', '.join(missing)}. "
+          "They load next session; the OFA bundled styles are on now.")
+    return 0
+
+
 def main(argv):
     if not argv or argv[0] in ("-h", "--help"):
         print(__doc__)
@@ -66,6 +88,8 @@ def main(argv):
             state = "installed" if installed(dest, name) else "missing (OFA bundled version in use)"
             print(f"{name:12} {state:38} github.com/{repo} @ {sha[:12]} ({lic})")
         return 0
+    if cmd == "auto":
+        return auto(dest)
     if cmd != "install":
         print(__doc__, file=sys.stderr)
         return 2

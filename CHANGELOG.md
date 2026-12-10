@@ -35,6 +35,10 @@ Idea to tested, deployable product in one gated pipeline.
 - `/ofa-build --auto` with one commit per task; evidence-and-unknowns contract for reverse engineering (morluto/rea); source fallbacks and read-only rule for live research (Panniantong/agent-reach); further-reading links to system-design-primer, the-book-of-secret-knowledge, public-apis and awesome-design-md.
 
 ### Fixed
+- Plugin install: `plugin.json` (author object, unused `userConfig` removed) and `marketplace.json` (`owner`) now pass Claude Code's schema; before, `/plugin marketplace add` and `/plugin install` refused to load OFA. `plugin.json` lists the agents from `dist/claude-agents/`, kept in sync by `export_agents.py`, so `agents/README.md` no longer loads as an agent. Covered by `gold/tests/test_plugin_manifest.py`.
+- Plugin installs now fetch the companion skills too: the SessionStart hook runs `companions.py auto`, a detached install at most once a day.
+- `hooks.json` holds only `hooks`; Claude Code logged the extra keys as errors.
+- Stale numbers: benchmark sample in reference 43, landing page version, INSTALL.md, the 8 translated READMEs.
 - `agents/README.md` listed 40 fewer agents than shipped (check CS-03).
 - `project_memory.py` swallowed every exception while reading package.json; now catches only OSError and ValueError.
 - `radar.py` and `legal_alerts.py` carried two copies of the same URL-list parser; one shared helper now.

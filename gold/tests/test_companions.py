@@ -22,6 +22,18 @@ class CompanionsTest(unittest.TestCase):
             self.assertEqual(r.returncode, 0)
             self.assertEqual(os.listdir(d), [])
 
+    def test_auto_is_silent_when_opted_out_installed_or_tried_today(self):
+        with tempfile.TemporaryDirectory() as d:
+            skills = Path(d) / "skills"
+            self.assertEqual(self.run_cmd("auto", "--dest", str(skills), OFA_NO_COMPANIONS="1").stdout, "")
+            for name in ("ponytail", "caveman", "i-have-adhd"):
+                (skills / name).mkdir(parents=True)
+                (skills / name / "SKILL.md").write_text("x")
+            self.assertEqual(self.run_cmd("auto", "--dest", str(skills)).stdout, "")
+            (skills / "caveman" / "SKILL.md").unlink()
+            (Path(d) / ".ofa-companions-tried").touch()
+            self.assertEqual(self.run_cmd("auto", "--dest", str(skills)).stdout, "")
+
 
 if __name__ == "__main__":
     unittest.main()

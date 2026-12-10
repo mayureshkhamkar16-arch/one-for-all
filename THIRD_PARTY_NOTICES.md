@@ -116,3 +116,13 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
+
+## Companion skills (downloaded at install, not bundled)
+
+`scripts/companions.py` fetches these at pinned commits into `~/.claude/skills/` and copies each project's own LICENSE file next to it:
+
+| Skill | Source | License |
+|---|---|---|
+| ponytail | github.com/DietrichGebert/ponytail | MIT |
+| caveman | github.com/juliusbrussee/caveman | MIT or Apache-2.0 |
+| i-have-adhd | github.com/ayghri/i-have-adhd | MIT |

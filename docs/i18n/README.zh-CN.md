@@ -1,6 +1,10 @@
 # one-for-all
 
-**输入想法，得到经过测试、可直接部署的产品。任何语言、任何技术栈、任何国家。**
+**vibe coder 发布生产级 Web 或移动应用，只需要这一个 skill。**
+
+从混乱的 prompt 到已部署的代码，任何国家、任何语言，没有 AI slop，并通过 200 个角色的测试。
+
+*向你学习，自我改进。把所有专家带到每个任务里，只唤醒需要的那几位。*
 
 [完整文档 (English)](../../README.md)
 
@@ -23,6 +27,21 @@ iwr -useb https://raw.githubusercontent.com/mayureshkhamkar16-arch/one-for-all/m
 
 然后输入 `/ofa-go <你的想法>`。不需要会写代码：写得乱也行，用中文也行，粘贴语音转写也行。
 
+每次会话开始时，输出风格 (ADHD + ponytail + caveman) 会自动开启，安装程序也会自动装好配套 skill：ponytail、caveman 和 i-have-adhd。不需要的话：`OFA_NO_COMPANIONS=1`。
+
+## 里面有什么
+
+| 内容 | 数量 |
+|---|---:|
+| 专家智能体 | 82 |
+| 斜杠命令 | 76 |
+| 参考资料包 (只在需要时加载) | 88 |
+| 专家评审团 | 9 |
+| 发布关卡 | 14 |
+| 测试角色 | 200 |
+| 提供法律指引的司法辖区 | 37+ |
+| 依赖 | 0 |
+
 ## 流水线
 
 1. 接收：任何语言，语音或视频先转成文字
@@ -44,6 +63,9 @@ iwr -useb https://raw.githubusercontent.com/mayureshkhamkar16-arch/one-for-all/m
 - 黑客松模式：按 48 小时分配时间的流水线，演示优先 (`/ofa-hack`)
 - 与竞品的关键词差距分析 (`/ofa-seo-gap`)
 - 基于已核实来源的自我更新 (`/ofa-update`)
+- 整条流水线或只做一部分：OFA 只加载任务需要的文件 (`/ofa-go` 或单个命令)
+- 出错时，它会给你一个带选项的问题，推荐的选项排第一
+- 每次会话开始自动开启输出风格；配套 skill 自动安装
 
 ## 安全
 

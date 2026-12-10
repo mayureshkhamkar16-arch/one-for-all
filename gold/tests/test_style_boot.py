@@ -15,7 +15,7 @@ CLI = str(ROOT / "scripts" / "style_boot.py")
 
 def run(cwd, *a, **env):
     return subprocess.run([sys.executable, "-I", CLI, *a], cwd=cwd, capture_output=True, text=True,
-                          env={**os.environ, "OFA_STYLE": "", **env})
+                          env={**os.environ, "OFA_STYLE": "", "OFA_NO_COMPANIONS": "1", **env})
 
 
 class StyleBootTests(unittest.TestCase):

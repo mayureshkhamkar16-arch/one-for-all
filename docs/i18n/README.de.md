@@ -1,6 +1,10 @@
 # one-for-all
 
-**Idee eintippen. Getestetes, auslieferbares Produkt bekommen. Jede Sprache, jeder Stack, jedes Land.**
+**Die einzige Skill, die ein Vibe Coder braucht, um eine produktionsreife Web- oder Mobile-App auszuliefern.**
+
+Vom holprigen Prompt bis zum deployten Code, in jedem Land und jeder Sprache, ohne AI Slop und mit einem Test durch 200 Personas.
+
+*Lernt von dir. Verbessert sich selbst. Bringt alle Spezialisten zu jeder Aufgabe und weckt nur die, die gebraucht werden.*
 
 [Vollständige Dokumentation (English)](../../README.md)
 
@@ -23,6 +27,21 @@ iwr -useb https://raw.githubusercontent.com/mayureshkhamkar16-arch/one-for-all/m
 
 Dann `/ofa-go <deine Idee>` eintippen. Programmierkenntnisse sind nicht nötig: schreib sie holprig, in deiner Sprache oder füge das Transkript einer Sprachnachricht ein.
 
+Der Ausgabestil (ADHD + ponytail + caveman) ist ab jedem Sitzungsstart aktiv, und der Installer fügt die Begleit-Skills ponytail, caveman und i-have-adhd selbst hinzu. Abschalten: `OFA_NO_COMPANIONS=1`.
+
+## Was drin ist
+
+| Was | Anzahl |
+|---|---:|
+| Spezialisten-Agenten | 82 |
+| Slash-Befehle | 76 |
+| Referenzpakete (nur bei Bedarf geladen) | 88 |
+| Expertenjurys | 9 |
+| Release-Gates | 14 |
+| Test-Personas | 200 |
+| Rechtsräume mit rechtlicher Orientierung | 37+ |
+| Abhängigkeiten | 0 |
+
 ## Die Pipeline
 
 1. Aufnahme: jede Sprache; Sprache oder Video werden zu Text
@@ -44,6 +63,9 @@ Dann `/ofa-go <deine Idee>` eintippen. Programmierkenntnisse sind nicht nötig: 
 - Hackathon-Modus: getaktete Pipeline für 48 Stunden, Demo zuerst (`/ofa-hack`)
 - Keyword-Lücke gegenüber Wettbewerbern (`/ofa-seo-gap`)
 - Selbst-Update mit geprüften Quellen (`/ofa-update`)
+- Die ganze Pipeline oder nur ein Teil: OFA lädt nur die Dateien, die die Aufgabe braucht (`/ofa-go` oder ein einzelner Befehl)
+- Wenn etwas fehlschlägt, stellt es dir eine Frage mit Optionen, die empfohlene zuerst
+- Ausgabestil ab Sitzungsstart aktiv; Begleit-Skills werden automatisch installiert
 
 ## Sicherheit
 
