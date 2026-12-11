@@ -4,6 +4,11 @@ All notable changes to one-for-all are documented in this file.
 
 This project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.2.0] - 2026-12-11
+
+### Added
+- The one-line installers (`quick-install.sh`, `install.ps1`) now also install for Qwen Code (`~/.qwen/skills/` and the `/ofa-*` commands in `~/.qwen/commands/`), Hermes (`~/.hermes/skills/`), and Kimi Code, OpenClaw, CodeBuddy and Qoder, which all read `~/.agents/skills/`. Each folder was checked in that tool's own source (npm packages of Kimi Code 2.10, Qwen Code 0.29, OpenClaw 2026.12.8, CodeBuddy 2.191 and Qoder 1.1.110, and the Hermes Agent repository) before it was added. `ofa_manage.py` lists, repairs and uninstalls the new pieces.
+
 ## [3.1.1] - 2026-12-11
 
 ### Fixed

@@ -10,10 +10,10 @@ From a broken prompt to deployed code, in any country and any language, with zer
 
 *One skill. Every specialist. Only the ones your task needs.*
 
-[![version](https://img.shields.io/badge/version-3.1.1-black)](CHANGELOG.md)
+[![version](https://img.shields.io/badge/version-3.2.0-black)](CHANGELOG.md)
 [![license](https://img.shields.io/badge/license-MIT-black)](LICENSE)
 [![deps](https://img.shields.io/badge/dependencies-0-black)](#proof-not-promises)
-[![tests](https://img.shields.io/badge/tests-187_passing-black)](gold/tests)
+[![tests](https://img.shields.io/badge/tests-188_passing-black)](gold/tests)
 [![gates](https://img.shields.io/badge/suite_checks-486%2F486-black)](scripts/check_suite.py)
 [![routing](https://img.shields.io/badge/routing_recall-1.0-black)](scripts/route_eval.py)
 
@@ -78,7 +78,7 @@ refine -> research -> plan -> design -> build -> verify -> deliver -> learn
 
 Pick one path only. Installing the same skill twice by different methods loads it twice.
 
-**Any AI with a terminal (Claude Code, Codex, Gemini CLI, Cursor, Copilot, OpenCode and more): paste this one line into the chat**
+**Any AI with a terminal (Claude Code, Codex, Gemini CLI, Cursor, Copilot, OpenCode, Qwen, Kimi and more): paste this one line into the chat**
 
 ```text
 install this skill https://github.com/mayureshkhamkar16-arch/one-for-all
@@ -100,7 +100,7 @@ codex plugin marketplace add mayureshkhamkar16-arch/one-for-all
 codex plugin add one-for-all@one-for-all
 ```
 
-**Mac or Linux terminal** (Claude Code, plus Codex, Gemini CLI, Cursor, GitHub Copilot and OpenCode when they are installed)
+**Mac or Linux terminal** (Claude Code, plus Codex, Gemini CLI, Cursor, GitHub Copilot, OpenCode, Qwen Code, Hermes, Kimi Code, OpenClaw, CodeBuddy and Qoder when they are installed)
 
 ```bash
 curl -sSL https://raw.githubusercontent.com/mayureshkhamkar16-arch/one-for-all/main/quick-install.sh | bash
@@ -430,7 +430,7 @@ Full specs: [`agents/`](agents). Dispatch rules: [`agents/README.md`](agents/REA
 Run these on your own checkout. Every number on this page comes from them.
 
 ```bash
-python3 -m unittest discover -s gold/tests   # 187 tests
+python3 -m unittest discover -s gold/tests   # 188 tests
 python3 scripts/check_suite.py               # 486/486 consistency checks
 python3 scripts/route_eval.py                # 42 prompts: routing recall 1.0, wrong loads 0
 python3 scripts/slop_scan.py scripts         # OFA scans its own code: 0 errors
@@ -448,10 +448,12 @@ python3 scripts/doctor.py                    # health check of your install
 | Claude Code | plugin marketplace or the one-line installer (above), or `./install.sh --project` |
 | Codex (OpenAI), Gemini CLI | the one-line installer puts the skill in `~/.agents/skills/` and the Codex agents in `~/.codex/agents/`; `AGENTS.md` tells Codex how to delegate |
 | Cursor, GitHub Copilot, OpenCode | the one-line installer puts the skill in `~/.cursor/skills/`, `~/.copilot/skills/` or `~/.config/opencode/skills/` |
+| Qwen Code, Hermes | the one-line installer puts the skill in `~/.qwen/skills/` (and the `/ofa-*` commands in `~/.qwen/commands/`) or `~/.hermes/skills/` |
+| Kimi Code, OpenClaw, CodeBuddy, Qoder | the one-line installer puts the skill in `~/.agents/skills/`, which each of them reads |
 | Claude web or desktop | upload [`one-for-all-claude-ai.zip`](https://github.com/mayureshkhamkar16-arch/one-for-all/releases/latest/download/one-for-all-claude-ai.zip) (claude.ai allows 200 files per skill; this build ships the rest as text packs; once saved it also loads in Claude Code on the same account) in Settings, Capabilities, Skills; for the style in every chat, paste the [always-on style line](INSTALL.md#3-claude-desktop--claude-web) into your preferences |
 | ChatGPT, Gemini | upload the same zip once in Skills (ChatGPT: under Plugins; Gemini: Skills page), Create, Upload; where your plan has no Skills page, attach the zip in a chat or Project and ask it to unzip and follow `one-for-all/SKILL.md` |
 | Other chat AIs | attach the same zip and ask it to unzip and follow `one-for-all/SKILL.md` |
-| Zed, Trae, Qwen, Kiro, local models | put "Read `SKILL.md` and follow it" in the system prompt; details in [INSTALL.md](INSTALL.md) |
+| Zed, Trae, Kiro, local models | put "Read `SKILL.md` and follow it" in the system prompt; details in [INSTALL.md](INSTALL.md) |
 
 Requirements: Python 3.8 or newer for the scripts. Without Python, the Markdown skill still works; you lose the deterministic router and scanners.
 

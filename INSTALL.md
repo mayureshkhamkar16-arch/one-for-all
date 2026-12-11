@@ -31,7 +31,7 @@ cd ~/.claude/skills/one-for-all
 ./install.sh
 ```
 
-The same line also installs the skill for every other AI tool it finds: Codex and Gemini CLI (`~/.agents/skills/one-for-all`, plus the Codex agents in `~/.codex/agents/`), Cursor (`~/.cursor/skills/`), GitHub Copilot (`~/.copilot/skills/`) and OpenCode (`~/.config/opencode/skills/`). Rerun it after installing a new tool. Old copies move to `~/.ofa-backup/`, never into a skills folder, so no tool loads the skill twice. Windows: `iwr -useb https://raw.githubusercontent.com/mayureshkhamkar16-arch/one-for-all/main/install.ps1 | iex` does the same.
+The same line also installs the skill for every other AI tool it finds: Codex and Gemini CLI (`~/.agents/skills/one-for-all`, plus the Codex agents in `~/.codex/agents/`), Cursor (`~/.cursor/skills/`), GitHub Copilot (`~/.copilot/skills/`), OpenCode (`~/.config/opencode/skills/`), Qwen Code (`~/.qwen/skills/` plus the commands in `~/.qwen/commands/`), Hermes (`~/.hermes/skills/`), and Kimi Code, OpenClaw, CodeBuddy and Qoder, which read `~/.agents/skills/`. Rerun it after installing a new tool. Old copies move to `~/.ofa-backup/`, never into a skills folder, so no tool loads the skill twice. Windows: `iwr -useb https://raw.githubusercontent.com/mayureshkhamkar16-arch/one-for-all/main/install.ps1 | iex` does the same.
 
 Start a new Claude Code session. You get 82 `/ofa-*` commands, the standard hooks, and the output style (combo by default) switched on at session start. The installer also fetches the companion skills ponytail, caveman and i-have-adhd from GitHub at pinned commits; offline it skips them and OFA uses its bundled styles.
 
@@ -126,7 +126,7 @@ aider --read SKILL.md --read references/23-dsa.md src/*.py
 
 For routine use, place `AGENTS.md` next to your code; Aider loads it automatically.
 
-## 7. Gemini CLI, Grok, Qwen, Kiro, OpenCode, Zed, Trae, local llamas (any Markdown-aware runtime)
+## 7. Grok, Kiro, Zed, Trae, local llamas (any Markdown-aware runtime)
 
 Clone the repo, keep it anywhere, and put this in your system prompt or tool setup:
 
