@@ -112,6 +112,8 @@ A skill saved in your Claude account (Settings, Capabilities, Skills) works in c
 - Paste `install this skill <link>` in a Claude chat: Claude builds the file and hands it to you; save or upload it once.
 - Or paste it in Claude Code: it installs everything there and leaves `one-for-all.zip` in your Downloads folder; upload that once.
 
+Save it once per Claude account: every chat and every Claude Code session on that account gets it, with no re-upload. Without the full install, run any command through the skill: `/one-for-all go build me a landing page` (or `/one-for-all plan ...`, `/one-for-all audit ...`).
+
 The zip holds 192 files, under Claude's 200 file limit, and rebuilds all 629 files of this repository on first use, checking each one. In Claude Code the synced skill offers once to add the slash commands, agents and hooks, which a skill alone cannot carry. Claude gives installers no way to save a chat skill, so that one save or upload is the only manual step.
 
 **Claude web or desktop, ChatGPT, or any chat AI with file upload and code execution**
