@@ -16,7 +16,7 @@ one-for-all (OFA) は、ラフなアイデアから公開済みプロダクト�
 install this skill https://github.com/mayureshkhamkar16-arch/one-for-all
 ```
 
-Claude に一度保存すれば（Settings, Capabilities, Skills）、すべてのチャットと同じアカウントの Claude Code で使えます。インストーラーは `one-for-all.zip` を Downloads フォルダーに置きます。コマンドは `/one-for-all go <task>` のように実行します。
+Claude に一度保存すれば（Settings, Capabilities, Skills）、すべてのチャットと同じアカウントの Claude Code で使えます。インストーラーは `one-for-all.zip` を Downloads フォルダーに置きます。コマンドは `/one-for-all go <task>` のように実行します。 同じファイルは ChatGPT と Gemini でも使えます。Skills ページで一度アップロードしてください（Create, Upload）。
 
 ```
 /plugin marketplace add mayureshkhamkar16-arch/one-for-all

@@ -18,6 +18,7 @@ This project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Releases publish themselves: a push to main with a new version in `.claude-plugin/plugin.json` creates that GitHub release with its CHANGELOG notes and attaches the claude.ai zip, so the README zip link always serves the latest version.
 - Chat AIs with code execution that are given the link rebuild and verify the skill, then hand the user the zip to save as a skill.
 - `/one-for-all <verb> <task>` runs any `/ofa-<verb>` command straight from the skill, so commands work in claude.ai chat and in a synced skill before the full install.
+- The same zip uploads as a skill in ChatGPT (Skills under Plugins) and Gemini (Skills page), so one upload per account covers every chat there too; README, INSTALL and the installers say where.
 - The npx installer (`install.py`) also leaves `one-for-all.zip`, so every install path gives the Claude app chat upload.
 - Without code execution, Claude reads any packed file as plain text right after its `@@@OFA-FILE <path> utf-8@@@` line, so commands and every other file work there too.
 - The synced claude.ai copy also reuses a plugin install, and neither it nor SKILL.md offers `install.sh` in a cloud session, whose machine is thrown away.

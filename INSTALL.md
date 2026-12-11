@@ -59,9 +59,9 @@ Switch profiles or disable parts:
 
 The plugin brings the skill, commands, agents and hooks. Plugins run no install script, so the first session start fetches the companion skills in the background (once a day at most until they are present; log in `~/.claude/.ofa-companions.log`). They load from the next session. `OFA_NO_COMPANIONS=1` opts out.
 
-## 3. Claude desktop / Claude web (and ChatGPT or any chat AI with file upload)
+## 3. Claude desktop / Claude web, ChatGPT, Gemini (and any chat AI with file upload)
 
-Other chat AIs: attach the same zip and say "Unzip this, read one-for-all/SKILL.md and follow it." Code execution must be on.
+ChatGPT and Gemini: upload the same zip once in Skills (ChatGPT: under Plugins; Gemini: the Skills page), then Create, Upload; it stays for every chat on that account. Where a plan has no Skills page, and in other chat AIs, attach the zip and say "Unzip this, read one-for-all/SKILL.md and follow it." Code execution must be on.
 
 Install once, use everywhere: a skill saved in your Claude account works in every chat on every device, and also loads in Claude Code in the terminal (signed in with that account, v2.1.273 or later) and in Claude Code cloud sessions. Every installer in this guide also leaves this zip as `one-for-all.zip` in your Downloads folder. A skill installed only in Claude Code never appears in chat, so this one upload is the only manual step.
 

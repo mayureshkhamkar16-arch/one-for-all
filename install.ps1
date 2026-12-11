@@ -115,15 +115,15 @@ if (-not $NoHooks -and $HookProfile -ne "off") {
   }
 }
 
-# Claude app chat skills can only be added by upload, so leave the ready file where the user looks.
-$chatMsg = "run python scripts\build_claude_ai.py, then upload the zip in Settings, Capabilities, Skills"
+# Chat app skills (Claude, ChatGPT, Gemini) can only be added by upload, so leave the ready file where the user looks.
+$chatMsg = "run python scripts\build_claude_ai.py, then upload the zip once in Claude (Settings, Capabilities, Skills), ChatGPT or Gemini (Skills, Create, Upload)"
 $pyc = Get-Command python -ErrorAction SilentlyContinue
 if (-not $pyc) { $pyc = Get-Command python3 -ErrorAction SilentlyContinue }
 if ($pyc) {
   $chatDir = Join-Path $h "Downloads"
   if (-not (Test-Path $chatDir)) { $chatDir = $h }
   & $pyc.Source "$dest\skills\one-for-all\scripts\build_claude_ai.py" "$chatDir\one-for-all.zip" | Out-Null
-  if ($LASTEXITCODE -eq 0) { $chatMsg = "upload $chatDir\one-for-all.zip in Settings, Capabilities, Skills (one time; covers chat on every device)" }
+  if ($LASTEXITCODE -eq 0) { $chatMsg = "upload $chatDir\one-for-all.zip once in Claude (Settings, Capabilities, Skills), ChatGPT or Gemini (Skills, Create, Upload); covers every chat on that account" }
 }
 
 $compMsg = "skipped"
@@ -147,7 +147,7 @@ Write-Host "  Commands: $dest\commands  (/ofa-plan, /ofa-build, ...)"
 Write-Host "  Agents:   $dest\agents"
 Write-Host "  Hooks:    $hooksMsg"
 Write-Host "  Companions: $compMsg"
-Write-Host "  Claude app chat: $chatMsg"
+Write-Host "  Chat apps: $chatMsg"
 if ($others.Count -gt 0) { Write-Host "  Also in:  $($others -join ', ')" } else { Write-Host "  Also in:  no other AI tool found; rerun after installing one" }
 Write-Host ""
 Write-Host "  Next: restart your AI tool, then try /ofa-go build me a landing page"

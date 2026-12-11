@@ -26,7 +26,7 @@ PACK_BYTES = 400_000  # keeps each pack a modest size for upload and for reading
 # Split so this source never contains a full marker and can pack itself.
 HEAD, END = "@@@OFA-" + "FILE ", "@@@OFA-" + "END@@@"
 NOTE = """
-> **claude.ai build.** claude.ai keeps at most 200 files per skill. The most-read folders (`references/`, `agents/` and
+> **Chat app build** (Claude, ChatGPT and Gemini skills). claude.ai keeps at most 200 files per skill. The most-read folders (`references/`, `agents/` and
 > more) are real files next to this SKILL.md; every other file is plain text inside `packs/*.txt`, right after the line
 > `@@@OFA-FILE <path> utf-8@@@`, and `MANIFEST.txt` lists the SHA-256 of all of them.
 > If Claude Code has the full install (`~/.claude/skills/one-for-all/SKILL.md`, or the one-for-all plugin under
@@ -125,7 +125,7 @@ def main(argv):
     out = Path(argv[0] if argv else "one-for-all-claude-ai.zip").resolve()
     count, total, real, packed = build(out)
     print(f"wrote {out}: {count} files ({real} real, {packed} packs) holding all {total} files. "
-          "Upload it in claude.ai: Settings, Capabilities, Skills.")
+          "Upload it once in Claude (Settings, Capabilities, Skills), ChatGPT or Gemini (Skills, Create, Upload).")
     return 0
 
 
