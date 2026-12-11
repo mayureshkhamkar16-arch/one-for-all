@@ -9,7 +9,7 @@ set -euo pipefail
 
 REPO="mayureshkhamkar16-arch/one-for-all"
 BRANCH="main"
-DEST="$HOME/.claude"
+DEST="${CLAUDE_CONFIG_DIR:-$HOME/.claude}"  # Claude Code reads CLAUDE_CONFIG_DIR when set
 TMP="$(mktemp -d)"
 
 echo ""

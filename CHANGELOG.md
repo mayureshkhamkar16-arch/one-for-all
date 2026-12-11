@@ -4,6 +4,11 @@ All notable changes to one-for-all are documented in this file.
 
 This project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.1.1] - 2026-12-11
+
+### Fixed
+- Installs honour `CLAUDE_CONFIG_DIR`. Claude Code reads its user config from that folder when it is set, but the installers wrote to `~/.claude`, so the install finished and nothing loaded. `quick-install.sh`, `install.ps1`, `install.sh --doctor`, the hook, command, agent and companion installers, `ofa_manage.py` (list, repair, profile, uninstall) and the token saver now use `CLAUDE_CONFIG_DIR` when set and `~/.claude` otherwise. A test installs into a custom config folder and checks that nothing lands in `~/.claude`.
+
 ## [3.1.0] - 2026-12-11
 
 ### Added

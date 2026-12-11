@@ -13,8 +13,11 @@ SKILL_DIRS = (".claude/skills", ".agents/skills", ".cursor/skills", ".copilot/sk
 
 @unittest.skipUnless(shutil.which("bash"), "bash not available")
 class QuickInstallTests(unittest.TestCase):
-    def run_install(self, home):
-        env = dict(os.environ, HOME=home, OFA_SRC=str(ROOT), OFA_NO_COMPANIONS="1")
+    def run_install(self, home, **extra):
+        env = dict(os.environ, HOME=home, OFA_SRC=str(ROOT), OFA_NO_COMPANIONS="1", **extra)
+        env.setdefault("CLAUDE_CONFIG_DIR", "")
+        if not env["CLAUDE_CONFIG_DIR"]:
+            del env["CLAUDE_CONFIG_DIR"]
         return subprocess.run(["bash", str(ROOT / "quick-install.sh")], env=env, capture_output=True, text=True, timeout=300)
 
     def test_installs_for_every_tool_found(self):
@@ -43,6 +46,23 @@ class QuickInstallTests(unittest.TestCase):
                 self.assertLessEqual(len(z.namelist()), 200)
                 self.assertIn("one-for-all/MANIFEST.txt", z.namelist())
             self.assertEqual(self.run_install(h).returncode, 0)
+
+    def test_claude_config_dir_is_where_everything_goes(self):
+        # Claude Code reads CLAUDE_CONFIG_DIR when set; an install to ~/.claude would then load nothing.
+        with tempfile.TemporaryDirectory() as h:
+            c = Path(h, "custom")
+            r = self.run_install(h, CLAUDE_CONFIG_DIR=str(c))
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            self.assertTrue((c / "skills/one-for-all/SKILL.md").is_file())
+            self.assertTrue((c / "commands/ofa-go.md").is_file())
+            self.assertEqual(len(list((c / "agents").glob("*.md"))), len(list((ROOT / "dist/claude-agents").glob("*.md"))))
+            self.assertIn("__ofa__", (c / "settings.json").read_text())
+            self.assertFalse(Path(h, ".claude").exists())
+            env = dict(os.environ, HOME=h, CLAUDE_CONFIG_DIR=str(c))
+            out = subprocess.run(["python3", str(c / "skills/one-for-all/scripts/ofa_manage.py"), "list"], env=env,
+                                 capture_output=True, text=True, timeout=120).stdout
+            self.assertNotIn("missing", out)
+            self.assertIn("installed", out)
 
     def test_claude_only_machine_gets_no_other_folders(self):
         with tempfile.TemporaryDirectory() as h:

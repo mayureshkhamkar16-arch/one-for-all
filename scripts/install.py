@@ -18,7 +18,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 
 
-SKILL_HOME = Path.home() / ".claude" / "skills" / "one-for-all"
+SKILL_HOME = Path(os.environ.get("CLAUDE_CONFIG_DIR") or Path.home() / ".claude").expanduser() / "skills" / "one-for-all"  # Claude Code reads CLAUDE_CONFIG_DIR when set
 
 
 def stable_copy(argv):

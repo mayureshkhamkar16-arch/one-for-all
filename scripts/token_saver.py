@@ -50,7 +50,8 @@ PLAN = [
 
 
 def _skill_dirs(home, project):
-    roots = [os.path.join(home, ".claude", "skills"), os.path.join(home, ".claude", "plugins"),
+    claude = os.environ.get("CLAUDE_CONFIG_DIR") or os.path.join(home, ".claude")
+    roots = [os.path.join(claude, "skills"), os.path.join(claude, "plugins"),
              os.path.join(project, ".claude", "skills")]
     for root in roots:
         if not os.path.isdir(root):

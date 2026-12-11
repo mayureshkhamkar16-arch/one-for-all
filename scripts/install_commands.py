@@ -12,6 +12,7 @@ from __future__ import annotations
 import argparse
 import json
 import shutil
+import os
 import sys
 from pathlib import Path
 
@@ -23,7 +24,7 @@ NAMES = [p.name for p in SRC.glob("ofa-*.md")]
 def _dest(project: bool) -> Path:
     if project:
         return Path.cwd() / ".claude" / "commands"
-    return Path.home() / ".claude" / "commands"
+    return Path(os.environ.get("CLAUDE_CONFIG_DIR") or Path.home() / ".claude").expanduser() / "commands"  # Claude Code reads CLAUDE_CONFIG_DIR when set
 
 
 def _gemini_dest(project: bool) -> Path | None:

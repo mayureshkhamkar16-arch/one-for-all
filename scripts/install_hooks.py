@@ -24,7 +24,7 @@ OFA_TAG = "__ofa__"
 def _settings_path(project: bool) -> Path:
     if project:
         return Path.cwd() / ".claude" / "settings.json"
-    return Path.home() / ".claude" / "settings.json"
+    return Path(os.environ.get("CLAUDE_CONFIG_DIR") or Path.home() / ".claude").expanduser() / "settings.json"  # Claude Code reads CLAUDE_CONFIG_DIR when set
 
 
 def _load(p: Path) -> dict:
