@@ -18,6 +18,7 @@ Start here: `python3 ~/.claude/skills/one-for-all/scripts/doctor.py` checks the 
 | Symptom | Cause | Fix |
 |---|---|---|
 | `/ofa-...` commands do not appear | the session started before the install | start a new session; check `ls ~/.claude/commands/ofa-*` |
+| install finished but nothing loads | `CLAUDE_CONFIG_DIR` points Claude Code at another folder and an older installer wrote to `~/.claude` | rerun the one-line installer; since 3.1.1 it installs into `CLAUDE_CONFIG_DIR` when set |
 | Hooks do not run | hooks are not in settings, or turned off | `python3 ~/.claude/skills/one-for-all/scripts/install_hooks.py`; check that `OFA_HOOK_PROFILE` is not `off`; open `/hooks` in Claude Code to see them |
 | One hook is unwanted | | `OFA_DISABLED_HOOKS=speed,compact` turns off those ids only (ids in `hooks/README.md`) |
 | Session start text feels long | style and lessons text | lower `OFA_SESSION_CONTEXT_MAX` (style) and `OFA_LESSONS_CHARS` (lessons) |

@@ -37,6 +37,11 @@ def home():
     return Path(os.environ.get("HOME") or os.environ.get("USERPROFILE") or Path.home())
 
 
+def claude_home():
+    # Claude Code reads its user config from CLAUDE_CONFIG_DIR when set; installing elsewhere loads nothing.
+    return Path(os.environ.get("CLAUDE_CONFIG_DIR") or home() / ".claude").expanduser()
+
+
 def sha(p):
     return hashlib.sha256(p.read_bytes()).hexdigest()
 
@@ -44,8 +49,8 @@ def sha(p):
 def shipped():
     """(kind, source file, destination) for every single file OFA installs outside its skill folders."""
     h = home()
-    out = [("command", f, h / ".claude/commands" / f.name) for f in sorted((SKILL / "commands").glob("ofa-*.md"))]
-    out += [("agent", f, h / ".claude/agents" / f.name) for f in sorted((SKILL / "dist/claude-agents").glob("*.md"))]
+    out = [("command", f, claude_home() / "commands" / f.name) for f in sorted((SKILL / "commands").glob("ofa-*.md"))]
+    out += [("agent", f, claude_home() / "agents" / f.name) for f in sorted((SKILL / "dist/claude-agents").glob("*.md"))]
     if (h / ".codex").is_dir():
         out += [("codex-agent", f, h / ".codex/agents" / f.name)
                 for f in sorted((SKILL / "dist/codex-agents").glob("*.toml"))]
@@ -55,7 +60,7 @@ def shipped():
 def skill_folders():
     found = []
     for tool, rel in SKILL_DIRS.items():
-        d = home() / rel / "one-for-all"
+        d = (claude_home() / "skills" if tool == "claude" else home() / rel) / "one-for-all"
         if (d / "SKILL.md").is_file() and re.search(r'^name:\s*"?one-for-all"?\s*$', (d / "SKILL.md").read_text(
                 encoding="utf-8", errors="replace"), re.M):
             found.append((tool, d))
@@ -91,7 +96,7 @@ def record(_args):
 
 
 def hooks_installed():
-    p = home() / ".claude/settings.json"
+    p = claude_home() / "settings.json"
     try:
         hooks = json.loads(p.read_text()).get("hooks", {})
     except (OSError, ValueError):
@@ -214,7 +219,7 @@ def profile(args):
         return 2
     dry, core, h = "--dry-run" in args, core_agents(), home()
     bdir = backup_dir("profile")
-    pairs = [(SKILL / "dist/claude-agents", h / ".claude/agents", ".md")]
+    pairs = [(SKILL / "dist/claude-agents", claude_home() / "agents", ".md")]
     if (h / ".codex").is_dir():
         pairs.append((SKILL / "dist/codex-agents", h / ".codex/agents", ".toml"))
     changed = 0
@@ -263,6 +268,7 @@ def consult(args):
 def selftest():
     with tempfile.TemporaryDirectory() as h:
         os.environ["HOME"] = h
+        os.environ.pop("CLAUDE_CONFIG_DIR", None)
         for d in (".claude/commands", ".claude/agents", ".codex"):
             Path(h, d).mkdir(parents=True)
         for _, src, dest in shipped():

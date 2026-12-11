@@ -66,9 +66,10 @@ if [ "$DOCTOR" -eq 1 ]; then
   echo "  python:       $(python3 --version 2>&1) at $(command -v python3)"
   echo "  shell:        ${SHELL:-unknown} ($(echo "$BASH_VERSION" 2>/dev/null || true))"
   echo "  user:         $(id -un 2>/dev/null || echo unknown) (uid $(id -u 2>/dev/null || echo ?))"
-  echo "  claude dir:   $HOME/.claude $( [ -d "$HOME/.claude" ] && echo exists || echo missing )"
-  echo "  settings:     $HOME/.claude/settings.json $( [ -f "$HOME/.claude/settings.json" ] && echo exists || echo missing )"
-  echo "  commands:     $(ls "$HOME/.claude/commands" 2>/dev/null | grep -c '^ofa-' || echo 0) ofa-* command(s) present"
+  CDIR="${CLAUDE_CONFIG_DIR:-$HOME/.claude}"
+  echo "  claude dir:   $CDIR $( [ -d "$CDIR" ] && echo exists || echo missing )"
+  echo "  settings:     $CDIR/settings.json $( [ -f "$CDIR/settings.json" ] && echo exists || echo missing )"
+  echo "  commands:     $(ls "$CDIR/commands" 2>/dev/null | grep -c '^ofa-' || echo 0) ofa-* command(s) present"
   echo "  text linter:  $(python3 -I "$HERE/scripts/lint_text.py" "$HERE" >/dev/null 2>&1 && echo clean || echo dirty)"
   exit 0
 fi
