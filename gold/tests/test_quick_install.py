@@ -8,7 +8,8 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent.parent
-SKILL_DIRS = (".claude/skills", ".agents/skills", ".cursor/skills", ".copilot/skills", ".config/opencode/skills")
+SKILL_DIRS = (".claude/skills", ".agents/skills", ".cursor/skills", ".copilot/skills", ".config/opencode/skills",
+              ".qwen/skills", ".hermes/skills")
 
 
 @unittest.skipUnless(shutil.which("bash"), "bash not available")
@@ -22,7 +23,8 @@ class QuickInstallTests(unittest.TestCase):
 
     def test_installs_for_every_tool_found(self):
         with tempfile.TemporaryDirectory() as h:
-            for d in ("Downloads", ".codex", ".gemini", ".cursor", ".copilot", ".config/opencode", ".claude/skills/one-for-all.bak"):
+            for d in ("Downloads", ".codex", ".gemini", ".cursor", ".copilot", ".config/opencode", ".qwen", ".hermes", ".kimi-code",
+                      ".claude/skills/one-for-all.bak"):
                 Path(h, d).mkdir(parents=True)
             Path(h, ".claude/skills/one-for-all").mkdir()
             Path(h, ".claude/skills/one-for-all/SKILL.md").write_text("old\n")
@@ -37,7 +39,8 @@ class QuickInstallTests(unittest.TestCase):
             self.assertEqual(Path(h, ".ofa-backup/claude/one-for-all/SKILL.md").read_text(), "old\n")
             self.assertTrue(Path(h, ".ofa-backup/claude/one-for-all.bak").is_dir())
             self.assertTrue(Path(h, ".claude/commands/ofa-speed.md").is_file())
-            self.assertIn("Codex/Gemini-CLI Cursor Copilot OpenCode", r.stdout)
+            self.assertIn("Codex/Gemini-CLI Cursor Copilot OpenCode Qwen Hermes Kimi", r.stdout)
+            self.assertTrue(Path(h, ".qwen/commands/ofa-go.md").is_file())
             # The Claude app chat gets the same skill from one upload of the zip the installer leaves behind.
             chat = Path(h, "Downloads/one-for-all.zip")
             self.assertTrue(chat.is_file(), r.stdout)
@@ -63,6 +66,16 @@ class QuickInstallTests(unittest.TestCase):
                                  capture_output=True, text=True, timeout=120).stdout
             self.assertNotIn("missing", out)
             self.assertIn("installed", out)
+
+    def test_agents_skills_tools_alone_get_the_shared_folder(self):
+        # Kimi Code, OpenClaw, CodeBuddy and Qoder read ~/.agents/skills even with no Codex or Gemini CLI present.
+        with tempfile.TemporaryDirectory() as h:
+            Path(h, ".openclaw").mkdir()
+            r = self.run_install(h)
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            self.assertTrue(Path(h, ".agents/skills/one-for-all/SKILL.md").is_file())
+            self.assertIn("OpenClaw", r.stdout)
+            self.assertNotIn("Codex/Gemini-CLI", r.stdout)
 
     def test_claude_only_machine_gets_no_other_folders(self):
         with tempfile.TemporaryDirectory() as h:

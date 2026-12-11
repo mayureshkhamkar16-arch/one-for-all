@@ -84,9 +84,16 @@ if (Test-Path "$dest\skills\one-for-all\dist\claude-agents") {
 # Other AI tools read the same SKILL.md folder (Agent Skills format). Install only for tools present here.
 $h = $env:USERPROFILE
 $others = @()
+# Kimi Code, OpenClaw, CodeBuddy and Qoder read ~/.agents/skills too (checked in each CLI's source).
+$shared = @()
+foreach ($t in @(@(".kimi-code", "Kimi"), @(".openclaw", "OpenClaw"), @(".codebuddy", "CodeBuddy"), @(".qoder", "Qoder"))) {
+  if (Test-Path "$h\$($t[0])") { $shared += $t[1] }
+}
 if ((Test-Path "$h\.codex") -or (Test-Path "$h\.gemini") -or (Test-Path "$h\.agents\skills")) {
   Put-Skill "$h\.agents\skills" "agents"   # Codex and Gemini CLI both read ~/.agents/skills
   $others += "Codex/Gemini-CLI"
+} elseif ($shared.Count -gt 0) {
+  Put-Skill "$h\.agents\skills" "agents"
 }
 if (Test-Path "$h\.codex") {
   New-Item -ItemType Directory -Force -Path "$h\.codex\agents" | Out-Null
@@ -95,6 +102,15 @@ if (Test-Path "$h\.codex") {
 if (Test-Path "$h\.cursor") { Put-Skill "$h\.cursor\skills" "cursor"; $others += "Cursor" }
 if (Test-Path "$h\.copilot") { Put-Skill "$h\.copilot\skills" "copilot"; $others += "Copilot" }
 if (Test-Path "$h\.config\opencode") { Put-Skill "$h\.config\opencode\skills" "opencode"; $others += "OpenCode" }
+# Qwen Code reads ~/.qwen/skills and Markdown commands in ~/.qwen/commands; Hermes reads ~/.hermes/skills.
+if (Test-Path "$h\.qwen") {
+  Put-Skill "$h\.qwen\skills" "qwen"
+  New-Item -ItemType Directory -Force -Path "$h\.qwen\commands" | Out-Null
+  Copy-Item -Force "$($src.FullName)\commands\ofa-*.md" "$h\.qwen\commands\"
+  $others += "Qwen"
+}
+if (Test-Path "$h\.hermes") { Put-Skill "$h\.hermes\skills" "hermes"; $others += "Hermes" }
+$others += $shared
 Remove-Item -Recurse -Force $tmp
 
 $hooksMsg = "skipped"

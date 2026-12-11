@@ -30,7 +30,8 @@ from pathlib import Path
 sys.dont_write_bytecode = True
 SKILL = Path(__file__).resolve().parent.parent
 SKILL_DIRS = {"claude": ".claude/skills", "agents": ".agents/skills", "cursor": ".cursor/skills",
-              "copilot": ".copilot/skills", "opencode": ".config/opencode/skills"}
+              "copilot": ".copilot/skills", "opencode": ".config/opencode/skills", "qwen": ".qwen/skills",
+              "hermes": ".hermes/skills"}
 
 
 def home():
@@ -54,6 +55,8 @@ def shipped():
     if (h / ".codex").is_dir():
         out += [("codex-agent", f, h / ".codex/agents" / f.name)
                 for f in sorted((SKILL / "dist/codex-agents").glob("*.toml"))]
+    if (h / ".qwen").is_dir():
+        out += [("qwen-command", f, h / ".qwen/commands" / f.name) for f in sorted((SKILL / "commands").glob("ofa-*.md"))]
     return out
 
 

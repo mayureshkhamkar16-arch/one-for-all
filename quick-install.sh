@@ -73,9 +73,16 @@ fi
 
 # Other AI tools read the same SKILL.md folder (Agent Skills format). Install only for tools present here.
 OTHERS=""
+# Kimi Code, OpenClaw, CodeBuddy and Qoder read ~/.agents/skills too (checked in each CLI's source).
+SHARED=""
+for t in kimi-code:Kimi openclaw:OpenClaw codebuddy:CodeBuddy qoder:Qoder; do
+  [ -d "$HOME/.${t%%:*}" ] && SHARED="$SHARED ${t#*:}"
+done
 if [ -d "$HOME/.codex" ] || [ -d "$HOME/.gemini" ] || [ -d "$HOME/.agents/skills" ]; then
   put_skill "$HOME/.agents/skills" agents   # Codex and Gemini CLI both read ~/.agents/skills
   OTHERS="$OTHERS Codex/Gemini-CLI"
+elif [ -n "$SHARED" ]; then
+  put_skill "$HOME/.agents/skills" agents
 fi
 if [ -d "$HOME/.codex" ]; then
   mkdir -p "$HOME/.codex/agents"
@@ -84,6 +91,14 @@ fi
 if [ -d "$HOME/.cursor" ]; then put_skill "$HOME/.cursor/skills" cursor; OTHERS="$OTHERS Cursor"; fi
 if [ -d "$HOME/.copilot" ]; then put_skill "$HOME/.copilot/skills" copilot; OTHERS="$OTHERS Copilot"; fi
 if [ -d "$HOME/.config/opencode" ]; then put_skill "$HOME/.config/opencode/skills" opencode; OTHERS="$OTHERS OpenCode"; fi
+# Qwen Code reads ~/.qwen/skills and Markdown commands in ~/.qwen/commands; Hermes reads ~/.hermes/skills.
+if [ -d "$HOME/.qwen" ]; then
+  put_skill "$HOME/.qwen/skills" qwen
+  mkdir -p "$HOME/.qwen/commands" && cp "$SRC/commands/"ofa-*.md "$HOME/.qwen/commands/"
+  OTHERS="$OTHERS Qwen"
+fi
+if [ -d "$HOME/.hermes" ]; then put_skill "$HOME/.hermes/skills" hermes; OTHERS="$OTHERS Hermes"; fi
+OTHERS="$OTHERS$SHARED"
 
 # Hooks switch the output style on at session start and set OFA_SKILL_DIR for the scripts.
 PROFILE="${OFA_PROFILE:-standard}"
