@@ -93,7 +93,7 @@ Verify anything version- or policy-sensitive with a live search; search-engine r
 - [M] Google Search Console (domain property) verified via DNS; Bing Webmaster; submit sitemaps - index health
 - [M] GA4 + conversion events; link GA4<->GSC; consent-mode aware - measurement
 - [S] Google Business Profile complete + categories + products + photos + review process (local/B2C) - local visibility
-- [S] NAP consistency + citations (JustDial, IndiaMART, TradeIndia for India B2B/B2C as relevant) - local/B2B trust signals
+- [S] NAP consistency + citations (Google Business Profile, Bing Places, Apple Business Connect, Yelp; regional directories such as JustDial or IndiaMART in India) - local/B2B trust signals
 - [S] Merchant Center free listings + product feed (E) - Shopping surfaces
 - [S] Review acquisition flow (post-purchase, no gating, no fake reviews) - compliant social proof
 - [O] YouTube/Instagram/Pinterest content aligned to search topics - multi-surface discovery

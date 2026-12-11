@@ -35,7 +35,7 @@ Use when the user is new, asks "what do I need / where do I start / what are the
 
 ## Phase 1: Plan pages and words
 - List pages (Home, About, Products/Services, Contact, Policies). Draw boxes for each page on paper: header, main message, proof, call-to-action, footer.
-- Gather: logo, photos (own > stock), product details, prices, contact info, business registration details (GST/FSSAI/IEC if applicable).
+- Gather: logo, photos (own > stock), product details, prices, contact info, business registration and tax IDs (VAT, GST, EIN, food or trade licenses if applicable).
 - Write the headline for Home in plain language: what you offer, for whom, why trust you.
 - Need: content from the owner. Done when: every page has real text and images listed. Trap: waiting for "perfect" content. Use real draft text, not lorem ipsum.
 
@@ -71,9 +71,9 @@ Use when the user is new, asks "what do I need / where do I start / what are the
 
 ## Phase 6: Must-haves (the "I forgot X" list)
 - Contact/enquiry form that saves to a database AND emails/WhatsApps the owner; spam protection (honeypot + captcha); thank-you message.
-- Store only: product pages, cart, checkout, payment gateway (Razorpay/Stripe etc.), order emails, invoice with GST, shipping, refund policy.
+- Store only: product pages, cart, checkout, payment gateway (Stripe, PayPal or a local one), order emails, tax invoice, shipping, refund policy.
 - SEO basics: page titles, descriptions, headings, image alt text, sitemap.xml, robots.txt, structured data, Google Search Console, Google Business Profile (local).
-- Legal pages: Privacy Policy, Terms, Refund/Shipping, Cookie banner. Business details in footer (address, GST/FSSAI where required).
+- Legal pages: Privacy Policy, Terms, Refund/Shipping, Cookie banner. Business details in footer (address, tax and license numbers where required).
 - Security basics: HTTPS, strong admin password + 2FA, rate limiting on login/forms, backups, updates.
 - Analytics: GA4 (with consent), conversion events.
 - Accessibility: keyboard works, readable contrast, alt text, labels on forms.
@@ -103,7 +103,7 @@ Use when the user is new, asks "what do I need / where do I start / what are the
 - Keep a simple "ledger" of what you changed and why (references/08).
 
 ## What the user must provide (checklist to hand them)
-Business name + logo + brand colors · what you sell/offer + prices · photos/videos you own · contact details + address · legal info (GST/FSSAI/IEC etc.) · 3 websites you like and 1 you dislike · target audience and cities/countries · budget and deadline · who approves decisions · accounts in their own name (domain, hosting, Google, payment gateway).
+Business name + logo + brand colors · what you sell/offer + prices · photos/videos you own · contact details + address · legal info (company and tax IDs, licenses) · 3 websites you like and 1 you dislike · target audience and cities/countries · budget and deadline · who approves decisions · accounts in their own name (domain, hosting, Google, payment gateway).
 
 ## When the user is stuck
 Ask for what they see (screenshot, error text), not what they think. Give one fix at a time. Confirm it worked. If the issue is risky (DNS, payments, deleting data), warn first and offer a backup step.

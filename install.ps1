@@ -126,6 +126,17 @@ if ($pyc) {
   if ($LASTEXITCODE -eq 0) { $chatMsg = "upload $chatDir\one-for-all.zip once in Claude (Settings, Capabilities, Skills), ChatGPT or Gemini (Skills, Create, Upload); covers every chat on that account" }
 }
 
+$manageMsg = "needs python"
+if ($pyc) {
+  # Gemini CLI reads its own command format (TOML), so /ofa-<verb> works there too.
+  if (Test-Path (Join-Path $h ".gemini")) { & $pyc.Source "$dest\skills\one-for-all\scripts\install_commands.py" --gemini-only | Out-Null }
+  # OFA_AGENTS=core installs the agents most tasks need; the skill still runs every other agent from its spec.
+  if ($env:OFA_AGENTS -eq "core") { & $pyc.Source "$dest\skills\one-for-all\scripts\ofa_manage.py" profile core | Out-Null }
+  # The record lets list, repair and uninstall find every piece later.
+  & $pyc.Source "$dest\skills\one-for-all\scripts\ofa_manage.py" record | Out-Null
+  if ($LASTEXITCODE -eq 0) { $manageMsg = "python $dest\skills\one-for-all\scripts\ofa_manage.py list|repair|uninstall" }
+}
+
 $compMsg = "skipped"
 if (-not $NoCompanions -and $env:OFA_NO_COMPANIONS -ne "1") {
   $py = Get-Command python -ErrorAction SilentlyContinue
@@ -148,6 +159,7 @@ Write-Host "  Agents:   $dest\agents"
 Write-Host "  Hooks:    $hooksMsg"
 Write-Host "  Companions: $compMsg"
 Write-Host "  Chat apps: $chatMsg"
+Write-Host "  Manage:   $manageMsg"
 if ($others.Count -gt 0) { Write-Host "  Also in:  $($others -join ', ')" } else { Write-Host "  Also in:  no other AI tool found; rerun after installing one" }
 Write-Host ""
 Write-Host "  Next: restart your AI tool, then try /ofa-go build me a landing page"

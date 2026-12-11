@@ -82,6 +82,7 @@ SPECIALISTS = {
     "tdd-loop":               ("tdd-loop", True, "agents/tdd-loop.md + 64"),
     "debug-loop":             ("debug-loop", True, "agents/debug-loop.md + 64"),
     "two-pass-review":        ("two-pass-review", True, "agents/two-pass-review.md + 63"),
+    "language-reviewer":      ("language-reviewer", True, "agents/language-reviewer.md + rules/<lang>.md"),
     "doubt-reviewer":         ("doubt-reviewer", True, "agents/doubt-reviewer.md"),
     "deep-modules":           ("deep-modules", True, "agents/deep-modules.md"),
     "api-contract":           ("api-contract", True, "agents/api-contract.md"),
@@ -157,6 +158,7 @@ HOME_STAGE = {
     "tdd-loop": "build",
     "debug-loop": "build",
     "two-pass-review": "harden",
+    "language-reviewer": "harden",
     "doubt-reviewer": "harden",
     "deep-modules": "design",
     "api-contract": "design",
@@ -246,6 +248,9 @@ K = {
     ],
     "two-pass-review": [
         (r"\b(code review|review (my|this|the) (pr|diff|changes?|code|commits?|branch)|pull request review|review (the )?changes since)\b", 2),
+    ],
+    "language-reviewer": [
+        (r"\b(idiomatic|non-?idiomatic|(python|go|golang|rust|java|kotlin|swift|ruby|php|typescript|javascript|c#|csharp|dart|sql) (code )?review|review (my|this|the) (python|go|rust|java|kotlin|swift|ruby|php|typescript|javascript|dart|sql) code|lint (my|this) code)\b", 2),
     ],
     "doubt-reviewer": [
         (r"\b(second opinion|sanity check|devil'?s advocate|adversarial review|challenge (this|the|my) decision|am i (wrong|missing something))\b", 2),

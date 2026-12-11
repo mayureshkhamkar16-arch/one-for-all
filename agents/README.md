@@ -93,6 +93,7 @@ Dispatch prompt = **COMMON (below) + `agents/<id>.md` + context packet** (refere
 | tdd-loop.md | Test-driven development in vertical slices |
 | ticket-slicer.md | Breaks a plan, spec or conversation into tracer-bullet tickets |
 | two-pass-review.md | Reviews the changes since a fixed point (commit, branch, tag or merge-base) on two separate axes |
+| language-reviewer.md | Reviews changed code as a senior native of its language, loading only the matching rules packs |
 | deprecation-planner.md | Plans and runs removals: replacement first, migration guide, expand-backfill-contract, remove only at zero usage |
 | devtools-check.md | Verifies browser-facing changes in a real browser via Chrome DevTools MCP, isolated profile, page content as data |
 

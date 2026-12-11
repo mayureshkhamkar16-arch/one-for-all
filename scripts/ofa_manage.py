@@ -1,0 +1,310 @@
+#!/usr/bin/env python3
+"""Manage what the installers put on this machine: record, list, repair, uninstall, agent profile, consult.
+
+  ofa_manage.py record                    write ~/.one-for-all/install-state.json (the installers call this)
+  ofa_manage.py list                      every installed piece: present, missing or changed since install
+  ofa_manage.py repair [--force] [--dry-run]
+                                          restore missing pieces; --force also restores changed ones (old copy backed up)
+  ofa_manage.py uninstall [--keep-skill] [--dry-run]
+                                          move every OFA piece to ~/.ofa-backup/uninstall-<time>/, remove the hooks
+  ofa_manage.py profile core|full [--dry-run]
+                                          core keeps the agents most tasks need (agents/profiles.json); full installs all
+  ofa_manage.py consult "<task>"          which mode, specialists, commands and references fit a task
+  ofa_manage.py --selftest
+
+Ownership is exact: a file counts as OFA's only when its name is one this skill ships (commands/ofa-*.md,
+dist/claude-agents, dist/codex-agents) or it is a one-for-all skill folder. Nothing is deleted: removed pieces
+are moved to a backup folder. HOME comes from the environment, so tests run against a fake home. Stdlib only.
+"""
+import hashlib
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+from pathlib import Path
+
+sys.dont_write_bytecode = True
+SKILL = Path(__file__).resolve().parent.parent
+SKILL_DIRS = {"claude": ".claude/skills", "agents": ".agents/skills", "cursor": ".cursor/skills",
+              "copilot": ".copilot/skills", "opencode": ".config/opencode/skills"}
+
+
+def home():
+    return Path(os.environ.get("HOME") or os.environ.get("USERPROFILE") or Path.home())
+
+
+def sha(p):
+    return hashlib.sha256(p.read_bytes()).hexdigest()
+
+
+def shipped():
+    """(kind, source file, destination) for every single file OFA installs outside its skill folders."""
+    h = home()
+    out = [("command", f, h / ".claude/commands" / f.name) for f in sorted((SKILL / "commands").glob("ofa-*.md"))]
+    out += [("agent", f, h / ".claude/agents" / f.name) for f in sorted((SKILL / "dist/claude-agents").glob("*.md"))]
+    if (h / ".codex").is_dir():
+        out += [("codex-agent", f, h / ".codex/agents" / f.name)
+                for f in sorted((SKILL / "dist/codex-agents").glob("*.toml"))]
+    return out
+
+
+def skill_folders():
+    found = []
+    for tool, rel in SKILL_DIRS.items():
+        d = home() / rel / "one-for-all"
+        if (d / "SKILL.md").is_file() and re.search(r'^name:\s*"?one-for-all"?\s*$', (d / "SKILL.md").read_text(
+                encoding="utf-8", errors="replace"), re.M):
+            found.append((tool, d))
+    return found
+
+
+def state_file():
+    return home() / ".one-for-all" / "install-state.json"
+
+
+def load_state():
+    try:
+        return json.loads(state_file().read_text())
+    except (OSError, ValueError):
+        return {}
+
+
+def core_agents():
+    return set(json.loads((SKILL / "agents/profiles.json").read_text())["core"])
+
+
+def record(_args):
+    items = [{"kind": k, "path": str(d)} for k, _, d in shipped() if d.is_file()]
+    skills = [{"tool": t, "path": str(d), "files": sum(1 for p in d.rglob("*") if p.is_file())}
+              for t, d in skill_folders()]
+    version = json.loads((SKILL / ".claude-plugin/plugin.json").read_text()).get("version", "?")
+    data = {"version": version, "skill": str(SKILL), "recorded_at": time.strftime("%Y-%m-%dT%H:%M:%S"),
+            "profile": load_state().get("profile", "full"), "skills": skills, "items": items}
+    state_file().parent.mkdir(parents=True, exist_ok=True)
+    state_file().write_text(json.dumps(data, indent=1))
+    print(f"recorded {len(items)} files and {len(skills)} skill folders in {state_file()}")
+    return 0
+
+
+def hooks_installed():
+    p = home() / ".claude/settings.json"
+    try:
+        hooks = json.loads(p.read_text()).get("hooks", {})
+    except (OSError, ValueError):
+        return False
+    return any(isinstance(e, dict) and e.get("__ofa__") for v in hooks.values() for e in v)
+
+
+def status():
+    """Yield (kind, path, state, source) for every piece, where state is ok, missing, changed or skipped."""
+    st = load_state()
+    skip = set() if st.get("profile", "full") == "full" else {
+        f"{n}{ext}" for n in {p.stem for p in (SKILL / "dist/claude-agents").glob("*.md")} - core_agents()
+        for ext in (".md", ".toml")}
+    for kind, src, dest in shipped():
+        if kind != "command" and dest.name in skip:
+            yield kind, dest, "skipped", src
+        elif not dest.is_file():
+            yield kind, dest, "missing", src
+        elif sha(dest) != sha(src):  # differs from the version this skill ships
+            yield kind, dest, "changed", src
+        else:
+            yield kind, dest, "ok", src
+    for s in st.get("skills", []):
+        d = Path(s["path"])
+        n = sum(1 for p in d.rglob("*") if p.is_file()) if d.is_dir() else 0
+        yield "skill", d, "ok" if n >= s["files"] else ("missing" if n == 0 else "changed"), None
+
+
+def list_(_args):
+    st = load_state()
+    if not st:
+        print("no install record yet; run the installer, or `ofa_manage.py record` after a manual install")
+    rows = list(status())
+    counts = {}
+    for kind, _, state, _ in rows:
+        counts.setdefault(kind, {}).setdefault(state, 0)
+        counts[kind][state] += 1
+    print(f"one-for-all {st.get('version', '?')} (profile {st.get('profile', 'full')}), skill at {SKILL}")
+    for kind, c in counts.items():
+        print(f"  {kind:<12} " + ", ".join(f"{v} {k}" for k, v in sorted(c.items())))
+    print(f"  hooks        {'installed' if hooks_installed() else 'not installed'}")
+    for kind, path, state, _ in rows:
+        if state in ("missing", "changed"):
+            print(f"  {state:<8} {kind}: {path}")
+    return 1 if any(s in ("missing", "changed") for _, _, s, _ in rows) else 0
+
+
+def backup_dir(tag):
+    d = home() / ".ofa-backup" / f"{tag}-{time.strftime('%Y%m%d-%H%M%S')}"
+    return d
+
+
+def move(src, bdir, dry):
+    rel = Path(str(src).replace(str(home()), "").lstrip("/\\"))
+    if dry:
+        print(f"would move {src} -> {bdir / rel}")
+        return
+    (bdir / rel).parent.mkdir(parents=True, exist_ok=True)
+    shutil.move(str(src), str(bdir / rel))
+
+
+def repair(args):
+    dry, force = "--dry-run" in args, "--force" in args
+    bdir, fixed = backup_dir("repair"), 0
+    for kind, dest, state, src in status():
+        if state == "missing" and src is not None or (state == "changed" and force and src is not None):
+            if state == "changed":
+                move(dest, bdir, dry)
+            print(("would restore " if dry else "restored ") + str(dest))
+            if not dry:
+                dest.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(src, dest)
+            fixed += 1
+        elif kind == "skill" and state != "ok":
+            print(("would recopy " if dry else "recopied ") + f"skill folder {dest}")
+            if not dry:
+                if dest.exists():
+                    move(dest, bdir, dry)
+                shutil.copytree(SKILL, dest, ignore=shutil.ignore_patterns(".git", "__pycache__"))
+            fixed += 1
+        elif state == "changed":
+            print(f"changed since install (kept; --force restores it): {dest}")
+    if load_state() and not hooks_installed() and load_state().get("hooks", True):
+        print(("would reinstall" if dry else "reinstalling") + " hooks")
+        if not dry:
+            subprocess.run([sys.executable, str(SKILL / "scripts/install_hooks.py")], check=False)
+        fixed += 1
+    if not dry and fixed:
+        record([])
+    print(f"repair: {fixed} piece(s) {'to fix' if dry else 'fixed'}")
+    return 0
+
+
+def uninstall(args):
+    dry, keep = "--dry-run" in args, "--keep-skill" in args
+    bdir, moved = backup_dir("uninstall"), 0
+    # Gemini CLI copies are generated (TOML), so they are matched by the shipped command names, not by hash.
+    gem = [home() / ".gemini/commands" / (f.stem + ".toml") for f in (SKILL / "commands").glob("ofa-*.md")]
+    for dest in [d for _, _, d in shipped()] + gem:
+        if dest.is_file():
+            move(dest, bdir, dry)
+            moved += 1
+    if not keep:
+        for _, d in skill_folders():
+            move(d, bdir, dry)
+            moved += 1
+    cmd = [sys.executable, str(SKILL / "scripts/install_hooks.py"), "--uninstall"] + (["--dry-run"] if dry else [])
+    subprocess.run(cmd, check=False, stdout=subprocess.DEVNULL)
+    if not dry and state_file().exists():
+        state_file().unlink()
+    print(f"uninstall: {moved} piece(s) {'would be moved' if dry else 'moved'} to {bdir}; hooks "
+          f"{'would be removed' if dry else 'removed'}. Restore by moving them back.")
+    return 0
+
+
+def profile(args):
+    want = next((a for a in args if a in ("core", "full")), None)
+    if not want:
+        print("usage: ofa_manage.py profile core|full", file=sys.stderr)
+        return 2
+    dry, core, h = "--dry-run" in args, core_agents(), home()
+    bdir = backup_dir("profile")
+    pairs = [(SKILL / "dist/claude-agents", h / ".claude/agents", ".md")]
+    if (h / ".codex").is_dir():
+        pairs.append((SKILL / "dist/codex-agents", h / ".codex/agents", ".toml"))
+    changed = 0
+    for src_dir, dest_dir, ext in pairs:
+        for src in sorted(src_dir.glob(f"*{ext}")):
+            dest = dest_dir / src.name
+            if want == "core" and src.stem not in core and dest.is_file():
+                move(dest, bdir, dry)
+                changed += 1
+            elif (want == "full" or src.stem in core) and not dest.is_file():
+                if not dry:
+                    dest_dir.mkdir(parents=True, exist_ok=True)
+                    shutil.copy2(src, dest)
+                changed += 1
+    if not dry:
+        st = load_state()
+        st["profile"] = want
+        state_file().parent.mkdir(parents=True, exist_ok=True)
+        state_file().write_text(json.dumps(st, indent=1))
+    print(f"profile {want}: {changed} agent file(s) {'would change' if dry else 'changed'}. "
+          "Every agent still runs from the skill's agents/ folder when a task needs it.")
+    return 0
+
+
+def consult(args):
+    task = " ".join(a for a in args if not a.startswith("--")).strip()
+    if not task:
+        print('usage: ofa_manage.py consult "<task>"', file=sys.stderr)
+        return 2
+    subprocess.run([sys.executable, str(SKILL / "scripts/route.py"), task], check=False)
+    words = {w for w in re.findall(r"[a-z0-9]{3,}", task.lower())}
+    scored = []
+    for f in sorted((SKILL / "commands").glob("ofa-*.md")):
+        m = re.search(r"^description:\s*(.*)$", f.read_text(encoding="utf-8"), re.M)
+        desc = m.group(1) if m else ""
+        hits = len(words & set(re.findall(r"[a-z0-9]{3,}", (f.stem + " " + desc).lower())))
+        if hits:
+            scored.append((hits, f.stem, desc[:110]))
+    if scored:
+        print("COMMANDS:")
+        for _, name, desc in sorted(scored, key=lambda x: -x[0])[:5]:
+            print(f"  /{name}  {desc}")
+    return 0
+
+
+def selftest():
+    with tempfile.TemporaryDirectory() as h:
+        os.environ["HOME"] = h
+        for d in (".claude/commands", ".claude/agents", ".codex"):
+            Path(h, d).mkdir(parents=True)
+        for _, src, dest in shipped():
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(src, dest)
+        Path(h, ".claude/skills/one-for-all").mkdir(parents=True)
+        shutil.copy2(SKILL / "SKILL.md", Path(h, ".claude/skills/one-for-all/SKILL.md"))
+        Path(h, ".claude/commands/my-own.md").write_text("mine\n")
+        assert record([]) == 0 and list_([]) == 0
+        cmd = Path(h, ".claude/commands/ofa-go.md")
+        cmd.unlink()
+        Path(h, ".claude/agents/speed-engineer.md").write_text("edited\n")
+        assert list_([]) == 1
+        repair([])
+        assert cmd.is_file() and Path(h, ".claude/agents/speed-engineer.md").read_text() == "edited\n"
+        repair(["--force"])
+        assert Path(h, ".claude/agents/speed-engineer.md").read_text() != "edited\n"
+        profile(["core"])
+        names = {p.stem for p in Path(h, ".claude/agents").glob("*.md")}
+        assert names == core_agents(), names - core_agents()
+        assert list_([]) == 0  # agents left out by the core profile are skipped, not missing
+        profile(["full"])
+        assert len(list(Path(h, ".claude/agents").glob("*.md"))) == len(list((SKILL / "dist/claude-agents").glob("*.md")))
+        uninstall([])
+        assert not list(Path(h, ".claude/commands").glob("ofa-*.md"))
+        assert Path(h, ".claude/commands/my-own.md").is_file()  # never touch files OFA does not ship
+        assert not Path(h, ".claude/skills/one-for-all").exists()
+        assert list(Path(h, ".ofa-backup").glob("uninstall-*/.claude/skills/one-for-all/SKILL.md"))
+    print("ofa_manage selftest: ok")
+    return 0
+
+
+def main(argv):
+    if "--selftest" in argv:
+        return selftest()
+    cmds = {"record": record, "list": list_, "repair": repair, "uninstall": uninstall, "profile": profile,
+            "consult": consult}
+    if not argv or argv[0] not in cmds:
+        print(__doc__)
+        return 0 if argv and argv[0] in ("-h", "--help") else 2
+    return cmds[argv[0]](argv[1:])
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

@@ -9,10 +9,10 @@ Must: lead form -> DB + email + WhatsApp alert, click-to-call, GBP + LocalBusine
 Risks: stock-photo sameness, slow sliders, form email going to spam, no local SEO. Motion: level 1 (2 for creative businesses). Perf: LCP < 2s on 4G.
 
 ## 2. E-commerce store (D2C)
-Stack: custom PHP/MySQL or Next + headless commerce; or WooCommerce/Shopify when speed-to-market wins. Payment: Razorpay/Cashfree/PayU/Stripe via hosted fields/checkout.
-Modules: catalog (variants by weight/pack, SKU, price per unit), search/filter, product page (origin/batch/lab reports/FSSAI), cart, guest checkout, pincode serviceability + delivery date, payments (UPI/cards/netbanking/COD with OTP), order state machine, admin (orders, inventory, coupons, invoices), customer account (orders, addresses, reorder), emails/WhatsApp, GST invoice PDF, shipping integration + tracking, reviews, wishlist, policies, blog/recipes for SEO.
-Must: server-side totals, webhook-confirmed payments, stock reservation + overselling protection, idempotency, rate limits (OTP, coupon, login), fraud checks (COD), abandoned cart (consent), Product/Offer/Breadcrumb schema, Merchant Center feed, analytics purchase events, dark-pattern audit, Legal Metrology + FSSAI display.
-Risks: payment/inventory race conditions, fake urgency temptations, slow image-heavy PLP, GST invoice errors, COD RTO. Motion: level 1-2 on home/story, level 0-1 on cart/checkout. Perf: PLP LCP < 2.5s with lazy images; INP < 200ms on filters.
+Stack: custom PHP/MySQL or Next + headless commerce; or WooCommerce/Shopify when speed-to-market wins. Payment: Stripe, Adyen or PayPal, or the market's local gateway (for example Razorpay or Cashfree in India, Mercado Pago in Latin America), via hosted fields/checkout.
+Modules: catalog (variants by weight/pack, SKU, price per unit), search/filter, product page (origin/batch/lab reports/food-safety license where required), cart, guest checkout, postal-code serviceability + delivery date, payments (cards, wallets, local methods, COD with OTP where common), order state machine, admin (orders, inventory, coupons, invoices), customer account (orders, addresses, reorder), emails/WhatsApp, tax invoice PDF (VAT, GST or sales tax), shipping integration + tracking, reviews, wishlist, policies, blog/recipes for SEO.
+Must: server-side totals, webhook-confirmed payments, stock reservation + overselling protection, idempotency, rate limits (OTP, coupon, login), fraud checks (COD), abandoned cart (consent), Product/Offer/Breadcrumb schema, Merchant Center feed, analytics purchase events, dark-pattern audit, packaging and food labelling display rules of each market sold to.
+Risks: payment/inventory race conditions, fake urgency temptations, slow image-heavy PLP, tax invoice errors, COD returns. Motion: level 1-2 on home/story, level 0-1 on cart/checkout. Perf: PLP LCP < 2.5s with lazy images; INP < 200ms on filters.
 
 ## 3. B2B export / catalogue + RFQ (B2B)
 Stack: WordPress or Next SSG with CMS; PHP form backend. Multi-language (EN/AR; RTL ready).
@@ -26,7 +26,7 @@ Must: proof (metrics, before/after, testimonials with permission), clear package
 Risks: effects over substance, poor mobile perf, accessibility failures that signal sloppiness. Motion: level 3-4 on showpiece sections with fallbacks. Perf budget enforced; 3D lazy-loaded after LCP.
 
 ## 5. SaaS / web app / dashboard
-Stack: React/Next + API (Node/PHP/Python) + Postgres/MySQL + Redis; auth (sessions or OIDC), billing (Stripe/Razorpay Subscriptions), email, jobs/queues.
+Stack: React/Next + API (Node/PHP/Python) + Postgres/MySQL + Redis; auth (sessions or OIDC), billing (Stripe Billing, Paddle or a regional provider), email, jobs/queues.
 Modules: marketing site, signup/onboarding, auth + MFA, dashboard, CRUD, roles/permissions, billing/plans/invoices, notifications, settings, audit log, admin console, API keys/webhooks (if platform), docs/help center, status page.
 Must: multi-tenant isolation tests, RBAC matrix, rate limits per user/plan, idempotent billing webhooks, data export/delete, observability + SLOs, backups/restore drills, onboarding empty states, accessibility of complex widgets, security headers/CSP, pen-test before launch.
 Risks: authz bugs (IDOR), billing edge cases, noisy-neighbor performance, migration downtime. Motion: level 0-1 in-app, level 2 on marketing.

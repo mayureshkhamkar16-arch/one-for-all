@@ -41,8 +41,8 @@ Der Ausgabestil (ADHD + ponytail + caveman) ist ab jedem Sitzungsstart aktiv, un
 
 | Was | Anzahl |
 |---|---:|
-| Spezialisten-Agenten | 83 |
-| Slash-Befehle | 77 |
+| Spezialisten-Agenten | 84 |
+| Slash-Befehle | 82 |
 | Referenzpakete (nur bei Bedarf geladen) | 89 |
 | Expertenjurys | 9 |
 | Release-Gates | 14 |

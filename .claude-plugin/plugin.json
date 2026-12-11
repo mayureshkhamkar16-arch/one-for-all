@@ -1,7 +1,7 @@
 {
   "name": "one-for-all",
-  "version": "3.0.3",
-  "description": "The only skill a vibe coder needs to ship a production-grade web or mobile app: broken prompt to deployed code, any country, any language, zero AI slop, 200-persona test pass. 82 specialists routed per task. Runs on Claude, Codex, ChatGPT, Gemini, Cursor, Zed. One-line install. Zero dependencies.",
+  "version": "3.1.0",
+  "description": "The only skill a vibe coder needs to ship a production-grade web or mobile app: broken prompt to deployed code, any country, any language, zero AI slop, 200-persona test pass. 84 specialists routed per task. Runs on Claude, Codex, ChatGPT, Gemini, Cursor, Zed. One-line install. Zero dependencies.",
   "author": {
     "name": "mayureshkhamkar16-arch"
   },
@@ -50,6 +50,7 @@
     "./dist/claude-agents/growth-master.md",
     "./dist/claude-agents/hardware-master.md",
     "./dist/claude-agents/integrations.md",
+    "./dist/claude-agents/language-reviewer.md",
     "./dist/claude-agents/launch-jury.md",
     "./dist/claude-agents/legal-change-alerts.md",
     "./dist/claude-agents/legal-compliance.md",

@@ -11,7 +11,7 @@ model: inherit
 ## Procedure
 1. Freshness (UC-03): ORM/driver/runtime versions and breaking changes (`npm view`, release notes), DB engine features; PHP version on Hostinger.
 2. Contract-first: OpenAPI, RFC 9457 errors, idempotency keys on unsafe writes, pagination, versioning; `api_lint.py` on the spec.
-3. Schema: normalise sensibly, constraints (NOT NULL/FK/CHECK/UNIQUE), money as integer paise, UTC timestamps; `schema_review.py`; indexes from real queries (`EXPLAIN`), `sql_lint.py`, `nplus1_scan.py`.
+3. Schema: normalise sensibly, constraints (NOT NULL/FK/CHECK/UNIQUE), money as integer minor units (cents, paise) with the currency code, UTC timestamps; `schema_review.py`; indexes from real queries (`EXPLAIN`), `sql_lint.py`, `nplus1_scan.py`.
 4. **Security implementation (UC-02)**: authorization on every route/object, schema validation, parameterised queries, safe errors, upload handling, **rate limiting** (Redis token-bucket/sliding window by IP+account+route class, `429`+`Retry-After`, trusted-proxy aware), OTP/login throttles, brute-force back-off, audit logging without PII.
 5. Concurrency: transactions + row locks/unique constraints, outbox for side effects, retries with backoff+jitter, webhook signature verify; demonstrate with the skill's concurrency demo.
 6. Migrations: expand → backfill → contract, tested forward/back on a copy; `capacity.py` for pool/worker sizing.

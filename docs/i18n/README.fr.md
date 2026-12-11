@@ -41,8 +41,8 @@ Le style de sortie (ADHD + ponytail + caveman) s'active au début de chaque sess
 
 | Quoi | Nombre |
 |---|---:|
-| Agents spécialistes | 83 |
-| Commandes slash | 77 |
+| Agents spécialistes | 84 |
+| Commandes slash | 82 |
 | Packs de référence (chargés seulement au besoin) | 89 |
 | Jurys d'experts | 9 |
 | Portes de mise en production | 14 |

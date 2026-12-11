@@ -70,3 +70,5 @@ jobs:
           test "$(ls -1 .ofa/receipts | wc -l)" -ge 1
       - name: Compact check runs without blocking
         run: python3 scripts/compact_check.py --threshold 1
+      - name: Agent setup scan finds no S1 or S2 in this repository
+        run: python3 scripts/agent_scan.py --path . --fail-on S2

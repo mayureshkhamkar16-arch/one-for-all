@@ -177,9 +177,9 @@ Legend as in 01a. Details and code patterns: domains/backend-architecture.md, da
 - [M] Server-confirmed payment via signed webhook (not client redirect) + reconciliation job - truth source
 - [M] Idempotent order creation; stock reservation with TTL; no overselling under concurrency - correctness
 - [M] Order state machine (pending -> paid -> packed -> shipped -> delivered | cancelled | refunded) with audit - traceable orders
-- [M] Totals computed server-side (price, GST/tax, shipping, discount); client values never trusted - tamper-proof
-- [M] UPI/cards/netbanking/wallets/COD per market; COD verification (OTP/WhatsApp) - India conversion and fraud control
-- [M] Refund/cancel/return flows and policy pages; GST invoices - legal and trust
+- [M] Totals computed server-side (price, tax such as VAT, GST or sales tax, shipping, discount); client values never trusted - tamper-proof
+- [M] UPI/cards/netbanking/wallets/COD per market; COD verification (OTP/WhatsApp) where COD is common - conversion and fraud control
+- [M] Refund/cancel/return flows and policy pages; tax invoices per market - legal and trust
 - [M] Guest checkout; address autofill (pincode -> city/state), serviceability check - fewer drop-offs
 - [S] Coupons: rules, stacking, usage caps, abuse limits - promo control
 - [S] Shipping integrations (Shiprocket/Delhivery etc.), tracking page, delivery estimates - post-purchase clarity

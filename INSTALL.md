@@ -33,7 +33,7 @@ cd ~/.claude/skills/one-for-all
 
 The same line also installs the skill for every other AI tool it finds: Codex and Gemini CLI (`~/.agents/skills/one-for-all`, plus the Codex agents in `~/.codex/agents/`), Cursor (`~/.cursor/skills/`), GitHub Copilot (`~/.copilot/skills/`) and OpenCode (`~/.config/opencode/skills/`). Rerun it after installing a new tool. Old copies move to `~/.ofa-backup/`, never into a skills folder, so no tool loads the skill twice. Windows: `iwr -useb https://raw.githubusercontent.com/mayureshkhamkar16-arch/one-for-all/main/install.ps1 | iex` does the same.
 
-Start a new Claude Code session. You get 77 `/ofa-*` commands, the standard hooks, and the output style (combo by default) switched on at session start. The installer also fetches the companion skills ponytail, caveman and i-have-adhd from GitHub at pinned commits; offline it skips them and OFA uses its bundled styles.
+Start a new Claude Code session. You get 82 `/ofa-*` commands, the standard hooks, and the output style (combo by default) switched on at session start. The installer also fetches the companion skills ponytail, caveman and i-have-adhd from GitHub at pinned commits; offline it skips them and OFA uses its bundled styles.
 
 Preview what the installer will do without writing anything:
 
@@ -49,6 +49,17 @@ Switch profiles or disable parts:
 ./install.sh --no-companions   # skip ponytail, caveman, i-have-adhd (or OFA_NO_COMPANIONS=1)
 ./install.sh --uninstall       # remove everything (safe, backed up)
 ```
+
+After any install, manage it from the installed skill (works the same for curl, PowerShell, npm and clone installs):
+
+```bash
+python3 ~/.claude/skills/one-for-all/scripts/ofa_manage.py list        # what is installed, what changed
+python3 ~/.claude/skills/one-for-all/scripts/ofa_manage.py repair      # restore missing files (--force: changed ones too)
+python3 ~/.claude/skills/one-for-all/scripts/ofa_manage.py profile core  # 22 everyday agents; profile full brings all back
+python3 ~/.claude/skills/one-for-all/scripts/ofa_manage.py uninstall   # moves everything to ~/.ofa-backup first
+```
+
+Gemini CLI: when `~/.gemini` exists, the installers also write every `/ofa-*` command as `~/.gemini/commands/ofa-*.toml`. Problems: [TROUBLESHOOTING.md](TROUBLESHOOTING.md).
 
 ## 2. Claude Code via plugin marketplace
 
@@ -81,7 +92,14 @@ Use the one-for-all combo style in every reply: answer first, in one line. Max f
 
 ## 4. Codex / ChatGPT agent environments
 
-The one-line installer (section 1) does this for you when `~/.codex` exists. By hand:
+Codex plugin (native, like the Claude Code plugin; brings the skill and the hooks):
+
+```bash
+codex plugin marketplace add mayureshkhamkar16-arch/one-for-all
+codex plugin add one-for-all@one-for-all
+```
+
+Codex reads `.codex-plugin/plugin.json`, which `scripts/export_agents.py` generates from the Claude manifest so the two never drift. For the specialist agents too, use the one-line installer (section 1); it does all of the steps below when `~/.codex` exists. By hand:
 
 1. Place the repo where your tool reads skills, for example `.agents/skills/one-for-all`.
 2. Copy `AGENTS.md` into the project root.

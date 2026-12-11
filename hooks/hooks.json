@@ -6,11 +6,19 @@
         "hooks": [
           {
             "type": "command",
-            "command": "[ \"$OFA_HOOK_PROFILE\" = off ] || python3 \"${CLAUDE_PLUGIN_ROOT:-$OFA_SKILL_DIR}/scripts/style_boot.py\""
+            "command": "[ \"$OFA_HOOK_PROFILE\" = off ] || case \",$OFA_DISABLED_HOOKS,\" in *,style,*) ;; *) python3 \"${CLAUDE_PLUGIN_ROOT:-$OFA_SKILL_DIR}/scripts/style_boot.py\" ;; esac"
           },
           {
             "type": "command",
-            "command": "[ \"$OFA_HOOK_PROFILE\" = off ] || sh -c 'test -f .ofa/brief.md && echo \"[OFA] Resuming: $(head -1 .ofa/brief.md)\" || true; test -f .ofa/plan-canvas.md && python3 \"${CLAUDE_PLUGIN_ROOT:-$OFA_SKILL_DIR}/scripts/plan_canvas.py\" banner 2>/dev/null || true; test -f .ofa/receipts.jsonl && python3 \"${CLAUDE_PLUGIN_ROOT:-$OFA_SKILL_DIR}/scripts/learn.py\" suggest 2>/dev/null | head -5 || true'"
+            "command": "[ \"$OFA_HOOK_PROFILE\" = off ] || case \",$OFA_DISABLED_HOOKS,\" in *,resume,*) ;; *) sh -c 'test -f .ofa/brief.md && echo \"[OFA] Resuming: $(head -1 .ofa/brief.md)\" || true; test -f .ofa/plan-canvas.md && python3 \"${CLAUDE_PLUGIN_ROOT:-$OFA_SKILL_DIR}/scripts/plan_canvas.py\" banner 2>/dev/null || true; test -f .ofa/receipts.jsonl && python3 \"${CLAUDE_PLUGIN_ROOT:-$OFA_SKILL_DIR}/scripts/learn.py\" suggest 2>/dev/null | head -5 || true' ;; esac"
+          },
+          {
+            "type": "command",
+            "command": "[ \"$OFA_HOOK_PROFILE\" = off ] || case \",$OFA_DISABLED_HOOKS,\" in *,lessons,*) ;; *) python3 \"${CLAUDE_PLUGIN_ROOT:-$OFA_SKILL_DIR}/scripts/session_learn.py\" inject ;; esac"
+          },
+          {
+            "type": "command",
+            "command": "[ \"$OFA_HOOK_PROFILE\" = off ] || case \",$OFA_DISABLED_HOOKS,\" in *,channel,*) ;; *) python3 \"${CLAUDE_PLUGIN_ROOT:-$OFA_SKILL_DIR}/scripts/agent_bus.py\" summary ;; esac"
           }
         ]
       }
@@ -21,7 +29,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "[ \"$OFA_HOOK_PROFILE\" = off ] || python3 \"${CLAUDE_PLUGIN_ROOT:-$OFA_SKILL_DIR}/scripts/guard_destructive.py\""
+            "command": "[ \"$OFA_HOOK_PROFILE\" = off ] || case \",$OFA_DISABLED_HOOKS,\" in *,guard,*) ;; *) python3 \"${CLAUDE_PLUGIN_ROOT:-$OFA_SKILL_DIR}/scripts/guard_destructive.py\" ;; esac"
           }
         ]
       },
@@ -30,7 +38,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "[ \"$OFA_HOOK_PROFILE\" = off ] || python3 \"${CLAUDE_PLUGIN_ROOT:-$OFA_SKILL_DIR}/scripts/compact_check.py\" --threshold 50"
+            "command": "[ \"$OFA_HOOK_PROFILE\" = off ] || case \",$OFA_DISABLED_HOOKS,\" in *,compact,*) ;; *) python3 \"${CLAUDE_PLUGIN_ROOT:-$OFA_SKILL_DIR}/scripts/compact_check.py\" --threshold 50 ;; esac"
           }
         ]
       }
@@ -41,7 +49,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "[ \"$OFA_HOOK_PROFILE\" = off ] || python3 \"${CLAUDE_PLUGIN_ROOT:-$OFA_SKILL_DIR}/scripts/speed.py\" hook"
+            "command": "[ \"$OFA_HOOK_PROFILE\" = off ] || case \",$OFA_DISABLED_HOOKS,\" in *,speed,*) ;; *) python3 \"${CLAUDE_PLUGIN_ROOT:-$OFA_SKILL_DIR}/scripts/speed.py\" hook ;; esac"
           }
         ]
       }
@@ -52,7 +60,11 @@
         "hooks": [
           {
             "type": "command",
-            "command": "[ \"$OFA_HOOK_PROFILE\" = off ] || python3 \"${CLAUDE_PLUGIN_ROOT:-$OFA_SKILL_DIR}/scripts/receipt.py\" --stage session-end --command \"session stop\" --note \"auto\""
+            "command": "[ \"$OFA_HOOK_PROFILE\" = off ] || case \",$OFA_DISABLED_HOOKS,\" in *,receipt,*) ;; *) python3 \"${CLAUDE_PLUGIN_ROOT:-$OFA_SKILL_DIR}/scripts/receipt.py\" --stage session-end --command \"session stop\" --note \"auto\" ;; esac"
+          },
+          {
+            "type": "command",
+            "command": "[ \"$OFA_HOOK_PROFILE\" = off ] || case \",$OFA_DISABLED_HOOKS,\" in *,learn,*) ;; *) python3 \"${CLAUDE_PLUGIN_ROOT:-$OFA_SKILL_DIR}/scripts/session_learn.py\" capture ;; esac"
           }
         ]
       }

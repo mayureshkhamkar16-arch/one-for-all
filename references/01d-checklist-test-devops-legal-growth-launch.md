@@ -87,7 +87,7 @@ Legend as in 01a. Deep detail: domains/devops-deployment.md, sdlc-docs.md (test 
 - [M] Breach response plan (internal escalation, CERT-In 6h, DPDP Board notice, user notice) - legal duty
 - [M] Dark-pattern audit against India's 13 specified patterns (false urgency, basket sneaking, drip pricing, subscription trap, etc.) - CCPA enforcement
 - [M] E-commerce disclosures (India): seller details, price incl. taxes, country of origin, return/refund, expiry/best-before as applicable; Legal Metrology declarations on packaged goods; FSSAI license number for food - Consumer Protection (E-Commerce) Rules, LM, FSSAI
-- [M] GST-compliant invoices (GSTIN, HSN, place of supply); export docs for B2B export (IEC, shipping bill, certificates) - tax/trade law
+- [M] Tax-compliant invoices per market (VAT ID and EU OSS, US sales tax nexus, GSTIN/HSN in India); export docs for B2B export (IEC, shipping bill, certificates) - tax/trade law
 - [M] Content/IP: licensed images/fonts/music, OSS license compliance, trademark check for brand/domain names, no scraped content reuse - avoid takedowns
 - [S] Accessibility statement; compliance with RPwD/ADA/EAA as applicable - see 24
 - [S] Children's data: avoid or implement verifiable parental consent (DPDP rule on minors) - if audience may include under-18

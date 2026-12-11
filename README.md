@@ -10,18 +10,18 @@ From a broken prompt to deployed code, in any country and any language, with zer
 
 *One skill. Every specialist. Only the ones your task needs.*
 
-[![version](https://img.shields.io/badge/version-3.0.3-black)](CHANGELOG.md)
+[![version](https://img.shields.io/badge/version-3.1.0-black)](CHANGELOG.md)
 [![license](https://img.shields.io/badge/license-MIT-black)](LICENSE)
 [![deps](https://img.shields.io/badge/dependencies-0-black)](#proof-not-promises)
-[![tests](https://img.shields.io/badge/tests-175_passing-black)](gold/tests)
-[![gates](https://img.shields.io/badge/suite_checks-480%2F480-black)](scripts/check_suite.py)
+[![tests](https://img.shields.io/badge/tests-186_passing-black)](gold/tests)
+[![gates](https://img.shields.io/badge/suite_checks-486%2F486-black)](scripts/check_suite.py)
 [![routing](https://img.shields.io/badge/routing_recall-1.0-black)](scripts/route_eval.py)
 
 [![any-ai](https://img.shields.io/badge/runs_on-Claude_%7C_Codex_%7C_ChatGPT_%7C_Gemini_%7C_Cursor_%7C_Zed_%7C_Qwen_%7C_Trae_%7C_Kiro-black)](#runs-on)
 
 English | [Hindi](docs/i18n/README.hi.md) | [Español](docs/i18n/README.es.md) | [Português](docs/i18n/README.pt-BR.md) | [Français](docs/i18n/README.fr.md) | [Deutsch](docs/i18n/README.de.md) | [日本語](docs/i18n/README.ja.md) | [简体中文](docs/i18n/README.zh-CN.md) | [العربية](docs/i18n/README.ar.md)
 
-[Install](#install-in-one-line) | [Start here](#start-here) | [What it can do](#what-it-can-do) | [All 83 specialists](#all-83-specialists) | [Proof](#proof-not-promises) | [FAQ](#faq)
+[Install](#install-in-one-line) | [Start here](#start-here) | [What it can do](#what-it-can-do) | [All 84 specialists](#all-84-specialists) | [Proof](#proof-not-promises) | [FAQ](#faq)
 
 </div>
 
@@ -52,8 +52,8 @@ refine -> research -> plan -> design -> build -> verify -> deliver -> learn
 
 | What is inside | Count | What it gives you |
 |---|---:|---|
-| Specialist agents | 83 | an expert playbook for each field: design, backend, mobile, security, testing, SEO, legal, DevOps and more |
-| Slash commands | 77 | one command per stage when you want a single step |
+| Specialist agents | 84 | an expert playbook for each field: design, backend, mobile, security, testing, SEO, legal, DevOps and more |
+| Slash commands | 82 | one command per stage when you want a single step |
 | Reference packs | 89 | 69 deep references plus 20 domain packs, loaded only on demand |
 | Expert juries | 9 | design, code review, security, QA, legal, product, pricing, UX research, launch |
 | Release gates | 14 | checks a build must pass before it ships |
@@ -93,6 +93,13 @@ The AI installs the full skill, every command, every agent and the hooks, and ch
 /plugin install one-for-all@one-for-all
 ```
 
+**Codex (native plugin)**
+
+```bash
+codex plugin marketplace add mayureshkhamkar16-arch/one-for-all
+codex plugin add one-for-all@one-for-all
+```
+
 **Mac or Linux terminal** (Claude Code, plus Codex, Gemini CLI, Cursor, GitHub Copilot and OpenCode when they are installed)
 
 ```bash
@@ -116,11 +123,11 @@ Save it once per Claude account: every chat and every Claude Code session on tha
 
 ChatGPT and Gemini work the same way: upload the same zip once in their Skills page (Create, Upload) and every chat on that account has it.
 
-The zip holds 192 files, under Claude's 200 file limit, and rebuilds all 629 files of this repository on first use, checking each one. In Claude Code the synced skill offers once to add the slash commands, agents and hooks, which a skill alone cannot carry. Claude gives installers no way to save a chat skill, so that one save or upload is the only manual step.
+The zip holds 192 files, under Claude's 200 file limit, and rebuilds all 652 files of this repository on first use, checking each one. In Claude Code the synced skill offers once to add the slash commands, agents and hooks, which a skill alone cannot carry. Claude gives installers no way to save a chat skill, so that one save or upload is the only manual step.
 
 **Claude web or desktop, ChatGPT, or any chat AI with file upload and code execution**
 
-Download [`one-for-all-claude-ai.zip`](https://github.com/mayureshkhamkar16-arch/one-for-all/releases/latest/download/one-for-all-claude-ai.zip). Upload it once in Claude (Settings, Capabilities, Skills), ChatGPT (Skills under Plugins, Create, Upload) or Gemini (Skills, Create, Upload). Where there is no Skills page, attach it and say: "Unzip this, read one-for-all/SKILL.md and follow it." It ships `references/` and `agents/` as real files and every other file in 5 text packs (claude.ai allows only 200 files per skill), and rebuilds all 629 files on first use, checking each one by SHA-256, so nothing is missing.
+Download [`one-for-all-claude-ai.zip`](https://github.com/mayureshkhamkar16-arch/one-for-all/releases/latest/download/one-for-all-claude-ai.zip). Upload it once in Claude (Settings, Capabilities, Skills), ChatGPT (Skills under Plugins, Create, Upload) or Gemini (Skills, Create, Upload). Where there is no Skills page, attach it and say: "Unzip this, read one-for-all/SKILL.md and follow it." It ships `references/` and `agents/` as real files and every other file in 5 text packs (claude.ai allows only 200 files per skill), and rebuilds all 652 files on first use, checking each one by SHA-256, so nothing is missing.
 
 Check that it works:
 
@@ -144,6 +151,10 @@ From a clone of this repository:
 | Minimal hooks (guard and session resume) | `./install.sh --minimal` |
 | Diagnose Python, paths and permissions | `./install.sh --doctor` |
 | Remove everything it installed | `./install.sh --uninstall` |
+| Only the 22 everyday agents in the agent menu (one-line installers) | `OFA_AGENTS=core` before the command |
+| List, repair or uninstall later, from any install | `python3 ~/.claude/skills/one-for-all/scripts/ofa_manage.py list` (or `repair`, `uninstall`) |
+| Turn off single hooks | `OFA_DISABLED_HOOKS=speed,compact` (ids in [hooks/README.md](hooks/README.md)) |
+| Install with npm | `npx one-for-all-suite install` (once the package is published) |
 
 The installer backs up `settings.json` before any write and is safe to run twice. It also installs the companion skills ponytail, caveman and i-have-adhd from GitHub at pinned commits; offline or on failure it skips them and OFA uses its bundled styles. Plugin installs: run `python3 <skill-dir>/scripts/companions.py install` once. Full guide: [INSTALL.md](INSTALL.md).
 
@@ -162,6 +173,9 @@ Type what you want in plain words, in any language. Or use the command in the se
 | build a feature test-first | `/ofa-tdd` | `tdd-loop` |
 | fix a bug I cannot find | `/ofa-debug` | `debug-loop` |
 | review my changes | `/ofa-review` | `two-pass-review` |
+| review my code the way a native of its language would | "review my go code" | `language-reviewer` |
+| triage my GitHub issues | `/ofa-issue` | `tdd-loop`, the matching specialist |
+| check my AI setup for leaked keys and poisoned instructions | `/ofa-agent-scan` | `scripts/agent_scan.py` |
 | make my UI stop looking AI-made | `/ofa-slop`, `/ofa-unslop` | `slop-guard`, `unslop`, `design-master` |
 | attack my app before users do | `/ofa-swarm` | `test-swarm` |
 | make slow code fast, and prove nothing broke | `/ofa-speed` | `speed-engineer` |
@@ -197,7 +211,7 @@ flowchart LR
 $ python3 scripts/route.py "build me a food delivery mobile app"
 SCOPE: PIPELINE  (run the staged pipeline; load each stage's files when it starts)
 
-$ python3 scripts/route.py "write a privacy policy for india"
+$ python3 scripts/route.py "write a privacy policy for eu and us users"
 SCOPE: PIECE  (load only the files below, nothing else)
 LOAD: agents/legal-compliance.md, references/09-legal-compliance.md, agents/security-master.md
 ```
@@ -235,11 +249,15 @@ The core `SKILL.md` is 177 lines. A single task usually loads 2 to 6 more files.
 | Research | last-30-days research with cited sources, competitor radar, reverse engineering of a public site's stack | `/ofa-live`, `/ofa-reverse` |
 | Legal | privacy policy, terms, cookie and consent guidance for 37+ jurisdictions, a legal jury, law-change alerts | `/ofa-legal` |
 | Memory and tokens | a project brain (Obsidian-ready vault plus code graph) that learns your preferences; tool output squeezed before the model reads it, with the full text saved to disk | `/ofa-brain`, `/ofa-squeeze` |
+| Agent teamwork | specialists talk to each other while they work: ask instead of guessing, answer, hand off, raise a blocker that stops the stage gate, record decisions; works in every tool, alongside native agent messaging | `/ofa-bus` |
+| Learns from you | the corrections you repeat across sessions become lessons with a confidence score; only trusted ones load at session start, ranked by project and stack, inside a 1200-character budget | `/ofa-lessons` |
+| Setup security | scans CLAUDE.md, AGENTS.md, skills, agents, hooks, MCP servers and permissions for secrets, prompt injection, hidden text, risky hooks and open permissions; runs in CI too ([security guide](docs/security-guide.md)) | `/ofa-agent-scan` |
+| Install care | list, repair, uninstall with a backup, core or full agent profile, "which command fits this task"; per-hook off switch and a session-context cap ([troubleshooting](TROUBLESHOOTING.md)) | `/ofa-manage` |
 | Self-improvement | flags stale references and outdated packages, then patches them on a branch after checking dated sources | `/ofa-update` |
 
-All 77 commands: [`commands/`](commands).
+All 82 commands: [`commands/`](commands).
 
-## All 83 specialists
+## All 84 specialists
 
 Click a group to open it. The router picks from this list; you never load all of them.
 
@@ -286,7 +304,7 @@ Click a group to open it. The router picks from this list; you never load all of
 | Specialist | What it does |
 |---|---|
 | `backend-data-master` | Master backend and database agent |
-| `ecommerce-master` | Master e-commerce agent (deep India playbook plus global payments and tax) |
+| `ecommerce-master` | Master e-commerce agent for any market (global payments and tax, deep regional playbooks) |
 | `mobile-master` | Master mobile engineer |
 | `ai-engineering-master` | Master AI engineer |
 | `hardware-master` | Master hardware and firmware engineer |
@@ -412,8 +430,8 @@ Full specs: [`agents/`](agents). Dispatch rules: [`agents/README.md`](agents/REA
 Run these on your own checkout. Every number on this page comes from them.
 
 ```bash
-python3 -m unittest discover -s gold/tests   # 175 tests
-python3 scripts/check_suite.py               # 480/480 consistency checks
+python3 -m unittest discover -s gold/tests   # 186 tests
+python3 scripts/check_suite.py               # 486/486 consistency checks
 python3 scripts/route_eval.py                # 42 prompts: routing recall 1.0, wrong loads 0
 python3 scripts/slop_scan.py scripts         # OFA scans its own code: 0 errors
 python3 scripts/doctor.py                    # health check of your install
@@ -445,7 +463,7 @@ The installers add ponytail, caveman and i-have-adhd for you, pinned and opt-out
 
 **Do I need to know how to code?** No, not for `/ofa-go`. You describe the idea and confirm the brief. OFA does the rest and explains what it did.
 
-**Will it load all 83 specialists and burn my tokens?** No. The router loads only what the task needs; a single task usually adds 2 to 6 files.
+**Will it load all 84 specialists and burn my tokens?** No. The router loads only what the task needs; a single task usually adds 2 to 6 files.
 
 **Can I use just one part?** Yes. Ask for one thing in plain words, or run one command such as `/ofa-swarm` or `/ofa-legal`.
 

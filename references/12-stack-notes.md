@@ -44,7 +44,7 @@ Options -Indexes
 - Performance: lightweight theme; Elementor optimized markup (flexbox containers), disable unused widgets/fonts/icons, avoid heavy sliders/animations, lazy-load backgrounds, preload hero, self-host fonts with `font-display: swap`, image optimization (WebP/AVIF) with proper sizes, page + object caching (LiteSpeed Cache on LiteSpeed hosts), defer non-critical JS, remove unused CSS, DB cleanup of revisions/transients, CDN.
 - SEO: one SEO plugin (Rank Math/Yoast) configured: titles/meta templates, canonical, sitemap, breadcrumbs, schema types, noindex for thin archives/tags, redirects manager, OG images. Permalinks `/%postname%/`. Fix duplicate H1s from page builders.
 - Content ops: staging site, backups before updates, CPTs + ACF for structured content (products/specs), forms plugin with entries saved in DB + anti-spam + email/WhatsApp notification, custom 404, accessibility pass on builder output.
-- WooCommerce (if used): official gateway plugins, HPOS, exclude cart/checkout/my-account from cache, limit extensions, test emails, GST plugin configured, structured data validated, keep checkout lean.
+- WooCommerce (if used): official gateway plugins, HPOS, exclude cart/checkout/my-account from cache, limit extensions, test emails, tax plugin configured for every market sold to, structured data validated, keep checkout lean.
 - Custom code via a child theme or a small custom plugin (not `functions.php` of a parent theme); use hooks/filters; sanitize/escape/nonce for every form/AJAX handler.
 
 ## 4. React / Next.js + Tailwind (+ GSAP/Lenis/Framer/R3F)

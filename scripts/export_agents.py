@@ -56,6 +56,20 @@ def codex_toml(meta, body):
             f"developer_instructions = {toml_str(body)}\n")
 
 
+def codex_plugin_files(claude):
+    keys = ("name", "version", "description", "author", "homepage", "repository", "license")
+    manifest = {k: claude[k] for k in keys if k in claude}
+    manifest.update({"skills": "./.codex-plugin/skills", "hooks": "./hooks/hooks.json"})
+    head = (ROOT / "SKILL.md").read_text(encoding="utf-8").split("\n---\n", 1)[0]
+    entry = (head + "\n---\n\nThis is the Codex entry of the one-for-all plugin. The full skill is `SKILL.md` at the plugin root, three "
+             "folders up from this file. Read it now and follow it. Every path it names (`scripts/`, `references/`, "
+             "`agents/`, `commands/`) is relative to that plugin root, so run scripts from there, for example "
+             "`python3 <plugin root>/scripts/route.py \"<request>\"`.\n")
+    base = ROOT / ".codex-plugin"
+    return ((base / "plugin.json", json.dumps(manifest, indent=2) + "\n"),
+            (base / "skills" / "one-for-all" / "SKILL.md", entry))
+
+
 def main(argv):
     claude_dir, codex_dir, check = ROOT / "dist" / "claude-agents", ROOT / "dist" / "codex-agents", False
     i = 0
@@ -98,6 +112,18 @@ def main(argv):
             else:
                 data["agents"] = want
                 plugin.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+                wrote += 1
+    # Codex reads .codex-plugin/plugin.json before .claude-plugin/ and refuses the skill path "./", so it gets its own
+    # manifest and a short entry skill. The entry sits in a hidden folder: Codex scans ~/.agents/skills recursively but
+    # skips hidden folders, so a plain copy of the skill never shows two one-for-all skills.
+    if plugin.is_file():
+        for path, text in codex_plugin_files(json.loads(plugin.read_text(encoding="utf-8"))):
+            if check:
+                if not path.is_file() or path.read_text(encoding="utf-8") != text:
+                    drift.append(str(path))
+            else:
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text(text, encoding="utf-8")
                 wrote += 1
     if check:
         if drift:

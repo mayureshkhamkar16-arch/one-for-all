@@ -6,7 +6,10 @@ Style: .ofa/style (written by /ofa-caveman, /ofa-ponytail, ...), else $OFA_STYLE
 The rules come from references/24-output-styles.md, the single source of truth. Stdlib only.
 
 Usage: python3 scripts/style_boot.py [--style NAME]
+OFA_SESSION_CONTEXT_MAX caps the characters this hook adds to the session (default 4000).
 """
+import contextlib
+import io
 import os
 import re
 import subprocess
@@ -58,5 +61,21 @@ def main(argv):
     return 0
 
 
+def capped(argv):
+    # Session-start text is paid for on every turn, so a hard cap keeps one hook from eating the context.
+    buf = io.StringIO()
+    with contextlib.redirect_stdout(buf):
+        code = main(argv)
+    try:
+        cap = int(os.environ.get("OFA_SESSION_CONTEXT_MAX", "4000"))
+    except ValueError:
+        cap = 4000
+    out = buf.getvalue()
+    if cap > 0 and len(out) > cap:
+        out = out[:cap].rstrip() + "\n[OFA] style text cut at OFA_SESSION_CONTEXT_MAX\n"
+    sys.stdout.write(out)
+    return code
+
+
 if __name__ == "__main__":
-    sys.exit(main(sys.argv[1:]))
+    sys.exit(capped(sys.argv[1:]))

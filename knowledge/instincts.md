@@ -6,7 +6,7 @@ Distilled from the mistake ledgers (`knowledge/mistakes/*.md`). Read this first,
 1. Trust nothing from the client: recompute price, totals, roles, permissions and flags on the server.
 2. Parameterise every query; escape on output; validate and type external input at the boundary.
 3. Secrets live in env or a manager, never in code, logs, client bundles or git history.
-4. Money is integer minor units (paise/cents); time is stored in UTC.
+4. Money is integer minor units (cents, paise); time is stored in UTC.
 5. Every state-changing endpoint has authn, object-level authz, a rate limit and an idempotency story.
 6. Verify, don't assume: "done" means a command ran and its output proves it.
 7. Mobile-first and responsive is launch-blocking; animate transform/opacity only; honour reduced-motion.

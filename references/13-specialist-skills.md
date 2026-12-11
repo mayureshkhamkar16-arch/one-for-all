@@ -6,14 +6,14 @@ one-for-all stays the **orchestrator**: intake, brain pass, research, plan, rele
 | Skill | Use it when | Stage | Overlap / fallback domain file here |
 |---|---|---|---|
 | `security-master` | threat model, hardening, rate limiting, bot defence, headers/CSP, review, **hacked-site response** | discover + harden gate (alone first on INCIDENT) | `domains/security.md`, 01b |
-| `legal-compliance` | privacy and consent, consumer law, tax display, dark patterns, accessibility law, IP, minors, breach duties; regional packs (India DPDP/GST/FSSAI, EU, UK, US, Gulf) | discover + harden gate | `09-legal-compliance.md`, `legal/*` |
+| `legal-compliance` | privacy and consent, consumer law, tax display, dark patterns, accessibility law, IP, minors, breach duties; regional packs (EU, UK, US, Canada, LatAm, APAC, Gulf, Africa, India) | discover + harden gate | `09-legal-compliance.md`, `legal/*` |
 | `docs-master` | PRD/SRS/BRD, diagrams (C4/ERD/sequence/wiring), law register, runbooks, launch docs | discover + launch | `domains/sdlc-docs.md`, 01d |
 | `design-master` | UX/UI direction, IA, tokens, components, responsive system | design | `domains/design.md`, 04, 05 |
 | `lenisap-bits` | GSAP, ScrollTrigger, Lenis, React Bits, web 3D (device-tiered, reduced-motion safe) | design | skill `lenisap-bits` (fallback `domains/lenisap-bits.md`), 06 |
 | `motion-master` | motion-graphics video (script, storyboard, SFX, VO, render) | design | `06`, `domains/motion-design-pro.md` |
 | `creative-studio` | static creatives + image-AI prompts | design | `domains/graphics.md` |
 | `backend-data-master` | APIs, DB, migrations, queues, caching, rate-limit implementation | build | `domains/backend-architecture.md`, `domains/database.md` |
-| `ecommerce-master` | catalogue, cart, checkout, Razorpay/COD/UPI, inventory, orders | build | `domains/ecommerce.md` |
+| `ecommerce-master` | catalogue, cart, checkout, payments for any market (Stripe, Adyen, PayPal, Razorpay, local methods, COD), inventory, orders | build | `domains/ecommerce.md` |
 | `prompt-forge` | prompts/system prompts/evals for any AI, AI-feature safety | build | none |
 | `qa-perf-a11y-master` | unit/e2e tests, WCAG 2.2, CWV/Lighthouse, load tests, device matrix, release QA | harden | 01c, 01d |
 | `seo-playbook` | technical/on-page/schema SEO, local, AI-search, migrations | harden + launch | `domains/seo-master.md`, 01c |
@@ -95,6 +95,7 @@ Stages, waves, dependencies and mode rules are encoded in `scripts/route.py` (un
 | `tdd-loop` | red to green, one test at a time through public interfaces | build |
 | `debug-loop` | feedback loop first, reproduce, hypothesise, fix with a regression test | build |
 | `two-pass-review` | two-axis review: standards and spec, side by side | harden |
+| `language-reviewer` | idiom, safety and speed review per language, loading only the matching rules packs | harden |
 | `doubt-reviewer` | fresh-context adversarial review of one decision | harden |
 | `deep-modules` | deep modules: small interfaces, clean seams | design |
 | `api-contract` | stable interfaces, one error format, idempotency, pagination | design |
