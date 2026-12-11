@@ -105,6 +105,10 @@ curl -sSL https://raw.githubusercontent.com/mayureshkhamkar16-arch/one-for-all/m
 iwr -useb https://raw.githubusercontent.com/mayureshkhamkar16-arch/one-for-all/main/install.ps1 | iex
 ```
 
+**Claude desktop app: Code tab and chat from one install**
+
+Run the one-line installer above (or paste `install this skill <link>` in the Code tab). It installs everything for the Code tab and leaves `one-for-all.zip` in your Downloads folder. Upload that file once in Settings, Capabilities, Skills, and the chat has the same skill on every device. Claude offers no way for an installer to add a chat skill, so this one upload is the only manual step.
+
 **Claude web or desktop, ChatGPT, or any chat AI with file upload and code execution**
 
 Download [`one-for-all-claude-ai.zip`](https://github.com/mayureshkhamkar16-arch/one-for-all/releases/latest/download/one-for-all-claude-ai.zip). In Claude, upload it in Settings, Capabilities, Skills. In other chat AIs, attach it and say: "Unzip this, read one-for-all/SKILL.md and follow it." It holds every file of the repository as text packs (claude.ai allows only 200 files per skill) and rebuilds them on first use, checking each file by SHA-256, so nothing is missing.

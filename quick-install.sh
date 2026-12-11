@@ -97,6 +97,11 @@ if command -v python3 >/dev/null 2>&1; then
   if [ "${OFA_NO_COMPANIONS:-0}" != "1" ]; then
     python3 "$DEST/skills/one-for-all/scripts/companions.py" install || true
   fi
+  # Claude app chat skills can only be added by upload, so leave the ready file where the user looks.
+  CHAT_DIR="$HOME/Downloads"; [ -d "$CHAT_DIR" ] || CHAT_DIR="$HOME"
+  if python3 "$DEST/skills/one-for-all/scripts/build_claude_ai.py" "$CHAT_DIR/one-for-all.zip" >/dev/null; then
+    CHAT="upload $CHAT_DIR/one-for-all.zip in Settings, Capabilities, Skills (one time; covers chat on every device)"
+  fi
 fi
 
 echo ""
@@ -108,6 +113,7 @@ echo "  Skill:    $DEST/skills/one-for-all ($WANT files, all checked)"
 echo "  Commands: $DEST/commands  (/ofa-plan, /ofa-build, ...)"
 echo "  Agents:   $DEST/agents"
 echo "  Hooks:    $HOOKS"
+echo "  Claude app chat: ${CHAT:-run python3 $DEST/skills/one-for-all/scripts/build_claude_ai.py, then upload the zip in Settings, Capabilities, Skills}"
 echo "  Also in: ${OTHERS:- (no other AI tool found; rerun after installing one)}"
 echo ""
 echo "  Next: restart your AI tool, then try /ofa-go build me a landing page"

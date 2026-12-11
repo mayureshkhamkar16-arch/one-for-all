@@ -17,6 +17,7 @@ This project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ### Added
 - Releases publish themselves: a push to main with a new version in `.claude-plugin/plugin.json` creates that GitHub release with its CHANGELOG notes and attaches the claude.ai zip, so the README zip link always serves the latest version.
 - Chat AIs with code execution that are given the link rebuild and verify the skill, then hand the user the zip to save as a skill.
+- Both installers also write `one-for-all.zip` to `~/Downloads` and print where to upload it, so one install covers the Claude desktop app's Code tab and, after one upload in Settings, its chat on every device. When the full install is present, the uploaded copy that the Claude app syncs into Claude Code uses it instead of unpacking a second copy; without it, the synced copy offers `install.sh` once.
 
 ## [3.0.2] - 2026-12-10
 

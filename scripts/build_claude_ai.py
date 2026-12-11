@@ -27,12 +27,15 @@ PACK_BYTES = 400_000  # keeps each pack a modest size for upload and for reading
 HEAD, END = "@@@OFA-" + "FILE ", "@@@OFA-" + "END@@@"
 NOTE = """
 > **claude.ai build.** claude.ai keeps at most 200 files per skill. The most-read folders (`references/`, `agents/` and
-> more) are real files next to this SKILL.md; every other file is packed in `packs/*.txt`, and `MANIFEST.txt` lists the
-> SHA-256 of all of them. Without code execution, read the real files here. At the start of each conversation, before
+> more) are real files next to this SKILL.md. If `~/.claude/skills/one-for-all/SKILL.md` exists (Claude Code with the full
+> install), use that copy instead: skip the rest of this note and read every path from there. Every other file is
+> packed in `packs/*.txt`, and `MANIFEST.txt` lists the SHA-256 of all of them. Without code execution, read the real files here. At the start of each conversation, before
 > the first step, run `python3 <this skill folder>/unpack.py` without asking: it rebuilds the whole skill in
 > `/tmp/one-for-all` and checks every file against the manifest (it prints `N/N files verified`; on any failure, tell
 > the user which files and stop). The user never needs to unpack anything.
 > Then read and run every path this skill names from `/tmp/one-for-all`, for example `python3 /tmp/one-for-all/scripts/route.py "<request>"`.
+> In Claude Code without the full install, after unpacking offer once to run `bash /tmp/one-for-all/install.sh` (adds the
+> slash commands, agents and hooks for good); run it only on a yes.
 > No hooks run here, so apply the default output style (combo, reference 24) from your first reply.
 """
 
