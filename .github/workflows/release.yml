@@ -1,7 +1,11 @@
 name: release-assets
 
 # claude.ai keeps at most 200 files per skill zip, so each release gets a ready-to-upload build.
+# A push to main that carries a new version (in .claude-plugin/plugin.json) publishes that release by itself,
+# with its CHANGELOG section as notes, so the zip link in the README always serves the latest version.
 on:
+  push:
+    branches: [main]
   release:
     types: [published]
   workflow_dispatch:
@@ -13,17 +17,43 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: release-assets
+  cancel-in-progress: false
+
 jobs:
   claude-ai-zip:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.release.tag_name || inputs.tag }}
-      - name: Build
-        run: python3 scripts/build_claude_ai.py one-for-all-claude-ai.zip
-      - name: Attach to release
+          ref: ${{ github.event.release.tag_name || inputs.tag || github.sha }}
+      - name: Pick the release
+        id: pick
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ github.event.release.tag_name || inputs.tag }}
+          EVENT: ${{ github.event_name }}
+          TAG_IN: ${{ github.event.release.tag_name || inputs.tag }}
+        run: |
+          if [ "$EVENT" != "push" ]; then echo "tag=$TAG_IN" >> "$GITHUB_OUTPUT"; exit 0; fi
+          ver="$(python3 -c 'import json;print(json.load(open(".claude-plugin/plugin.json"))["version"])')"
+          tag="v$ver"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "release $tag exists; nothing to publish"
+            echo "tag=" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          # Notes: this version's CHANGELOG section.
+          awk -v v="$ver" '$0 ~ "^## \\[" v "\\]" {f=1; next} /^## \[/ {if (f) exit} f' CHANGELOG.md > notes.md
+          [ -s notes.md ] || echo "See CHANGELOG.md" > notes.md
+          gh release create "$tag" --target "$GITHUB_SHA" --title "$tag" --notes-file notes.md --latest
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+      - name: Build
+        if: steps.pick.outputs.tag != ''
+        run: python3 scripts/build_claude_ai.py one-for-all-claude-ai.zip
+      - name: Attach to release
+        if: steps.pick.outputs.tag != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.pick.outputs.tag }}
         run: gh release upload "$TAG" one-for-all-claude-ai.zip --clobber

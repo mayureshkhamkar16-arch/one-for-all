@@ -13,8 +13,10 @@ one-for-all (OFA) एक ही skill है जो आपके प्रोज
 ## इंस्टॉल (एक लाइन)
 
 ```text
-install this skill with everything (commands, agents, hooks): https://github.com/mayureshkhamkar16-arch/one-for-all
+install this skill https://github.com/mayureshkhamkar16-arch/one-for-all
 ```
+
+इसे Claude में एक बार सेव करें (Settings, Capabilities, Skills), फिर यह हर चैट में और उसी अकाउंट वाले Claude Code में चलती है। इंस्टॉलर `one-for-all.zip` आपके Downloads फ़ोल्डर में छोड़ देता है। कोई भी कमांड ऐसे चलाएँ: `/one-for-all go <task>`। यही फ़ाइल ChatGPT और Gemini में भी चलती है: Skills पेज पर एक बार अपलोड करें (Create, Upload)।
 
 ```
 /plugin marketplace add mayureshkhamkar16-arch/one-for-all

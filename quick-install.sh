@@ -34,6 +34,13 @@ fi
 
 # Old copies go outside every skills folder; a backup inside one loads as a second skill with the same name.
 BACKUP="$HOME/.ofa-backup"
+count_files() { find "$1" -type f -not -path '*/.git/*' | wc -l | tr -d ' '; }
+WANT="$(count_files "$SRC")"
+# Every copy is checked file for file against the source; a short copy stops the install loudly.
+check_copy() {
+  got="$(count_files "$1")"
+  if [ "$got" != "$WANT" ]; then echo "error: $1 has $got of $WANT files; rerun the installer" >&2; exit 1; fi
+}
 put_skill() {
   # A checkout cloned straight into this skills folder is already installed; never move or strip it.
   if [ -d "$1/one-for-all" ] && [ "$(cd "$1/one-for-all" && pwd -P)" = "$(cd "$SRC" && pwd -P)" ]; then return 0; fi
@@ -45,6 +52,7 @@ put_skill() {
   mkdir -p "$1"
   cp -R "$SRC" "$1/one-for-all"
   rm -rf "$1/one-for-all/.git"
+  check_copy "$1/one-for-all"
 }
 
 echo "[3/4] Preparing .claude folders..."
@@ -89,6 +97,11 @@ if command -v python3 >/dev/null 2>&1; then
   if [ "${OFA_NO_COMPANIONS:-0}" != "1" ]; then
     python3 "$DEST/skills/one-for-all/scripts/companions.py" install || true
   fi
+  # Chat app skills (Claude, ChatGPT, Gemini) can only be added by upload, so leave the ready file where the user looks.
+  CHAT_DIR="$HOME/Downloads"; [ -d "$CHAT_DIR" ] || CHAT_DIR="$HOME"
+  if python3 "$DEST/skills/one-for-all/scripts/build_claude_ai.py" "$CHAT_DIR/one-for-all.zip" >/dev/null; then
+    CHAT="upload $CHAT_DIR/one-for-all.zip once in Claude (Settings, Capabilities, Skills), ChatGPT or Gemini (Skills, Create, Upload); covers every chat on that account"
+  fi
 fi
 
 echo ""
@@ -96,10 +109,11 @@ echo "================================================"
 echo "  Install done"
 echo "================================================"
 echo ""
-echo "  Skill:    $DEST/skills/one-for-all"
+echo "  Skill:    $DEST/skills/one-for-all ($WANT files, all checked)"
 echo "  Commands: $DEST/commands  (/ofa-plan, /ofa-build, ...)"
 echo "  Agents:   $DEST/agents"
 echo "  Hooks:    $HOOKS"
+echo "  Chat apps: ${CHAT:-run python3 $DEST/skills/one-for-all/scripts/build_claude_ai.py, then upload the zip once in Claude (Settings, Capabilities, Skills), ChatGPT or Gemini (Skills, Create, Upload)}"
 echo "  Also in: ${OTHERS:- (no other AI tool found; rerun after installing one)}"
 echo ""
 echo "  Next: restart your AI tool, then try /ofa-go build me a landing page"

@@ -4,6 +4,7 @@ import shutil
 import subprocess
 import tempfile
 import unittest
+import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent.parent
@@ -18,7 +19,7 @@ class QuickInstallTests(unittest.TestCase):
 
     def test_installs_for_every_tool_found(self):
         with tempfile.TemporaryDirectory() as h:
-            for d in (".codex", ".gemini", ".cursor", ".copilot", ".config/opencode", ".claude/skills/one-for-all.bak"):
+            for d in ("Downloads", ".codex", ".gemini", ".cursor", ".copilot", ".config/opencode", ".claude/skills/one-for-all.bak"):
                 Path(h, d).mkdir(parents=True)
             Path(h, ".claude/skills/one-for-all").mkdir()
             Path(h, ".claude/skills/one-for-all/SKILL.md").write_text("old\n")
@@ -34,6 +35,13 @@ class QuickInstallTests(unittest.TestCase):
             self.assertTrue(Path(h, ".ofa-backup/claude/one-for-all.bak").is_dir())
             self.assertTrue(Path(h, ".claude/commands/ofa-speed.md").is_file())
             self.assertIn("Codex/Gemini-CLI Cursor Copilot OpenCode", r.stdout)
+            # The Claude app chat gets the same skill from one upload of the zip the installer leaves behind.
+            chat = Path(h, "Downloads/one-for-all.zip")
+            self.assertTrue(chat.is_file(), r.stdout)
+            self.assertIn(f"upload {chat}", r.stdout)
+            with zipfile.ZipFile(chat) as z:
+                self.assertLessEqual(len(z.namelist()), 200)
+                self.assertIn("one-for-all/MANIFEST.txt", z.namelist())
             self.assertEqual(self.run_install(h).returncode, 0)
 
     def test_claude_only_machine_gets_no_other_folders(self):
@@ -44,6 +52,7 @@ class QuickInstallTests(unittest.TestCase):
             for d in (".agents", ".cursor", ".copilot", ".config"):
                 self.assertFalse(Path(h, d).exists(), d)
             self.assertIn("no other AI tool found", r.stdout)
+            self.assertTrue(Path(h, "one-for-all.zip").is_file())  # no Downloads folder: the zip goes to home
 
     def test_clone_install_sh_is_as_complete_as_one_line(self):
         # An AI that clones the repo and runs ./install.sh (even as root) must get everything, not only the skill.

@@ -4,6 +4,26 @@ All notable changes to one-for-all are documented in this file.
 
 This project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.0.3] - 2026-12-11
+
+### Changed
+- The line to paste into any AI is now just `install this skill <link>`. The README note tells AI agents that the skill, commands, agents and hooks are one unit and, in Claude Code, to use its own plugin installer.
+- The claude.ai zip ships `references/` and `agents/` as real files (183 of them) and only the rest in 5 packs, so claude.ai shows a normal skill instead of a list of text files, and those files work even without code execution. The build stays 8 files under the 200 limit.
+
+### Fixed
+- The claude.ai zip left out 25 files (`.github/`, `docs/`, `cli/`, `.claude/`, `package.json`), so it rebuilt 604 of the repository's 629 files. It now packs every tracked file, ships a SHA-256 `MANIFEST.txt`, and `unpack.py` checks every rebuilt file against it, printing `N/N files verified` or naming each missing or changed file and exiting 1. The skill runs the unpack by itself at the start of each conversation; the text packs exist only because claude.ai allows 200 files per skill.
+- The installers count the files of every copy they make and stop with an error if any copy is short, and print the verified count.
+
+### Added
+- Releases publish themselves: a push to main with a new version in `.claude-plugin/plugin.json` creates that GitHub release with its CHANGELOG notes and attaches the claude.ai zip, so the README zip link always serves the latest version.
+- Chat AIs with code execution that are given the link rebuild and verify the skill, then hand the user the zip to save as a skill.
+- `/one-for-all <verb> <task>` runs any `/ofa-<verb>` command straight from the skill, so commands work in claude.ai chat and in a synced skill before the full install.
+- The same zip uploads as a skill in ChatGPT (Skills under Plugins) and Gemini (Skills page), so one upload per account covers every chat there too; README, INSTALL and the installers say where.
+- The npx installer (`install.py`) also leaves `one-for-all.zip`, so every install path gives the Claude app chat upload.
+- Without code execution, Claude reads any packed file as plain text right after its `@@@OFA-FILE <path> utf-8@@@` line, so commands and every other file work there too.
+- The synced claude.ai copy also reuses a plugin install, and neither it nor SKILL.md offers `install.sh` in a cloud session, whose machine is thrown away.
+- All installers also write `one-for-all.zip` to `~/Downloads` and print where to upload it, so one install covers the Claude desktop app's Code tab and, after one upload in Settings, its chat on every device. When the full install is present, the uploaded copy that the Claude app syncs into Claude Code uses it instead of unpacking a second copy; without it, the synced copy offers `install.sh` once.
+
 ## [3.0.2] - 2026-12-10
 
 ### Added

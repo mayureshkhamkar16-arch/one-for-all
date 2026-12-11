@@ -92,6 +92,10 @@ def main(argv):
         steps.append(("hooks (opt out with --no-hooks)", ["install_hooks.py", *project]))
     if "--no-companions" not in argv and os.environ.get("OFA_NO_COMPANIONS") != "1":
         steps.append(("companion skills (opt out with --no-companions)", ["companions.py", "install"]))
+    if not project:
+        # Chat app skills (Claude, ChatGPT, Gemini) can only be added by upload, so leave the ready file where the user looks.
+        chat_dir = Path.home() / "Downloads" if (Path.home() / "Downloads").is_dir() else Path.home()
+        steps.append(("chat app skill zip (Claude, ChatGPT, Gemini)", ["build_claude_ai.py", str(chat_dir / "one-for-all.zip")]))
     for label, (script, *args) in steps:
         print(f"installing {label}", flush=True)
         try:
