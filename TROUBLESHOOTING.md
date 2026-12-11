@@ -1,0 +1,43 @@
+# Troubleshooting
+
+Start here: `python3 ~/.claude/skills/one-for-all/scripts/doctor.py` checks the install and names the fix. `python3 ~/.claude/skills/one-for-all/scripts/ofa_manage.py list` shows every installed piece and any file that is missing or changed.
+
+## Install
+
+| Symptom | Cause | Fix |
+|---|---|---|
+| `curl: command not found` or a proxy error | no curl, or a network that blocks raw.githubusercontent.com | download the repository zip from GitHub, unzip it, run `bash install.sh` (Mac, Linux) or `.\install.ps1` (Windows) inside it |
+| Windows refuses to run the script | PowerShell execution policy | run `powershell -ExecutionPolicy Bypass -File .\install.ps1` once |
+| "python3 not found" in the summary | Python is not installed or not on PATH | install Python 3.8 or newer, then rerun the installer; the skill files are already in place, only hooks, the chat zip and the manage record need Python |
+| Some files changed after an update or an edit | local edits or a partial copy | `ofa_manage.py repair` restores missing files; `repair --force` also restores changed ones; add `--dry-run` to preview |
+| You want fewer agents in the agent menu | the full roster is installed | `ofa_manage.py profile core` keeps 22 everyday agents; `profile full` brings all back; the skill still runs any agent from its spec |
+| Remove everything | | `ofa_manage.py uninstall --dry-run`, then `uninstall`; files move to `~/.ofa-backup/uninstall-<time>/`, only OFA hook entries leave settings.json |
+
+## Claude Code
+
+| Symptom | Cause | Fix |
+|---|---|---|
+| `/ofa-...` commands do not appear | the session started before the install | start a new session; check `ls ~/.claude/commands/ofa-*` |
+| Hooks do not run | hooks are not in settings, or turned off | `python3 ~/.claude/skills/one-for-all/scripts/install_hooks.py`; check that `OFA_HOOK_PROFILE` is not `off`; open `/hooks` in Claude Code to see them |
+| One hook is unwanted | | `OFA_DISABLED_HOOKS=speed,compact` turns off those ids only (ids in `hooks/README.md`) |
+| Session start text feels long | style and lessons text | lower `OFA_SESSION_CONTEXT_MAX` (style) and `OFA_LESSONS_CHARS` (lessons) |
+| Cloud session (claude.ai/code) has no skill | cloud sessions load skills from your claude.ai account | upload the chat zip once in claude.ai (Settings, Capabilities, Skills); do not run install scripts in a cloud session |
+
+## Chat apps (Claude, ChatGPT, Gemini)
+
+| Symptom | Cause | Fix |
+|---|---|---|
+| Upload rejected: too many files | the plain repository zip has more than 200 files | upload `one-for-all.zip` from your Downloads folder (left by the installer) or `one-for-all-claude-ai.zip` from the latest GitHub release; it holds every file in 192 |
+| ChatGPT has no Skills option | ChatGPT Skills are offered on Business, Enterprise and Edu plans | on other plans, add `SKILL.md` as the instructions of a Project and attach the reference files the task needs |
+| The chat cannot run code | code execution is off in that app | the skill still works: packed files are plain text after the line `@@@OFA-FILE <path> utf-8@@@`, and the model reads them directly |
+
+## Features
+
+| Symptom | Fix |
+|---|---|
+| A learned lesson is wrong | `/ofa-lessons` then `forget <id>`; `add "<rule>"` stores the right one |
+| A stage will not close: "open blocker" | `python3 scripts/agent_bus.py board` shows it; fix the cause, then `resolve --from <agent> <id>` |
+| The agent scan flags something you trust | read the line it names; fix the cause rather than silencing it; quoted examples in prose are already ignored |
+| A gate fails after three fix attempts | OFA stops and asks one question with options (SKILL.md "When something fails"); pick one or say stop |
+
+Still stuck: open an issue with the `doctor.py` output (it never prints secrets) at https://github.com/mayureshkhamkar16-arch/one-for-all/issues.

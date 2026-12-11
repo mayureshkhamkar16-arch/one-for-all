@@ -1,0 +1,9 @@
+{
+  "_why": "Claude Code and Codex read the description of every installed agent in every session. The core profile installs the agents most tasks need; the skill still runs any other agent from its spec file in agents/, so no feature is lost.",
+  "core": [
+    "security-master", "qa-perf-a11y-master", "slop-guard", "backend-data-master", "design-master", "devops-master",
+    "docs-master", "build-error-resolver", "debug-loop", "tdd-loop", "two-pass-review", "plan-generator", "plan-critic",
+    "spec-writer", "git-workflow", "speed-engineer", "dsa-coach", "seo-playbook", "legal-compliance", "mobile-master",
+    "ai-engineering-master", "ecommerce-master"
+  ]
+}

@@ -96,6 +96,10 @@ def main(argv):
         # Chat app skills (Claude, ChatGPT, Gemini) can only be added by upload, so leave the ready file where the user looks.
         chat_dir = Path.home() / "Downloads" if (Path.home() / "Downloads").is_dir() else Path.home()
         steps.append(("chat app skill zip (Claude, ChatGPT, Gemini)", ["build_claude_ai.py", str(chat_dir / "one-for-all.zip")]))
+    if not project:
+        if os.environ.get("OFA_AGENTS") == "core":
+            steps.append(("core agent profile (OFA_AGENTS=core)", ["ofa_manage.py", "profile", "core"]))
+        steps.append(("install record for list, repair and uninstall", ["ofa_manage.py", "record"]))
     for label, (script, *args) in steps:
         print(f"installing {label}", flush=True)
         try:

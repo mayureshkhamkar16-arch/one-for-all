@@ -95,7 +95,7 @@ When 2+ solid options exist: list 3-5 criteria that matter here (risk, effort, p
 8. Email-only form handling -> save to DB first.
 9. Rewriting whole files for small edits; leaving demo code; placeholder content -> minimal diffs, real content.
 10. Over-explaining to a senior; adding unrequested features -> answer, deliver, stop.
-11. Assuming Western color/payment/address conventions for India/Gulf users -> check market.
+11. Assuming one market's color, payment, address or name conventions hold everywhere -> check the market (references/20).
 12. Stale facts (thresholds, policies, versions) from memory -> search.
 13. Forgetting 404/redirects/sitemap/robots at migration -> run the SEO gate.
 14. Marking done without running it -> gates G1-G12.

@@ -69,14 +69,14 @@ Loaded on demand. `scripts/route.py` names the rows a task needs; read only thos
 | AWS, GCP, Azure, cloud cost | domains/cloud-finops.md, `cloud-finops-master` |
 | firmware, PCB, electronics | domains/hardware-firmware.md, `hardware-master` |
 | growth, CRO, email, localization | domains/growth-lifecycle-i18n.md, `growth-master` |
-| payments and tax outside India, EU, US | domains/payments-tax-global.md |
+| payments and tax by country, worldwide | domains/payments-tax-global.md |
 | mistake ledger, master brain | references/22-master-brain.md, knowledge/mistakes/, `scripts/mistakes.py` |
 | data structures, algorithms, Big-O, complexity, user-scale sizing | references/23-dsa.md, `dsa-coach`, knowledge/mistakes/dsa.md, `/ofa-dsa` |
 | how the reply reads, ADHD mode, caveman, ponytail, impeccable | references/24-output-styles.md, `/ofa-adhd`, `/ofa-caveman`, `/ofa-impeccable` |
 | architecture diagram, codebase onboarding, "where is X" | `archify`, `understand-anything`, `/ofa-map`, output under `.ofa/maps/` |
 | UI animation, dialog, toast, drawer, page transition, reduced motion | references/domains/animation-emil.md |
 | premium design, hero, landing, anti-slop, signature moment | references/domains/impeccable-design.md, references/05-design-direction-anti-slop.md |
-| legal and compliance outside India (EU, UK, US states, LatAm, APAC, Gulf, Africa) | references/legal/other-regions.md, sector packs under `references/legal/`, `legal-compliance` |
+| legal and compliance by region (EU, UK, US states, Canada, LatAm, APAC, Gulf, Africa; India has its own pack) | references/legal/other-regions.md, sector packs under `references/legal/`, `legal-compliance` |
 | one pipeline idea to ship, non-coders, voice or broken prompts in any language | references/60-pipeline-and-hackathon.md, `scripts/pipeline.py`, `/ofa-go` |
 | hackathon, 24 or 48 hour build, demo day | references/60-pipeline-and-hackathon.md, `/ofa-hack` |
 | slow code, make it faster, profile, hot path, N+1, latency; prove the rewrite behaves the same | references/65-speed-engine.md, `speed-engineer`, `scripts/speed.py`, `/ofa-speed` |
@@ -109,6 +109,12 @@ Loaded on demand. `scripts/route.py` names the rows a task needs; read only thos
 | which specialist, flow, contracts | references/13, 14, 15 and `scripts/route.py` |
 | missing capability | references/10-registry-and-gap-fill.md |
 | ledger, learning, templates | references/08, templates/ |
+| scan the AI setup itself: CLAUDE.md, AGENTS.md, skills, agents, hooks, MCP servers, permissions, plain-text secrets | `scripts/agent_scan.py`, `/ofa-agent-scan` |
+| installed files: list, repair, uninstall with backup, core or full agent profile, which command fits a task | `scripts/ofa_manage.py`, `/ofa-manage` |
+| remember my corrections across sessions, ranked recall | `scripts/session_learn.py`, `/ofa-lessons`, SessionStart and Stop hooks |
+| agents talk to each other: ask, answer, hand off, block, decide | `scripts/agent_bus.py`, `/ofa-bus`, references/14 OF-10 |
+| triage GitHub issues, reproduce reported bugs | `/ofa-issue`, `scripts/integrations/github.py`, `tdd-loop` |
+| idiomatic review per language | `language-reviewer`, `rules/<lang>.md`, `scripts/rules_pick.py` |
 
 ## Slash commands (optional, install once)
 
@@ -131,6 +137,11 @@ Install with `python3 scripts/install_commands.py` (user-level) or add `--projec
 - `/ofa-swarm [url]` - 200-persona test swarm, report, auto-fix S1/S2 (reference 57)
 - `/ofa-speed [command|path]` - profile, record the original, rewrite, gate on identical answers plus a measured speed-up (reference 65)
 - `/ofa-brain [sync|ask|note|prefer]` - project brain (reference 58)
+- `/ofa-agent-scan [path]` - scan the agent setup for secrets, injected instructions, open permissions, risky hooks and unpinned MCP servers
+- `/ofa-manage [list|repair|profile|consult|uninstall]` - manage the installed suite
+- `/ofa-lessons [list|add|promote|forget]` - lessons learned from your corrections, recalled at session start
+- `/ofa-bus [board|inbox|ask|reply|post|resolve]` - the team channel agents use to talk to each other
+- `/ofa-issue [numbers|label]` - triage GitHub issues: verdict, evidence, failing test for bugs, draft reply; posts only on a yes
 - `/ofa-slop [path]` - deterministic slop and duplicate-code scan, fixed by slop-guard (reference 59)
 - `/ofa-seo-gap <yours> <competitors>` - keyword and competitor gap
 - `/ofa-update` - self-update check and verified patch loop (reference 61)

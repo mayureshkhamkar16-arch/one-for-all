@@ -56,7 +56,7 @@ Hero patterns: Statement (type only) · Product stage (3D/mockup) · Video loop 
 ## 6. E-commerce premium + usable (typical D2C stores)
 - Product listing: fast filters (variant/weight/price), sticky filter bar on mobile, clear price per unit (₹/kg), badges only when true (organic, new), quick-add with feedback.
 - Product page: gallery with zoom + video, variant selector with price update, origin/batch/farmer story (Caregiver/Explorer), certifications (FSSAI no., lab report downloads), delivery date by pincode, reviews with verified-buyer tag, sticky add-to-cart on mobile.
-- Cart/checkout: guest checkout, address autofill by pincode, UPI first on mobile, COD with verification, clear total with GST/shipping before payment, trust cues near pay button, no surprise fields; error-tolerant; progress indicator. Peak moment = confirmation (animated, WhatsApp/email, tracking link).
+- Cart/checkout: guest checkout, address autofill by postal code, the market's leading local method first on mobile (for example UPI in India, Pix in Brazil, iDEAL in the Netherlands, wallets in the US), COD with verification where it is common, clear total with tax (VAT, GST, sales tax) and shipping before payment, trust cues near pay button, no surprise fields; error-tolerant; progress indicator. Peak moment = confirmation (animated, WhatsApp/email, tracking link).
 - Motion in stores: restraint on cart/checkout (utility), expressiveness on landing/story pages.
 
 ## 7. Signature-moment idea bank (brand-tied; invent new ones, log them)

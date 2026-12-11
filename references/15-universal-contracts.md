@@ -58,8 +58,8 @@ Trigger: any statement about a **version, API, flag, browser support, law/rule/d
 | Package/framework versions & breaking changes | 60 days | `npm view <pkg> version`, official release notes/changelog |
 | Browser support / CSS-JS features | 90 days | MDN browser-compat-data, caniuse, web.dev baseline |
 | Standards (WCAG, ARIA, CWV thresholds) | 180 days | w3.org, web.dev |
-| Indian law/rules (DPDP, IT Rules, GST, FSSAI, Legal Metrology, CERT-In) | 90 days | gazette/ministry/CBIC/FSSAI pages |
-| Gateway/platform pricing & limits (Razorpay, Vercel, Hostinger, Cloudflare) | 30 days | official pricing/docs |
+| National laws and rules of each market served (GDPR guidance, CCPA regulations, DPDP, consumer and tax rules) | 90 days | official gazette, regulator and ministry pages |
+| Gateway/platform pricing & limits (Stripe, Razorpay, Vercel, Cloudflare, hosting providers) | 30 days | official pricing/docs |
 | SEO/AI-search guidance & trends | 30 days | Google Search Central, official blogs; label opinion as REPORTED |
 Procedure: (1) mark the claim; (2) fetch the **primary** source (WebSearch/WebFetch; `deep-research` for hard questions); (3) if the source differs from the skill: use the source for this task, tag `VERIFIED <date> <url>`, and add an entry to the ledger "SKILL-PATCH: <skill>/<file>: <old> → <new>"; (4) at end of task, propose the patch to the user (installed skills are read-only; use the skill-proposal flow) - never silently edit installed files; (5) if unverifiable, tag `UNVERIFIED`/`REPORTED` and give the exact check command. `scripts/freshness_scan.py` lists every `as_of` date older than the limit across installed skills - run it at the start of long projects and monthly.
 

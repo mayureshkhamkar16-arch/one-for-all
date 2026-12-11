@@ -41,8 +41,8 @@ iwr -useb https://raw.githubusercontent.com/mayureshkhamkar16-arch/one-for-all/m
 
 | 内容 | 数量 |
 |---|---:|
-| 专家智能体 | 83 |
-| 斜杠命令 | 77 |
+| 专家智能体 | 84 |
+| 斜杠命令 | 82 |
 | 参考资料包 (只在需要时加载) | 89 |
 | 专家评审团 | 9 |
 | 发布关卡 | 14 |

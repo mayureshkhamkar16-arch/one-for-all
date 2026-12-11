@@ -41,8 +41,8 @@ O estilo de saída (ADHD + ponytail + caveman) liga no início de cada sessão, 
 
 | O quê | Quantidade |
 |---|---:|
-| Agentes especialistas | 83 |
-| Comandos slash | 77 |
+| Agentes especialistas | 84 |
+| Comandos slash | 82 |
 | Pacotes de referência (carregados só quando necessário) | 89 |
 | Júris de especialistas | 9 |
 | Portões de lançamento | 14 |

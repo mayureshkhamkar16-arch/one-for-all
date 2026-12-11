@@ -5,7 +5,7 @@ Not a lawyer, not legal advice. This file turns legal knowledge into engineering
 ## 1. Jurisdiction resolution (do this first)
 1. Market: take it from the request, locale, currency, hosting region, company address, or ask once. If unknown, assume global baseline and say so.
 2. Applicable regimes = where the business is established + where users and customers are + where data is stored + sector rules (food, health, finance, kids, gambling, AI).
-3. Load packs: `legal/india.md` (IN), `legal/other-regions.md` (EU, UK, US, Gulf, others). A region without a pack gets the global baseline below plus a primary-source search; list it under "needs counsel or local research".
+3. Load packs: `legal/other-regions.md` (EU, UK, US, Canada, LatAm, APAC, Gulf, Africa), `legal/india.md` (IN). A region without a pack gets the global baseline below plus a primary-source search; list it under "needs counsel or local research".
 
 ## 2. Advice format (every legal item)
 `[Risk High|Med|Low] Topic` then four short lines:

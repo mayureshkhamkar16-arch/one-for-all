@@ -22,7 +22,7 @@ Do not edit these casually; improve them through the learning loop (08) with dat
 | security-master | threat model, OWASP 2025, rate limiting, headers/CSP, secrets, incident response | domains/security.md |
 | legal-compliance | DPDP, IT/CERT-In, consumer rules, dark patterns, Legal Metrology, FSSAI, GST, export | 09 |
 | backend-data-master | APIs, Postgres/MySQL, migrations, queues, caching, observability | domains/backend-architecture.md, domains/database.md |
-| ecommerce-master | catalogue, cart, checkout, Razorpay/COD/UPI, inventory, orders | domains/ecommerce.md |
+| ecommerce-master | catalogue, cart, checkout, payments for any market (Stripe, Adyen, PayPal, Razorpay, local methods, COD), inventory, orders | domains/ecommerce.md |
 | design-master | UX/UI, tokens, components, responsive system | domains/design.md |
 | devops-master | CI/CD, hosting, DNS/TLS/WAF, rollback, backups | domains/devops-deployment.md |
 | qa-perf-a11y-master | tests, WCAG 2.2, CWV, load, device matrix, release QA | 01c, 01d |

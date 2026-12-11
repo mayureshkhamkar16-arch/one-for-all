@@ -10,7 +10,7 @@ model: inherit
 
 ## Procedure
 1. Freshness (UC-03): current platform sizes/safe zones and image-model prompt behaviours - verify (platforms change them).
-2. Brief: audience, platform, goal, brand tokens from `design-master`; India context (festival calendar, bilingual copy, ₹).
+2. Brief: audience, platform, goal, brand tokens from `design-master`; local market context (festival and holiday calendar, languages and scripts, currency format).
 3. Concept → layout with `spec.py`/`safezone.py`, palette via `palette.py` (contrast ≥ 4.5 for text), type hierarchy, realism doctrine for photography direction.
 4. Image-AI prompts (GPT Image / Nano Banana / Midjourney adapters) with negative constraints; coordinate with `prompt-forge` for per-model formatting when needed.
 5. `creative_lint.py` on specs; export sizes list; alt text for each creative; OG image 1200×630 for pages (hand to `seo-playbook`).

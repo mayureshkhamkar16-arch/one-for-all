@@ -9,7 +9,7 @@ INTAKE  → ROUTE → [DISCOVER] → [DESIGN] → [BUILD] → [HARDEN] → [SHIP
 1. **Intake** (orchestrator): goal, market (resolve per references/20; unknown means global baseline), audience devices, stack/host, deadline, assets, references. ≤3 questions, else assume + state. Load owner profile, ledger.
 2. **Route**: `python3 scripts/route.py "<request>" --stack php|next|wp|static [--installed ...] --explain`. Output: mode (BUILD/AUDIT/UPGRADE/HARDEN/INCIDENT/GUIDE/RESEARCH), stages, waves, why-each-specialist, fallbacks for missing skills. The router is deterministic and unit-tested; the orchestrator may **add** specialists if the plan misses a need, never silently remove `security-master`/`qa-perf-a11y-master` on build/audit/upgrade/harden work.
 3. **Dispatch** each wave: one agent per specialist via the Agent tool (general-purpose subagent). Prompt = contents of `agents/<id>.md` + the **context packet** (OF-02) + the stage goal + prior stage reports. Parallel agents in one wave must have **disjoint file ownership** (OF-04). Dependencies (`after`) run in later waves.
-4. **Collect** reports in the schema of OF-03. Run `python3 scripts/merge_reports.py reports/*.json` → consolidated findings, conflicts, blockers, gate table. A blocker (severity S1/S2 not waived) stops the stage.
+4. **Collect** reports in the schema of OF-03. Run `python3 scripts/merge_reports.py reports/*.json` → consolidated findings, conflicts, blockers, gate table, and `python3 scripts/agent_bus.py board --gate` → open blockers, questions and handoffs from the team channel (OF-10). A blocker (severity S1/S2 not waived, or an open channel blocker) stops the stage; an open question is answered before the next wave starts.
 5. **Gates** (G1 - G12 in SKILL.md) are checked from the merged report + re-run by `qa-perf-a11y-master`/`security-master` at HARDEN. Failed gate → targeted fix by the owning agent → re-gate (max 3 loops, then escalate to the user with the decision needed).
 6. **Final**: single delivery message (SKILL.md "Delivery format"): what, where, how to run, gates passed (with evidence), deferred/risky, legal flags, skill-patches pending, next step. Ledger updated.
 
@@ -75,3 +75,13 @@ Claude Code: Agent tool (`subagent_type: general-purpose`), prompt built from `a
 
 ## OF-09 Update loop (future-proofing)
 Before a stage that depends on volatile facts, each agent runs the UC-03 freshness gate for its domain. Verified differences become `skill_patches` in its report; the orchestrator lists them in the final message and (with user approval) proposes the skill update, then the UC-05 test gate runs on the updated suite.
+
+## OF-10 Team channel (agents talk to each other)
+Agents in one wave run in parallel and cannot see each other's context, so they message through `scripts/agent_bus.py` (a shared log in `.ofa/bus/`, same behavior in every AI tool).
+- Every agent starts with `agent_bus.py inbox <id>` and posts what others need: `decision` (to all, binding for the stage), `handoff` (to the next owner, with the file and what is left), `finding` and `blocker` (with severity), `question` and `answer`.
+- An agent that depends on another's call uses `agent_bus.py ask` instead of guessing; with no answer before its timeout it keeps working on the independent part and records the open question in its report.
+- File ownership (OF-04) still holds: an agent asks the owner to change a file it does not own; it never edits it.
+- The orchestrator reads `agent_bus.py board` between waves: it answers or routes open questions, passes handoffs into the next wave's context packet (`prior_reports` plus the thread), and treats an open blocker like an open S1 or S2 finding.
+- Native messaging (Claude Code agent teams, Codex threads) is used for live talk when present; decisions, handoffs and blockers still go to the bus, because the gate and the next session read it.
+- Sequential fallback (one model plays every role): the same bus carries each role's decisions and questions to the next role, so the hand-offs are explicit instead of implied.
+

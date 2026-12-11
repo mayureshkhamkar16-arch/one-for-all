@@ -32,7 +32,7 @@ For most briefs, run `/ofa-design-3` first - generate three radically different 
 Write the chosen concept to production markup. Respect the responsive system (UC-01): mobile-first, container queries, fluid type, safe-area, `dvh/svh`, hover under `@media (hover:hover)`, ultrawide/TV max-widths.
 
 ### Step 7 - Technical freshness
-Tailwind/shadcn/React versions and CSS feature support (container queries, `:has()`, view transitions, `dvh`) via MDN/caniuse/Baseline before using them. India context when relevant: mobile-first, mid-range Android, Hindi/Marathi typography, ₹ formatting.
+Tailwind/shadcn/React versions and CSS feature support (container queries, `:has()`, view transitions, `dvh`) via MDN/caniuse/Baseline before using them. Local market context when relevant: device mix and networks, script and typography (for example Devanagari, Arabic right-to-left, CJK line breaking), currency and number formatting via `Intl`.
 
 ### Step 8 - Design-critic (mandatory)
 Call `design-critic` on the draft. Apply revision orders if verdict is `revise` or `reject`. Max 3 rounds. The critic scores on 10 axes; minimum 75/100 to pass.

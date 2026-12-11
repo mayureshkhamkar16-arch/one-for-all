@@ -4,6 +4,26 @@ All notable changes to one-for-all are documented in this file.
 
 This project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.1.0] - 2026-12-11
+
+### Added
+- Agents talk to each other: `scripts/agent_bus.py` is a team channel every specialist can use in any AI tool (ask and wait for an answer, reply, hand off, post findings and decisions, raise a blocker). Ids stay unique under parallel writers, `board --gate` stops a stage while a blocker is open, and every exported agent carries the channel rules. `/ofa-bus`, references/14 OF-10, a SessionStart line when the channel has open items.
+- Learning across sessions: `scripts/session_learn.py` keeps the corrections you state in a session as lessons with a confidence score that grows each time you repeat them in another session. Only trusted lessons load at session start, ranked by project and stack, inside a 1200-character budget. Secrets are never stored; untrusted lessons expire after 90 days. `/ofa-lessons` lists, adds, trusts and forgets them.
+- Setup security scanner: `scripts/agent_scan.py` checks CLAUDE.md, AGENTS.md, GEMINI.md, rules, skills, agents, commands, hooks, settings, MCP configs and Codex config for plain-text secrets, prompt injection, hidden text, open permissions, risky hook commands and unpinned or plain-http MCP servers, with severities S1 to S4. Runs in CI on every push. `/ofa-agent-scan`, `docs/security-guide.md`.
+- Install care: `scripts/ofa_manage.py` lists every installed piece with changed or missing files, repairs them, uninstalls with a full backup, switches between the full and a 22-agent core profile, and suggests the commands that fit a task. Every installer records the install; `OFA_AGENTS=core` installs the core profile. `/ofa-manage`.
+- Hook controls: `OFA_DISABLED_HOOKS` turns off single hooks by id, `OFA_SESSION_CONTEXT_MAX` caps the style text added at session start.
+- Gemini CLI commands: when `~/.gemini` exists, every installer also writes each `/ofa-*` command in the TOML format Gemini CLI reads.
+- `language-reviewer` agent: reviews changed code as a senior native of its language, loading only the matching rules packs; routed for idiomatic and per-language review requests.
+- `/ofa-issue`: GitHub issue triage with a verdict, evidence and a draft reply per issue; nothing is posted without a yes.
+- Releases list their evidence (tests, suite checks, setup scan, chat zip file count and unpack check) for the exact commit, and publish to npm as `one-for-all-suite` when the `NPM_TOKEN` secret is set. The npm package now carries every file the installers need.
+- `TROUBLESHOOTING.md` and `docs/self-hosted-models.md`.
+
+### Changed
+- Worldwide framing: e-commerce, design, guide, checklist and legal defaults name the market's own payment methods, tax types and laws instead of assuming India; India keeps its full packs as one region among many.
+
+### Fixed
+- `agent_bus.py post` put a `--kind` given before other flags into the message text; options are now read before the text, and bare numeric ids (`resolve 3`) work.
+
 ## [3.0.3] - 2026-12-11
 
 ### Changed

@@ -1,7 +1,7 @@
 {
   "name": "one-for-all-suite",
-  "version": "3.0.3",
-  "description": "The only skill a vibe coder needs to ship a production-grade web or mobile app: broken prompt to deployed code, any country, any language, zero AI slop, 200-persona test pass. 82 specialists routed per task. Runs on Claude, Codex, ChatGPT, Gemini, Cursor, Zed. One-line install. Zero dependencies.",
+  "version": "3.1.0",
+  "description": "The only skill a vibe coder needs to ship a production-grade web or mobile app: broken prompt to deployed code, any country, any language, zero AI slop, 200-persona test pass. 84 specialists routed per task. Runs on Claude, Codex, ChatGPT, Gemini, Cursor, Zed. One-line install. Zero dependencies.",
   "type": "module",
   "bin": {
     "one-for-all": "cli/one-for-all.mjs"
@@ -21,7 +21,31 @@
     "hooks/",
     "SKILL.md",
     "README.md",
-    "LICENSE"
+    "LICENSE",
+    "docs/",
+    "examples/",
+    "profile/",
+    ".gemini/",
+    ".cursor/",
+    ".kiro/",
+    ".qwen/",
+    ".trae/",
+    ".zed/",
+    "AGENTS.md",
+    "CHANGELOG.md",
+    "INSTALL.md",
+    "GETTING_STARTED.md",
+    "SECURITY.md",
+    "CONTRIBUTING.md",
+    "CODE_OF_CONDUCT.md",
+    "THIRD_PARTY_NOTICES.md",
+    "TROUBLESHOOTING.md",
+    "install.sh",
+    "install.ps1",
+    "quick-install.sh",
+    "action.yml",
+    ".ofa-index/",
+    ".claude/"
   ],
   "engines": {
     "node": ">=18"

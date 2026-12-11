@@ -28,4 +28,4 @@ one-for-all serves any country. The core is market-neutral; regional knowledge l
 - Time: store UTC, display local.
 
 ## Known gaps (add a pack when a real project needs it)
-Regional payment and tax playbooks beyond India and the EU/US basics; sector packs for health data, financial services, education and children's apps; local SEO and marketplace rules outside India.
+Deeper payment and tax playbooks for every region; sector packs for health data, financial services, education and children's apps; local SEO and marketplace rules per country.

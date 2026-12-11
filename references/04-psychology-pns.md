@@ -30,6 +30,11 @@ Innocent, Sage, Explorer, Outlaw, Magician, Hero, Lover, Jester, Everyman, Careg
 - **Gen Alpha (~2013+)** [convention]: grows up with touch, voice, short vertical video, games; expects instant feedback, haptic-like micro-motion, sound cues, characters/mascots, gamified progress, remixable/customizable things. If the audience may include under-18s: privacy law applies (verifiable parental consent, no behavioral tracking/targeted ads for children under DPDP) - design for the parent as the buyer and the child as the delighted user.
 - **Millennials / Gen X** [convention]: value clarity, reviews, price transparency, convenience, loyalty; tolerate more text; dislike gimmicky navigation.
 - **Boomers/seniors** [evidence for accessibility needs]: larger type, higher contrast, plain labels, fewer gestures, phone-call/WhatsApp options, generous tap targets.
+- **North America** [convention]: cards and wallets (Apple Pay, Google Pay) first, fast shipping and free returns expected, reviews weigh heavily.
+- **EU and UK** [convention + law]: privacy-aware, explicit cookie consent, local methods (iDEAL, Bancontact, SEPA, Klarna), prices shown with VAT, several languages.
+- **Latin America** [convention]: Pix in Brazil, card instalments, cash vouchers (OXXO, Boleto), WhatsApp support.
+- **East Asia** [convention]: QR and super-app payments (Alipay, WeChat Pay, PayPay, KakaoPay), dense information layouts accepted, mobile-first.
+- **Africa** [convention]: mobile money (M-Pesa and others), low bandwidth, lightweight pages and SMS or USSD fallbacks in places.
 - **India context** [convention + data]: mobile-first, many low/mid-range Android devices and variable networks; UPI is default; COD still trusted; vernacular and Hinglish copy builds warmth; video and WhatsApp are primary discovery/support; trust badges, GST/FSSAI visibility, return clarity matter; pincode checks and delivery dates reduce anxiety.
 - **Gulf/Asian B2B importers** [convention]: formal, document-rich, credibility-first (certifications, ports, MOQ, incoterms, packaging photos, sample policy), quick contact via WhatsApp/email, Arabic/RTL where relevant, modest imagery, gold/green/deep neutrals read as premium/trustworthy locally; verify with a local contact.
 
