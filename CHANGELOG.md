@@ -7,7 +7,7 @@ This project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ## [3.0.3] - 2026-12-11
 
 ### Changed
-- The line to paste into any AI is now just `install this skill <link>`. The README note tells AI agents that the skill, commands, agents and hooks are one unit and, in Claude Code, to use its own plugin installer.
+- The line to paste into any AI is now just `install this skill <link>`. The README note tells AI agents that the skill, commands, agents and hooks are one unit and to run the official installer, in Claude Code too.
 - The claude.ai zip ships `references/` and `agents/` as real files (183 of them) and only the rest in 5 packs, so claude.ai shows a normal skill instead of a list of text files, and those files work even without code execution. The build stays 8 files under the 200 limit.
 
 ### Fixed
