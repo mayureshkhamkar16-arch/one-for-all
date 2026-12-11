@@ -4,9 +4,11 @@
   python3 unpack.py [DEST]   default DEST: /tmp/one-for-all
 
 claude.ai keeps at most 200 files per skill and drops archives inside the upload, so the build ships the
-skill as plain-text packs (packs/*.txt). This writes every file back, byte for byte. Stdlib only.
+skill as plain-text packs (packs/*.txt). This writes every file back, byte for byte, then checks each one
+against MANIFEST.txt (SHA-256) and exits 1 if any file is missing or different. Stdlib only.
 """
 import base64
+import hashlib
 import sys
 from pathlib import Path
 
@@ -41,12 +43,32 @@ def unpack(packs, dest):
     return count
 
 
+def verify(manifest, dest):
+    """Return the paths in the manifest that are missing or differ in dest."""
+    bad = []
+    for line in manifest.read_text(encoding="utf-8").splitlines():
+        digest, path = line.split("  ", 1)
+        f = dest / path
+        if not f.is_file() or hashlib.sha256(f.read_bytes()).hexdigest() != digest:
+            bad.append(path)
+    return bad
+
+
 def main(argv):
     dest = Path(argv[0] if argv else "/tmp/one-for-all")
     here = Path(__file__).resolve().parent
     n = unpack(list((here / "packs").glob("*.txt")), dest)
     print(f"unpacked {n} files to {dest}")
-    return 0 if n else 1
+    manifest = here / "MANIFEST.txt"
+    if not manifest.is_file():
+        return 0 if n else 1
+    total = len(manifest.read_text(encoding="utf-8").splitlines())
+    bad = verify(manifest, dest)
+    if bad:
+        print(f"error: {len(bad)} of {total} files missing or different: " + ", ".join(bad[:20]), file=sys.stderr)
+        return 1
+    print(f"{total}/{total} files verified")
+    return 0
 
 
 if __name__ == "__main__":

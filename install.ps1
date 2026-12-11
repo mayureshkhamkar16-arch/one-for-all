@@ -52,6 +52,11 @@ foreach ($d in @("skills", "commands", "agents")) {
 
 # Old copies go outside every skills folder; a backup inside one loads as a second skill with the same name.
 $backup = "$env:USERPROFILE\.ofa-backup"
+function Count-Files([string]$dir) {
+  (Get-ChildItem -Recurse -File -Force $dir | Where-Object { $_.FullName -notmatch '[\\/]\.git[\\/]' }).Count
+}
+$want = Count-Files $src.FullName
+# Every copy is checked file for file against the source; a short copy stops the install loudly.
 function Put-Skill([string]$skills, [string]$tag) {
   if (Test-Path "$skills\one-for-all") {
     New-Item -ItemType Directory -Force -Path "$backup\$tag" | Out-Null
@@ -61,6 +66,8 @@ function Put-Skill([string]$skills, [string]$tag) {
   New-Item -ItemType Directory -Force -Path $skills | Out-Null
   Copy-Item -Recurse -Force "$($src.FullName)" "$skills\one-for-all"
   if (Test-Path "$skills\one-for-all\.git") { Remove-Item -Recurse -Force "$skills\one-for-all\.git" }
+  $got = Count-Files "$skills\one-for-all"
+  if ($got -ne $want) { throw "$skills\one-for-all has $got of $want files; rerun the installer" }
 }
 if (Test-Path "$dest\skills\one-for-all.bak") {
   New-Item -ItemType Directory -Force -Path "$backup\claude" | Out-Null
@@ -124,7 +131,7 @@ Write-Host "================================================" -ForegroundColor G
 Write-Host "  Install done" -ForegroundColor Green
 Write-Host "================================================" -ForegroundColor Green
 Write-Host ""
-Write-Host "  Skill:    $dest\skills\one-for-all"
+Write-Host "  Skill:    $dest\skills\one-for-all ($want files, all checked)"
 Write-Host "  Commands: $dest\commands  (/ofa-plan, /ofa-build, ...)"
 Write-Host "  Agents:   $dest\agents"
 Write-Host "  Hooks:    $hooksMsg"

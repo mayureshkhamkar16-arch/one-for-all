@@ -4,6 +4,16 @@ All notable changes to one-for-all are documented in this file.
 
 This project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.0.3] - 2026-12-11
+
+### Fixed
+- The claude.ai zip left out 25 files (`.github/`, `docs/`, `cli/`, `.claude/`, `package.json`), so it rebuilt 604 of the repository's 629 files. It now packs every tracked file, ships a SHA-256 `MANIFEST.txt`, and `unpack.py` checks every rebuilt file against it, printing `N/N files verified` or naming each missing or changed file and exiting 1. The skill runs the unpack by itself at the start of each conversation; the text packs exist only because claude.ai allows 200 files per skill.
+- The installers count the files of every copy they make and stop with an error if any copy is short, and print the verified count.
+
+### Added
+- Releases publish themselves: a push to main with a new version in `.claude-plugin/plugin.json` creates that GitHub release with its CHANGELOG notes and attaches the claude.ai zip, so the README zip link always serves the latest version.
+- Chat AIs with code execution that are given the link rebuild and verify the skill, then hand the user the zip to save as a skill.
+
 ## [3.0.2] - 2026-12-10
 
 ### Added

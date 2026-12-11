@@ -63,7 +63,7 @@ The plugin brings the skill, commands, agents and hooks. Plugins run no install 
 
 Other chat AIs: attach the same zip and say "Unzip this, read one-for-all/SKILL.md and follow it." Code execution must be on.
 
-claude.ai accepts at most 200 files per skill zip and OFA has about 500, and drops archives inside the upload, so use the claude.ai build: SKILL.md, `unpack.py` and about 25 plain-text packs. On first use Claude runs `unpack.py`, which rebuilds the full skill in `/tmp/one-for-all` byte for byte. Nothing is cut.
+claude.ai accepts at most 200 files per skill zip and OFA has over 600, and drops archives inside the upload, so use the claude.ai build: SKILL.md, `unpack.py`, `MANIFEST.txt` and about 30 plain-text packs that hold every file of the repository. At the start of each conversation Claude runs `unpack.py` by itself: it rebuilds the full skill in `/tmp/one-for-all` byte for byte and checks every file against the SHA-256 manifest (`N/N files verified`). Nothing is cut, and you never unpack anything yourself.
 
 1. Download [`one-for-all-claude-ai.zip`](https://github.com/mayureshkhamkar16-arch/one-for-all/releases/latest/download/one-for-all-claude-ai.zip) from the latest release, or build it: `python3 scripts/build_claude_ai.py`.
 2. Open Claude, go to Settings, Capabilities, Skills. Remove an older one-for-all first.
