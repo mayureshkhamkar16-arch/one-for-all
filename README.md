@@ -105,9 +105,14 @@ curl -sSL https://raw.githubusercontent.com/mayureshkhamkar16-arch/one-for-all/m
 iwr -useb https://raw.githubusercontent.com/mayureshkhamkar16-arch/one-for-all/main/install.ps1 | iex
 ```
 
-**Claude desktop app: Code tab and chat from one install**
+**Claude: install once, use everywhere**
 
-Run the one-line installer above (or paste `install this skill <link>` in the Code tab). It installs everything for the Code tab and leaves `one-for-all.zip` in your Downloads folder. Upload that file once in Settings, Capabilities, Skills, and the chat has the same skill on every device. Claude offers no way for an installer to add a chat skill, so this one upload is the only manual step.
+A skill saved in your Claude account (Settings, Capabilities, Skills) works in chat on every device and also loads by itself in Claude Code in the terminal (signed in with that Claude account, v2.1.273 or later) and in Claude Code cloud sessions. So save it there once:
+
+- Paste `install this skill <link>` in a Claude chat: Claude builds the file and hands it to you; save or upload it once.
+- Or paste it in Claude Code: it installs everything there and leaves `one-for-all.zip` in your Downloads folder; upload that once.
+
+The zip holds 192 files, under Claude's 200 file limit, and rebuilds all 629 files of this repository on first use, checking each one. In Claude Code the synced skill offers once to add the slash commands, agents and hooks, which a skill alone cannot carry. Claude gives installers no way to save a chat skill, so that one save or upload is the only manual step.
 
 **Claude web or desktop, ChatGPT, or any chat AI with file upload and code execution**
 
