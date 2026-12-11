@@ -18,7 +18,10 @@ This project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Releases publish themselves: a push to main with a new version in `.claude-plugin/plugin.json` creates that GitHub release with its CHANGELOG notes and attaches the claude.ai zip, so the README zip link always serves the latest version.
 - Chat AIs with code execution that are given the link rebuild and verify the skill, then hand the user the zip to save as a skill.
 - `/one-for-all <verb> <task>` runs any `/ofa-<verb>` command straight from the skill, so commands work in claude.ai chat and in a synced skill before the full install.
-- Both installers also write `one-for-all.zip` to `~/Downloads` and print where to upload it, so one install covers the Claude desktop app's Code tab and, after one upload in Settings, its chat on every device. When the full install is present, the uploaded copy that the Claude app syncs into Claude Code uses it instead of unpacking a second copy; without it, the synced copy offers `install.sh` once.
+- The npx installer (`install.py`) also leaves `one-for-all.zip`, so every install path gives the Claude app chat upload.
+- Without code execution, Claude reads any packed file as plain text right after its `@@@OFA-FILE <path> utf-8@@@` line, so commands and every other file work there too.
+- The synced claude.ai copy also reuses a plugin install, and neither it nor SKILL.md offers `install.sh` in a cloud session, whose machine is thrown away.
+- All installers also write `one-for-all.zip` to `~/Downloads` and print where to upload it, so one install covers the Claude desktop app's Code tab and, after one upload in Settings, its chat on every device. When the full install is present, the uploaded copy that the Claude app syncs into Claude Code uses it instead of unpacking a second copy; without it, the synced copy offers `install.sh` once.
 
 ## [3.0.2] - 2026-12-10
 

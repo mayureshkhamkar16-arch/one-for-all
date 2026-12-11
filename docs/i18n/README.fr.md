@@ -16,6 +16,8 @@ one-for-all (OFA) est une seule skill qui mène un projet d'une idée brute à u
 install this skill https://github.com/mayureshkhamkar16-arch/one-for-all
 ```
 
+Enregistrez-la une fois dans Claude (Settings, Capabilities, Skills) : elle marche dans chaque chat et dans Claude Code avec le même compte. L'installateur dépose `one-for-all.zip` dans votre dossier Downloads. Toute commande se lance ainsi : `/one-for-all go <task>`.
+
 ```
 /plugin marketplace add mayureshkhamkar16-arch/one-for-all
 /plugin install one-for-all@one-for-all

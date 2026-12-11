@@ -63,7 +63,9 @@ The plugin brings the skill, commands, agents and hooks. Plugins run no install 
 
 Other chat AIs: attach the same zip and say "Unzip this, read one-for-all/SKILL.md and follow it." Code execution must be on.
 
-claude.ai accepts at most 200 files per skill zip and OFA has over 600, and drops archives inside the upload, so use the claude.ai build: SKILL.md, `unpack.py`, `MANIFEST.txt` and about 30 plain-text packs that hold every file of the repository. At the start of each conversation Claude runs `unpack.py` by itself: it rebuilds the full skill in `/tmp/one-for-all` byte for byte and checks every file against the SHA-256 manifest (`N/N files verified`). Nothing is cut, and you never unpack anything yourself.
+Install once, use everywhere: a skill saved in your Claude account works in every chat on every device, and also loads in Claude Code in the terminal (signed in with that account, v2.1.273 or later) and in Claude Code cloud sessions. Every installer in this guide also leaves this zip as `one-for-all.zip` in your Downloads folder. A skill installed only in Claude Code never appears in chat, so this one upload is the only manual step.
+
+claude.ai accepts at most 200 files per skill zip and OFA has over 600, and drops archives inside the upload, so use the claude.ai build (192 files): SKILL.md, `unpack.py`, `MANIFEST.txt`, `references/` and `agents/` as real files, and 5 plain-text packs that hold every other file of the repository. At the start of each conversation Claude runs `unpack.py` by itself: it rebuilds the full skill in `/tmp/one-for-all` byte for byte and checks every file against the SHA-256 manifest (`N/N files verified`). Nothing is cut, and you never unpack anything yourself.
 
 1. Download [`one-for-all-claude-ai.zip`](https://github.com/mayureshkhamkar16-arch/one-for-all/releases/latest/download/one-for-all-claude-ai.zip) from the latest release, or build it: `python3 scripts/build_claude_ai.py`.
 2. Open Claude, go to Settings, Capabilities, Skills. Remove an older one-for-all first.
@@ -75,7 +77,7 @@ Hooks and shell helpers do not apply on claude.ai (no local shell). The style is
 Use the one-for-all combo style in every reply: answer first, in one line. Max five bullets per section, max three sections. Numbers over adverbs, tables over paragraphs, diff-only for code. Smallest complete change: reuse existing code, no "for later" code. No filler openers, no summaries. End with one "skipped" line and one "risk" line. Never compress deliverables such as code, docs or legal text.
 ```
 
- Commands are not slash commands here; invoke modes by name in your prompt: "enter AUDIT mode", "enter DSA mode". Upload the companion skills separately if you want them.
+ Run any command through the skill: `/one-for-all go build me a landing page`, `/one-for-all audit`, `/one-for-all dsa <problem>`; or name the mode in your prompt: "enter AUDIT mode". Upload the companion skills separately if you want them.
 
 ## 4. Codex / ChatGPT agent environments
 

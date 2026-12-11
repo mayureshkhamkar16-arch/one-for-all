@@ -32,6 +32,8 @@ class InstallPyTests(unittest.TestCase):
             self.assertTrue((claude / "skills" / "one-for-all" / "SKILL.md").is_file())
             self.assertGreater(len(list((claude / "commands").glob("ofa-*.md"))), 50)
             self.assertIn(str(claude / "skills" / "one-for-all"), (claude / "settings.json").read_text())
+            # The npx path also leaves the Claude app chat upload, like the shell installers.
+            self.assertTrue(Path(h, "one-for-all.zip").is_file(), r.stdout)
 
 
 if __name__ == "__main__":
