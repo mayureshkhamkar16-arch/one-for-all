@@ -13,7 +13,7 @@ one-for-all (OFA) एक ही skill है जो आपके प्रोज
 ## इंस्टॉल (एक लाइन)
 
 ```text
-install this skill with everything (commands, agents, hooks): https://github.com/mayureshkhamkar16-arch/one-for-all
+install this skill https://github.com/mayureshkhamkar16-arch/one-for-all
 ```
 
 ```

@@ -13,7 +13,7 @@ one-for-all (OFA) es una sola skill que lleva un proyecto de una idea en bruto a
 ## Instalación (una línea)
 
 ```text
-install this skill with everything (commands, agents, hooks): https://github.com/mayureshkhamkar16-arch/one-for-all
+install this skill https://github.com/mayureshkhamkar16-arch/one-for-all
 ```
 
 ```

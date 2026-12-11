@@ -6,6 +6,10 @@ This project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [3.0.3] - 2026-12-11
 
+### Changed
+- The line to paste into any AI is now just `install this skill <link>`. The README note tells AI agents that the skill, commands, agents and hooks are one unit and, in Claude Code, to use its own plugin installer.
+- The claude.ai zip ships `references/` and `agents/` as real files (183 of them) and only the rest in 5 packs, so claude.ai shows a normal skill instead of a list of text files, and those files work even without code execution. The build stays 8 files under the 200 limit.
+
 ### Fixed
 - The claude.ai zip left out 25 files (`.github/`, `docs/`, `cli/`, `.claude/`, `package.json`), so it rebuilt 604 of the repository's 629 files. It now packs every tracked file, ships a SHA-256 `MANIFEST.txt`, and `unpack.py` checks every rebuilt file against it, printing `N/N files verified` or naming each missing or changed file and exiting 1. The skill runs the unpack by itself at the start of each conversation; the text packs exist only because claude.ai allows 200 files per skill.
 - The installers count the files of every copy they make and stop with an error if any copy is short, and print the verified count.

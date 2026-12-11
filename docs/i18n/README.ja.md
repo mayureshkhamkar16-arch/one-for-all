@@ -13,7 +13,7 @@ one-for-all (OFA) は、ラフなアイデアから公開済みプロダクト�
 ## インストール (1 行)
 
 ```text
-install this skill with everything (commands, agents, hooks): https://github.com/mayureshkhamkar16-arch/one-for-all
+install this skill https://github.com/mayureshkhamkar16-arch/one-for-all
 ```
 
 ```

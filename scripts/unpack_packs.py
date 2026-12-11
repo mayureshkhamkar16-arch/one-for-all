@@ -4,7 +4,7 @@
   python3 unpack.py [DEST]   default DEST: /tmp/one-for-all
 
 claude.ai keeps at most 200 files per skill and drops archives inside the upload, so the build ships the
-skill as plain-text packs (packs/*.txt). This writes every file back, byte for byte, then checks each one
+skill as real files plus plain-text packs (packs/*.txt). This writes every file back, byte for byte, then checks each one
 against MANIFEST.txt (SHA-256) and exits 1 if any file is missing or different. Stdlib only.
 """
 import base64
@@ -54,12 +54,27 @@ def verify(manifest, dest):
     return bad
 
 
+def copy_real(manifest, here, dest):
+    """Copy the files shipped as real files next to this script; skip any that differ (SKILL.md carries a note)."""
+    count = 0
+    for line in manifest.read_text(encoding="utf-8").splitlines():
+        digest, path = line.split("  ", 1)
+        src = here / path
+        if src.is_file() and hashlib.sha256(src.read_bytes()).hexdigest() == digest:
+            target = dest / path
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(src.read_bytes())
+            count += 1
+    return count
+
+
 def main(argv):
     dest = Path(argv[0] if argv else "/tmp/one-for-all")
     here = Path(__file__).resolve().parent
-    n = unpack(list((here / "packs").glob("*.txt")), dest)
-    print(f"unpacked {n} files to {dest}")
     manifest = here / "MANIFEST.txt"
+    n = copy_real(manifest, here, dest) if manifest.is_file() else 0
+    n += unpack(list((here / "packs").glob("*.txt")), dest)
+    print(f"unpacked {n} files to {dest}")
     if not manifest.is_file():
         return 0 if n else 1
     total = len(manifest.read_text(encoding="utf-8").splitlines())

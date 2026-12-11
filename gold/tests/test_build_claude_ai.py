@@ -25,6 +25,9 @@ class BuildClaudeAiTests(unittest.TestCase):
             self.assertLessEqual(len(names), 200)
             self.assertFalse([n for n in names if n.endswith(".zip")])
             self.assertTrue(z.read("one-for-all/SKILL.md").decode().startswith('---\nname: "one-for-all"'))
+            # The most-read folders ship as real files, so claude.ai shows a normal skill, not only packs.
+            for f in ("references/23-dsa.md", "agents/speed-engineer.md"):
+                self.assertEqual(z.read(f"one-for-all/{f}"), (ROOT / f).read_bytes(), f)
             z.extractall(d)
             dest = Path(d, "unpacked")
             r = subprocess.run([sys.executable, "-I", str(Path(d, "one-for-all", "unpack.py")), str(dest)],
