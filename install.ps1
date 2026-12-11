@@ -18,7 +18,8 @@ param(
 $ErrorActionPreference = "Stop"
 $repo = "mayureshkhamkar16-arch/one-for-all"
 $branch = "main"
-$dest = "$env:USERPROFILE\.claude"
+# Claude Code reads CLAUDE_CONFIG_DIR when set; installing elsewhere loads nothing.
+$dest = if ($env:CLAUDE_CONFIG_DIR) { $env:CLAUDE_CONFIG_DIR } else { "$env:USERPROFILE\.claude" }
 $tmp = "$env:TEMP\one-for-all-install"
 
 Write-Host ""

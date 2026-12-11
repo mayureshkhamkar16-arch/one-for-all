@@ -34,7 +34,7 @@ COMPANIONS = {
 def dest_dir(argv):
     if "--dest" in argv and argv.index("--dest") + 1 < len(argv):
         return Path(argv[argv.index("--dest") + 1]).expanduser()
-    return Path.home() / ".claude" / "skills"
+    return Path(os.environ.get("CLAUDE_CONFIG_DIR") or Path.home() / ".claude").expanduser() / "skills"  # Claude Code reads CLAUDE_CONFIG_DIR when set
 
 
 def installed(dest, name):
