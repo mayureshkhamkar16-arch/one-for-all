@@ -13,7 +13,7 @@ From a broken prompt to deployed code, in any country and any language, with zer
 [![version](https://img.shields.io/badge/version-3.1.0-black)](CHANGELOG.md)
 [![license](https://img.shields.io/badge/license-MIT-black)](LICENSE)
 [![deps](https://img.shields.io/badge/dependencies-0-black)](#proof-not-promises)
-[![tests](https://img.shields.io/badge/tests-184_passing-black)](gold/tests)
+[![tests](https://img.shields.io/badge/tests-186_passing-black)](gold/tests)
 [![gates](https://img.shields.io/badge/suite_checks-486%2F486-black)](scripts/check_suite.py)
 [![routing](https://img.shields.io/badge/routing_recall-1.0-black)](scripts/route_eval.py)
 
@@ -93,6 +93,13 @@ The AI installs the full skill, every command, every agent and the hooks, and ch
 /plugin install one-for-all@one-for-all
 ```
 
+**Codex (native plugin)**
+
+```bash
+codex plugin marketplace add mayureshkhamkar16-arch/one-for-all
+codex plugin add one-for-all@one-for-all
+```
+
 **Mac or Linux terminal** (Claude Code, plus Codex, Gemini CLI, Cursor, GitHub Copilot and OpenCode when they are installed)
 
 ```bash
@@ -116,11 +123,11 @@ Save it once per Claude account: every chat and every Claude Code session on tha
 
 ChatGPT and Gemini work the same way: upload the same zip once in their Skills page (Create, Upload) and every chat on that account has it.
 
-The zip holds 192 files, under Claude's 200 file limit, and rebuilds all 649 files of this repository on first use, checking each one. In Claude Code the synced skill offers once to add the slash commands, agents and hooks, which a skill alone cannot carry. Claude gives installers no way to save a chat skill, so that one save or upload is the only manual step.
+The zip holds 192 files, under Claude's 200 file limit, and rebuilds all 652 files of this repository on first use, checking each one. In Claude Code the synced skill offers once to add the slash commands, agents and hooks, which a skill alone cannot carry. Claude gives installers no way to save a chat skill, so that one save or upload is the only manual step.
 
 **Claude web or desktop, ChatGPT, or any chat AI with file upload and code execution**
 
-Download [`one-for-all-claude-ai.zip`](https://github.com/mayureshkhamkar16-arch/one-for-all/releases/latest/download/one-for-all-claude-ai.zip). Upload it once in Claude (Settings, Capabilities, Skills), ChatGPT (Skills under Plugins, Create, Upload) or Gemini (Skills, Create, Upload). Where there is no Skills page, attach it and say: "Unzip this, read one-for-all/SKILL.md and follow it." It ships `references/` and `agents/` as real files and every other file in 5 text packs (claude.ai allows only 200 files per skill), and rebuilds all 649 files on first use, checking each one by SHA-256, so nothing is missing.
+Download [`one-for-all-claude-ai.zip`](https://github.com/mayureshkhamkar16-arch/one-for-all/releases/latest/download/one-for-all-claude-ai.zip). Upload it once in Claude (Settings, Capabilities, Skills), ChatGPT (Skills under Plugins, Create, Upload) or Gemini (Skills, Create, Upload). Where there is no Skills page, attach it and say: "Unzip this, read one-for-all/SKILL.md and follow it." It ships `references/` and `agents/` as real files and every other file in 5 text packs (claude.ai allows only 200 files per skill), and rebuilds all 652 files on first use, checking each one by SHA-256, so nothing is missing.
 
 Check that it works:
 
@@ -423,7 +430,7 @@ Full specs: [`agents/`](agents). Dispatch rules: [`agents/README.md`](agents/REA
 Run these on your own checkout. Every number on this page comes from them.
 
 ```bash
-python3 -m unittest discover -s gold/tests   # 184 tests
+python3 -m unittest discover -s gold/tests   # 186 tests
 python3 scripts/check_suite.py               # 486/486 consistency checks
 python3 scripts/route_eval.py                # 42 prompts: routing recall 1.0, wrong loads 0
 python3 scripts/slop_scan.py scripts         # OFA scans its own code: 0 errors

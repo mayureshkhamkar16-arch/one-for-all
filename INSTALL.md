@@ -92,7 +92,14 @@ Use the one-for-all combo style in every reply: answer first, in one line. Max f
 
 ## 4. Codex / ChatGPT agent environments
 
-The one-line installer (section 1) does this for you when `~/.codex` exists. By hand:
+Codex plugin (native, like the Claude Code plugin; brings the skill and the hooks):
+
+```bash
+codex plugin marketplace add mayureshkhamkar16-arch/one-for-all
+codex plugin add one-for-all@one-for-all
+```
+
+Codex reads `.codex-plugin/plugin.json`, which `scripts/export_agents.py` generates from the Claude manifest so the two never drift. For the specialist agents too, use the one-line installer (section 1); it does all of the steps below when `~/.codex` exists. By hand:
 
 1. Place the repo where your tool reads skills, for example `.agents/skills/one-for-all`.
 2. Copy `AGENTS.md` into the project root.
