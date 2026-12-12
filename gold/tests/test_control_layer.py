@@ -193,7 +193,7 @@ def _rule_test(path):
         text = path.read_text(encoding="utf-8")
         self.assertTrue(text.startswith("# "), "needs a title")
         self.assertGreater(len(text.split()), 30)
-        self.assertNotIn("—", text)
+        self.assertNotIn(chr(0x2014), text)
     return test
 
 
