@@ -68,10 +68,10 @@ The move: Dark mode with yellow accent (unexpected combo). Developer-targeted co
 Copy: Dark + warm pop color (yellow, amber, coral, chartreuse).
 Never: Yellow for the sake of being different; defend the color choice.
 
-### 12. ECC Tools (ecc.tools)
-The move: Deep navy with peach/salmon accent + ink-flower hero art. Editorial dev-studio feel. Floating pill nav.
-Copy: Unique peach-on-navy combo, editorial section headings with small category labels, big artistic focal visual (not procedural SVG orbit).
-Never: Copy the peach exact; shift the hue (coral, blush, dust-rose).
+### 12. Raycast (raycast.com)
+The move: The product itself is the hero: a real command bar, real keyboard shortcuts, crafted extension icons on a near-black stage.
+Copy: Show the actual product interaction above the fold, keyboard-first proof (shortcut chips), one rich accent glow used sparingly.
+Never: Fake product screenshots or a command bar that does nothing; if you show the product, it must be real.
 
 ## DESIGN STUDIOS (6)
 

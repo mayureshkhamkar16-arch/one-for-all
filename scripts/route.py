@@ -500,8 +500,15 @@ def plan(text, stack=None, installed=None):
         # in PIECE scope an always-on guard contributes its agent checklist only, not its full domain reference
         light = scope == "PIECE" and e["why"].startswith("always-on")
         load += [f"agents/{e['id']}.md"] + ([] if light else ref_files(SPECIALISTS[e["id"]][2]))
+    try:  # focused playbooks from the skill library (references none at session start, loads only these)
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import library
+        lib = [h["path"] for h in library.search(text, top=3)]
+    except (ImportError, OSError):
+        lib = []
+    load += lib[:2]
     return {
-        "input": text, "mode": mode, "scope": scope, "load": [f for f in dict.fromkeys(load) if os.path.isfile(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", f))],
+        "input": text, "mode": mode, "scope": scope, "library": lib, "load": [f for f in dict.fromkeys(load) if os.path.isfile(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", f))],
         "incident": incident, "stack": stack,
         "specialists": [e["id"] for e in entries],
         "stages": stages,

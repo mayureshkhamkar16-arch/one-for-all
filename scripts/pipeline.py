@@ -21,6 +21,8 @@ from pathlib import Path
 
 sys.dont_write_bytecode = True
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import prefs  # noqa: E402  the user's gate preferences (block, warn, off)
 STATE = Path(".ofa") / "pipeline.json"
 
 # id, goal, agents, commands, gate (list of checks), hackathon share of total hours
@@ -165,7 +167,18 @@ def main(argv):
         if rest and rest[0] != sid:
             print(f"current stage is {sid}, not {rest[0]}", file=sys.stderr)
             return 2
-        fails = [msg for ok, msg in (gate(g) for g in gates) if not ok]
+        p = prefs.effective()
+        results = [(g, *gate(g)) for g in gates]
+        fails = [msg for g, ok, msg in results if not ok and prefs.gate_mode(g, p, sid) == "block"]
+        relaxed = [(g, msg) for g, ok, msg in results if not ok and prefs.gate_mode(g, p, sid) != "block"]
+        if not fails and relaxed:
+            # the user chose warn or off for these gates; record them as residual risks so delivery stays honest
+            at = dt.datetime.now().isoformat(timespec="minutes")
+            for g, msg in relaxed:
+                mode = prefs.gate_mode(g, p, sid)
+                s.setdefault("waivers", []).append({"stage": sid, "reason": f"user preference gates={mode}: {msg}", "at": at})
+                if mode == "warn":
+                    print(f"warning ({sid}, not blocking by user preference): {msg}")
         if fails:
             print(f"gate failed for {sid}:\n  " + "\n  ".join(fails))
             # the user decides what happens after a failed gate; the agent must not pick an option on its own

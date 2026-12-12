@@ -345,7 +345,7 @@ The Design Unslop pack. The biggest single-release design upgrade. Any design th
 ### Added
 
 - `references/36-design-anti-patterns.md`: 47 AI-design cliches with "NEVER" reasons - layout, color, typography, copy, components, process tells. The design-critic grep this list against every draft. More than three unsignalled hits fails the review.
-- `references/37-design-craft-canon.md`: 32 real award-winning references with the ONE move each defines, what to steal in your context, and what to NEVER copy. Covers dev tools (Vercel, Linear, Rauno, Emil, Stripe, Framer, Resend, Supabase, Clerk, Trigger.dev, ECC), design studios (Base, Pentagram, Instrument, Area 17, Humaan, Mirage), inspiration hunts (Awwwards, Mobbin, Siteinspire, Land-book, Figma Community, Dribbble, Behance), e-commerce (Shopify Awards, Palace, Aesop, SSENSE), and motion/3D/brand references.
+- `references/37-design-craft-canon.md`: 32 real award-winning references with the ONE move each defines, what to steal in your context, and what to NEVER copy. Covers dev tools (Vercel, Linear, Rauno, Emil, Stripe, Framer, Resend, Supabase, Clerk, Trigger.dev, Raycast), design studios (Base, Pentagram, Instrument, Area 17, Humaan, Mirage), inspiration hunts (Awwwards, Mobbin, Siteinspire, Land-book, Figma Community, Dribbble, Behance), e-commerce (Shopify Awards, Palace, Aesop, SSENSE), and motion/3D/brand references.
 - `references/38-color-psychology.md`: emotional map per color family, audience-driven palette choices (developers, designers, Gen Z, enterprise, consumer, luxury, 50+ audiences), cultural meanings across geographies, WCAG AA/AAA contrast rules, and 11 ready-to-use palette recipes with hex values and reference brands.
 - `references/39-design-anchor-concepts.md`: 24 distinct design anchor concepts (Terminal/Boot, Zine/Print, Giant Type Specimen, Trading Cards, Blueprint, Game HUD, Newspaper/Broadsheet, Portfolio, Interactive Playground, Brutalist, Maximalist, Swiss Grid, Memphis, Risograph, Dashboard, Documentation-first, Scrollytelling, Bento, Postcard, Album, Infinite Canvas, Index Card, Launch Film, Receipt). Each has when-it-fits, when-it-wrecks, craft moves, real references. Also a process for inventing original anchors.
 - `references/40-typography-pairings.md`: 20 tested free font pairings (Instrument Serif + Inter + JetBrains Mono, Fraunces, Bricolage Grotesque, Space Grotesk, Geist, Satoshi, Clash Display, Public Sans, IBM Plex, PP Editorial, Boldonse, Unbounded). Every pair real, from award-winning sites. Rules on pairing, loading strategy, system fallbacks.
@@ -415,7 +415,7 @@ System design, 14 UML diagrams, twelve professional document templates, cheaper 
 
 ## [2.2.0] - 2026-12-08
 
-Closes the rest of the ECC gap and adds patterns extracted from eight community skills plus the top ten design-skill repos on GitHub. Still no emojis, no em dashes, no AI slop. Backward compatible.
+Adds patterns extracted from eight community skills plus the top ten design-skill repos on GitHub. Still no emojis, no em dashes, no AI slop. Backward compatible.
 
 ### Added
 
