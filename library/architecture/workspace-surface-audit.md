@@ -1,6 +1,6 @@
 ---
 name: workspace-surface-audit
-description: Audits everything a repository or workspace exposes, including entry points, scripts, public exports, endpoints, ports and tooling; use before refactors or reviews.
+description: Audits what a repository exposes: entry points, scripts, public exports, endpoints, ports and tooling; use before refactors or reviews.
 category: architecture
 triggers: [surface audit, entry points, public api surface, exposed endpoints, repo audit, scripts inventory, attack surface]
 agents: [understand-anything, security-master, archify]

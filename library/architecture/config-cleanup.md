@@ -1,6 +1,6 @@
 ---
 name: config-cleanup
-description: Finds and safely removes dead settings, unused environment variables, stale feature flags and duplicate config files; use when configuration has grown unmanageable.
+description: Finds and safely removes dead settings, unused env vars, stale feature flags and duplicate config files; use when configuration has grown unmanageable.
 category: architecture
 triggers: [config cleanup, unused env vars, dead config, stale flags, remove settings, config sprawl, consolidate config]
 agents: [deprecation-planner, migration-safety, devops-master]

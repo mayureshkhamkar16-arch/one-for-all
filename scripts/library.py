@@ -65,6 +65,7 @@ def score(skill, low, ws):
         if t and re.search(r"(?<![a-z0-9])" + re.escape(t) + r"(?![a-z0-9])", low):
             s += 4 if " " in t else 3
     s += 2 * len(ws & set(skill.get("name", "").split("-")))
+    s += min(2, len(ws & words(" ".join(skill["triggers"]))))  # partial trigger hits, capped so phrases still win
     s += len(ws & words(skill.get("description", "")))
     return s
 

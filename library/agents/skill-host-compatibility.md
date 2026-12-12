@@ -23,6 +23,12 @@ A skill that gives correct results in each target host (CLI agents, IDE agents, 
 5. Use relative paths from the repo root and avoid OS-specific commands where a portable one exists; when unavoidable, give both (for example a POSIX and a PowerShell line).
 6. Keep the file self-contained: no reliance on another skill being loaded, a specific memory file, or host-only slash commands.
 7. Respect the smallest size limit among targets; move long references into separate files and say when to read them.
+   ```
+   | host        | loaded | steps followed | result |
+   |-------------|--------|----------------|--------|
+   | cli agent A | yes    | yes            | pass   |
+   | ide agent B | no     | n/a            | fail   |
+   ```
 8. Test in each host with the same 2 or 3 prompts. Record: loaded (yes or no), steps followed, result passed. Fix the description if loading fails; fix steps if execution differs.
 9. Note host-specific install instructions (where to place the file) in a separate README, not in the skill body.
 

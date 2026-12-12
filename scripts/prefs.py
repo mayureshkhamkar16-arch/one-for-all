@@ -6,6 +6,7 @@
   prefs.py set <key> <value> [--global]
   prefs.py unset <key> [--global]
   prefs.py reset [--global]           back to the normal path
+  prefs.py preset vibe|daily|team [--global]   ready-made ways of working (team: commit .ofa/prefs.json)
   prefs.py note "<rule>" [--global]   a standing instruction every agent follows ("always use Tailwind")
   prefs.py from-text "<words>" [--global]   turn plain words ("no gates", "skip tests") into settings
   prefs.py gate <id>                  print block, warn or off for one gate (used by pipeline.py and merge_reports.py)
@@ -31,9 +32,19 @@ CHOICES = {"gates": {"block", "warn", "off"}, "juries": {"on", "off"}, "approval
            "suggest": {"ask", "show", "off"}, "tests": {"required", "optional"}, "safety": {"on", "off"}}
 STAGES = {"intake", "refine", "research", "plan", "design", "build", "verify", "deliver", "learn"}
 
+# ready-made ways of working; the normal path (no preset) is the auto pipeline plus the skill picker
+PRESETS = {
+    "vibe": {"suggest": "show", "approvals": "auto"},  # one-shot builders: no questions, gates and safety stay on
+    "daily": {"suggest": "ask", "juries": "off"},  # developers in a daily loop: pick skills, skip the slow juries
+    "team": {"suggest": "ask", "gates": "block", "tests": "required", "juries": "on", "approvals": "ask"},  # commit .ofa/prefs.json
+}
+
 # phrase -> settings; checked in order, every match applies. Kept specific so normal task text rarely matches.
 PHRASES = [
     (r"\b(normal|default) (path|mode|flow)\b|\breset (my |all )?(prefs|preferences|settings)\b|\bgates? (back )?on\b", "reset"),
+    (r"\bvibe (coding )?mode\b", PRESETS["vibe"]),
+    (r"\b(daily|pro|developer) mode\b", PRESETS["daily"]),
+    (r"\bteam mode\b", PRESETS["team"]),
     (r"\b(no|skip|without|disable|turn off|ignore)( all| the| any)? (hard |quality |release )?gates?\b|\bgates? off\b", {"gates": "off"}),
     (r"\bgates? (as |to )?warn(ings?)?( only)?\b|\b(just|only) warn\b|\bwarn,? (don.?t|do not) block\b", {"gates": "warn"}),
     (r"\b(no|skip|without|disable) (the )?(jury|juries)\b|\bjur(y|ies) off\b", {"juries": "off"}),
@@ -185,6 +196,8 @@ def selftest():
             assert parse("just warn, don't block") == {"gates": "warn"}
             assert parse("skip the research stage and skip tests") == {"tests": "optional", "skip": ["research"]}
             assert parse("go back to the normal path") == "reset"
+            assert parse("vibe mode, I just want the app") == {"suggest": "show", "approvals": "auto"}
+            assert parse("switch to team mode")["tests"] == "required"
             apply({"gates": "warn"})
             assert gate_mode("slop") == "warn"
             apply({"gate.verify": "block"})
@@ -240,6 +253,10 @@ def main(argv):
         if cmd == "reset":
             apply("reset", glob)
             print("normal path restored")
+            return 0
+        if cmd == "preset" and rest and rest[0] in PRESETS:
+            apply(dict(PRESETS[rest[0]]), glob)
+            print(f"preset {rest[0]} applied: {json.dumps(PRESETS[rest[0]])}")
             return 0
         if cmd == "note" and rest:
             target = home_file() if glob else project_file()

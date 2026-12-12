@@ -1,6 +1,6 @@
 ---
 name: document-translation-for-visas
-description: Prepares translations of civil documents for visa or immigration files, covering certification type, formatting fidelity and verification, with escalation points.
+description: Prepares translations of civil documents for visa or immigration files, covering certification, format fidelity and checks, with escalation points.
 category: operations
 triggers: [visa document translation, certified translation, birth certificate translation, sworn translator, apostille, immigration documents, translate diploma, notarized translation]
 agents: [language-reviewer, legal-compliance]

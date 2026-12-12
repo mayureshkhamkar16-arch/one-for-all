@@ -1,6 +1,6 @@
 ---
 name: dns-and-tls
-description: Configures DNS records, TTLs, DNSSEC and automated TLS certificates with modern settings; use when launching a domain, migrating DNS or fixing certificate errors.
+description: Configures DNS records, TTLs, DNSSEC and auto-renewed TLS certificates; use when launching a domain, migrating DNS or fixing certificate errors.
 category: devops
 triggers: [dns, tls certificate, ssl, lets encrypt, acme, certificate expiry, dns ttl, caa record, hsts, dig]
 agents: [devops-master, security-master]
@@ -20,7 +20,7 @@ Domains resolve correctly with sensible TTLs, migrations cause no downtime, and 
 example.com.  3600 IN CAA 0 issue "letsencrypt.org"
 ```
 2. TTLs: 300 to 3600 seconds normally. Lower to 60 to 300 at least one old TTL before a planned change, then raise afterward.
-3. Migrating DNS providers: copy every record, verify against the new nameservers with `dig @<new-ns> example.com ANY`-style queries per record type, then change NS at the registrar; keep the old zone running until the old NS TTL has passed.
+3. Migrating DNS providers: copy every record, verify each record type against the new nameservers with `dig @<new-ns> example.com <TYPE>`, then change NS at the registrar; keep the old zone running until the old NS TTL has passed.
 4. Enable registrar lock and MFA on the registrar account; enable DNSSEC if your registrar and DNS provider both support it, and follow their key rollover process.
 5. Automate certificates with ACME (Let's Encrypt or another ACME CA) via cert-manager on Kubernetes, Caddy, Certbot, or your cloud's managed certificates. Use DNS-01 challenges for wildcards or private hosts.
 6. TLS settings: TLS 1.2 and 1.3 only, modern AEAD ciphers, OCSP stapling where supported, full chain served.
