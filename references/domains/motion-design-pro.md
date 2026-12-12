@@ -59,6 +59,22 @@ When user gives reference or says a style, map it:
 
 ---
 
+##  Inspiration Galleries (Study, Never Copy)
+
+Before writing a style for a launch, explainer or reel, look at real work in the category. Note the signature move of each piece; never copy its layout, art or text.
+
+| Gallery | What it holds | Use it for |
+|---|---|---|
+| prompt-motion.com | Motion videos made by AI agents, each shown with the prompt or skill behind it. Filters: Product UI, Phone, Charts, Diagrams, Kinetic type, Shapes, Particles, Characters, Photos, Music, Code. | Picking a direction per category, and seeing which prompt wording produced which result. |
+| capish.in | A caption and creator studio for short-form video, with caption presets (word-by-word, glow, "3D depth" text placed behind the speaker). | Reel captions and the words-behind-subject effect. |
+
+### Style-pick gate
+1. Pick 3 to 5 entries in the matching gallery category and write one line each: palette, type, signature move.
+2. Turn them into 3 or 4 directions from different families (for example paper cutout, sketch explainer, Bauhaus tiles, layered papercraft), each with one foreign element such as a mascot with eyes and ears that react to the story.
+3. Render one still frame per direction on the same script line, and let the user choose or mix before building the film.
+
+---
+
 ##  Output Formats
 
 ```
