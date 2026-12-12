@@ -10,6 +10,7 @@ UNVERIFIED/REPORTED claims, collected skill_patches.
 Exit: 0 clean · 1 blocking (per --fail-on, default S2; gate fail or blocked agent always blocks) · 2 usage/invalid input.
 """
 import json
+import os
 import re
 import sys
 
@@ -97,6 +98,16 @@ def merge(reports, stage=None, fail_on="S2"):
             out["conflicts"].append({"topic": topic, "positions": [{"agent": a, "value": v} for a, v in vals],
                                      "resolve_with": "UC-06 priority: security > legal > correctness > a11y > perf > UX > aesthetics"})
     out["findings"].sort(key=lambda f: (SEV.get(f["severity"], 9), f.get("agent", "")))
+    # the user's preferences decide whether a failed gate or open finding blocks (prefs.py); default is block
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import prefs
+    p = prefs.effective()
+    out["relaxed"] = [dict(g, mode=prefs.gate_mode(g["gate"], p, stage)) for g in out["gate_failures"]
+                      if prefs.gate_mode(g["gate"], p, stage) != "block"]
+    out["gate_failures"] = [g for g in out["gate_failures"] if prefs.gate_mode(g["gate"], p, stage) == "block"]
+    if out["blockers"] and prefs.gate_mode("findings", p, stage) != "block":
+        out["relaxed"] += [dict(b, mode=prefs.gate_mode("findings", p, stage)) for b in out["blockers"]]
+        out["blockers"] = []
     out["blocking"] = bool(out["blockers"] or out["gate_failures"])
     return out
 
@@ -108,6 +119,8 @@ def render(m):
         L.append("  BLOCKER " + json.dumps(b, ensure_ascii=False))
     for g in m["gate_failures"]:
         L.append(f"  GATE FAIL {g['gate']} ({g['agent']})")
+    for g in m.get("relaxed", []):
+        L.append(f"  NOT BLOCKING by user preference ({g['mode']}): {g.get('gate') or g.get('title') or g.get('why')} ({g['agent']})")
     open_f = [f for f in m["findings"] if f.get("status", "open") == "open"]
     L.append(f"FINDINGS open={len(open_f)} total={len(m['findings'])}")
     for f in open_f[:40]:

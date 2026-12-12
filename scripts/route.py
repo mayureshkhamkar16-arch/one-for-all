@@ -60,6 +60,7 @@ SPECIALISTS = {
     "slop-guard":             ("slop-guard", True, "agents/slop-guard.md + 59"),
     "seo-gap":                ("seo-gap", True, "agents/seo-gap.md + domains/seo-master.md"),
     "self-update":            ("self-update", True, "agents/self-update.md + 61"),
+    "skill-finder":           ("skill-finder", True, "agents/skill-finder.md + library/INDEX.md"),
     "devops-master":          ("devops-master", True, "references/domains/devops-deployment.md"),
     "qa-perf-a11y-master":    ("qa-perf-a11y-master", True, "references/01c-checklist-performance-seo-a11y.md + 01d"),
     "seo-playbook":           ("seo-playbook", True, "references/domains/seo-master.md"),
@@ -134,6 +135,7 @@ HOME_STAGE = {
     "project-brain": "intake",
     "slop-guard": "build",
     "seo-gap": "discover",
+    "skill-finder": "intake",
     "self-update": "intake",
     "creative-studio": "design",
     "motion-master": "design",
@@ -218,6 +220,9 @@ K = {
     ],
     "test-swarm": [
         (r"\b(load[- ]?test\w*|stress[- ]?test\w*|swarm|bug[- ]?bount\w*|fake (users|customers)|(100|200|500|1000) (users|personas|customers)|test (everything|all|it all)|brutal\w* test\w*|pentest my)\b", 2),
+    ],
+    "skill-finder": [
+        (r"\b(find (me )?(a |the )?(best )?skills?|which skills?|best skills?|skills? for (this|my|that|it)|search (for )?skills?|skill (finder|search|marketplace)|install (a |the )?skill|any skills? (for|that))\b", 2),
     ],
     "seo-gap": [
         (r"\b(keyword (research|gap)|competitor keywords?|content gap|serp|rank (higher|better|on google)|outrank\w*)\b", 2),
@@ -500,8 +505,15 @@ def plan(text, stack=None, installed=None):
         # in PIECE scope an always-on guard contributes its agent checklist only, not its full domain reference
         light = scope == "PIECE" and e["why"].startswith("always-on")
         load += [f"agents/{e['id']}.md"] + ([] if light else ref_files(SPECIALISTS[e["id"]][2]))
+    try:  # focused playbooks from the skill library (references none at session start, loads only these)
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import library
+        lib = [h["path"] for h in library.search(text, top=3)]
+    except (ImportError, OSError):
+        lib = []
+    load += lib[:2]
     return {
-        "input": text, "mode": mode, "scope": scope, "load": [f for f in dict.fromkeys(load) if os.path.isfile(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", f))],
+        "input": text, "mode": mode, "scope": scope, "library": lib, "load": [f for f in dict.fromkeys(load) if os.path.isfile(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", f))],
         "incident": incident, "stack": stack,
         "specialists": [e["id"] for e in entries],
         "stages": stages,

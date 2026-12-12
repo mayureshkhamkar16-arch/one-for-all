@@ -56,10 +56,16 @@ def codex_toml(meta, body):
             f"developer_instructions = {toml_str(body)}\n")
 
 
+CODEX_EVENTS = ("SessionStart", "PreToolUse", "PostToolUse", "UserPromptSubmit", "Stop")
+
+
 def codex_plugin_files(claude):
     keys = ("name", "version", "description", "author", "homepage", "repository", "license")
     manifest = {k: claude[k] for k in keys if k in claude}
-    manifest.update({"skills": "./.codex-plugin/skills", "hooks": "./hooks/hooks.json"})
+    manifest.update({"skills": "./.codex-plugin/skills", "hooks": "./.codex-plugin/hooks.json"})
+    # Codex runs only these hook events; the other events stay Claude Code only
+    hooks = json.loads((ROOT / "hooks" / "hooks.json").read_text(encoding="utf-8"))["hooks"]
+    codex_hooks = {"hooks": {e: v for e, v in hooks.items() if e in CODEX_EVENTS}}
     head = (ROOT / "SKILL.md").read_text(encoding="utf-8").split("\n---\n", 1)[0]
     entry = (head + "\n---\n\nThis is the Codex entry of the one-for-all plugin. The full skill is `SKILL.md` at the plugin root, three "
              "folders up from this file. Read it now and follow it. Every path it names (`scripts/`, `references/`, "
@@ -67,7 +73,8 @@ def codex_plugin_files(claude):
              "`python3 <plugin root>/scripts/route.py \"<request>\"`.\n")
     base = ROOT / ".codex-plugin"
     return ((base / "plugin.json", json.dumps(manifest, indent=2) + "\n"),
-            (base / "skills" / "one-for-all" / "SKILL.md", entry))
+            (base / "skills" / "one-for-all" / "SKILL.md", entry),
+            (base / "hooks.json", json.dumps(codex_hooks, indent=2) + "\n"))
 
 
 def main(argv):

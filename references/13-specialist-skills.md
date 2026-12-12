@@ -85,6 +85,7 @@ Stages, waves, dependencies and mode rules are encoded in `scripts/route.py` (un
 | `project-brain` | one common project brain (Obsidian vault + code graph), adapts to the user | intake + learn |
 | `slop-guard` | anti-slop and code-reuse gate after every write during build | build |
 | `seo-gap` | keyword and competitor gap from live pages | discover |
+| `skill-finder` | best skills for a need from this repo, installed skills, Anthropic and GitHub, scanned before install (`scripts/skill_finder.py`) | intake |
 | `self-update` | keeps OFA's own references and versions current, verified | intake (weekly) |
 | `grill-me` | relentless interview that stress-tests a plan until every decision is settled | intake |
 | `spec-writer` | gated spec before code: assumptions, success criteria, boundaries | discover |
