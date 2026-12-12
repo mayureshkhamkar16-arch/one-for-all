@@ -126,3 +126,26 @@ SOFTWARE.
 | ponytail | github.com/DietrichGebert/ponytail | MIT |
 | caveman | github.com/juliusbrussee/caveman | MIT or Apache-2.0 |
 | i-have-adhd | github.com/ayghri/i-have-adhd | MIT |
+
+
+## Ideas credited
+
+These projects shaped ideas that one-for-all rewrote in its own words. They are named here as credit.
+
+| Source (license) | Idea |
+|---|---|
+| pbakaus/impeccable (Apache-2.0) | deterministic design detector; heuristic scoring 0 to 4 per Nielsen heuristic plus a cognitive-load count |
+| Leonxlnx/taste-skill (MIT) | render at several widths and block "done" until checks pass, max 3 fix rounds |
+| anthropics/skills frontend-design | a named list of AI tells checked before building |
+| emilkowalski/skills (MIT) | exact motion numbers |
+| vercel-labs/web-interface-guidelines | the interaction floor |
+| nextlevelbuilder/ui-ux-pro-max-skill (MIT), Dammyjay93/interface-design | one persisted design system file reloaded every session |
+| VoltAgent/awesome-design-md, rohitg00/awesome-claude-design | DESIGN.md as the project's brand source of truth |
+| heydamir/unslop | audit first, then direction, then ordered passes |
+| eid0lon/zero-slop (Apache-2.0) | design and UX contract before code, reality pass, invented-proof flags |
+| cskwork/superdesign-skill (MIT) | independent critic, dated trend check, rendered-page gate |
+| ConardLi/web-design-skill (MIT) | brief read as dials (variance, motion, density), early v0 before full build |
+| Vanszs/Anti-AI-UI (MIT) | severity gate, written overrides, variety rules, logo-swap test |
+| samber/cc-skills frontend-design-deslop (MIT) | essence first, structure test, token limits, designed dark mode |
+
+Also credited for ideas: impeccable, taste-skill, frontend-design, emilkowalski/skills, vercel-labs/web-interface-guidelines, ui-ux-pro-max, caveman, ponytail, headroom, claude-mem, superpowers, trailofbits skills, Claude-BugHunter, obsidian-skills, last30days-skill, rtk, rea, agent-reach, system-design-primer, the-book-of-secret-knowledge, public-apis, awesome-design-md.

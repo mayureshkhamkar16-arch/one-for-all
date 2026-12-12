@@ -1,6 +1,6 @@
 # 28 - DESIGN.md convention
 
-Pattern comes from `VoltAgent/awesome-design-md` and `rohitg00/awesome-claude-design`: anchor every UI task to a project-local DESIGN.md so agents match the brand instead of defaulting to generic AI aesthetics.
+Anchor every UI task to a project-local DESIGN.md so agents match the brand instead of defaulting to generic AI aesthetics.
 
 ## The file
 

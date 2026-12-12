@@ -33,7 +33,7 @@ curl -sSL https://raw.githubusercontent.com/mayureshkhamkar16-arch/one-for-all/m
 iwr -useb https://raw.githubusercontent.com/mayureshkhamkar16-arch/one-for-all/main/install.ps1 | iex
 ```
 
-يثبّت السطران الأخيران المهارة أيضًا في Codex وGemini CLI وCursor وGitHub Copilot وOpenCode إذا كانت مثبتة. لـ Claude على الويب أو سطح المكتب أو ChatGPT أو أي ذكاء اصطناعي للمحادثة يقبل رفع الملفات: نزّل [`one-for-all-claude-ai.zip`](https://github.com/mayureshkhamkar16-arch/one-for-all/releases/latest/download/one-for-all-claude-ai.zip) وارفعه (في Claude: الإعدادات، الإمكانات، المهارات)، أو أرفقه واكتب: "فك ضغط هذا، واقرأ one-for-all/SKILL.md واتبعه".
+يثبّت السطران الأخيران المهارة أيضًا في Codex وGemini CLI وCursor وGitHub Copilot وOpenCode إذا كانت مثبتة. لـ Claude على الويب أو سطح المكتب أو ChatGPT أو Gemini أو أي ذكاء اصطناعي للمحادثة: الصق هذا السطر في المحادثة: `install this skill https://github.com/mayureshkhamkar16-arch/one-for-all`. يثبّت الذكاء الاصطناعي المهارة بنفسه، ولا تحتاج إلى تنزيل أي شيء.
 
 ثم اكتب `/ofa-go <فكرتك>`. لا تحتاج إلى معرفة البرمجة: اكتبها كما تشاء، بلغتك، أو الصق نص رسالة صوتية.
 

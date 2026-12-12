@@ -66,20 +66,20 @@ These come from studying the skills in section 4, written in our own words. `des
 - Dated trend check: when a trend is used, note the source and date, and use it only if it serves the brief.
 - The designer never approves its own work: `design-critic` and `design-jury` decide.
 
-## 4. Anti-slop skills studied (credit kept, ideas rewritten)
+## 4. Anti-slop checks built in
 
-| Skill (licence) | Idea taken |
-|---|---|
-| Leonxlnx/taste-skill (MIT) | render at several widths, block done until checks pass |
-| pbakaus/impeccable (Apache-2.0) | deterministic detector, heuristic scoring |
-| anthropics/skills frontend-design | named AI-tell list checked before building |
-| heydamir/unslop | audit first, then direction, then ordered passes |
-| nextlevelbuilder/ui-ux-pro-max-skill (MIT) | persisted design system file |
-| VoltAgent/awesome-design-md | DESIGN.md as the brand source of truth |
-| emilkowalski/skills (MIT) | exact motion numbers |
-| vercel-labs/web-interface-guidelines | interaction floor |
-| eid0lon/zero-slop (Apache-2.0) | design and UX contract before code, reality pass, invented-proof flags |
-| cskwork/superdesign-skill (MIT) | independent critic, dated trend check, rendered-page gate |
-| ConardLi/web-design-skill (MIT) | brief read as dials (variance, motion, density), early v0 before full build |
-| Vanszs/Anti-AI-UI (MIT) | severity gate, written overrides, variety rules, logo-swap test |
-| samber/cc-skills frontend-design-deslop (MIT) | essence first, structure test, token limits, designed dark mode |
+- Render at several widths, block done until checks pass
+- Deterministic detector, heuristic scoring
+- Named AI-tell list checked before building
+- Audit first, then direction, then ordered passes
+- Persisted design system file
+- DESIGN.md as the brand source of truth
+- Exact motion numbers
+- Interaction floor
+- Design and UX contract before code, reality pass, invented-proof flags
+- Independent critic, dated trend check, rendered-page gate
+- Brief read as dials (variance, motion, density), early v0 before full build
+- Severity gate, written overrides, variety rules, logo-swap test
+- Essence first, structure test, token limits, designed dark mode
+
+Ideas were rewritten in our own words; sources are credited in `THIRD_PARTY_NOTICES.md`.

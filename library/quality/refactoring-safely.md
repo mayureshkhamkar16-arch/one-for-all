@@ -2,7 +2,7 @@
 name: refactoring-safely
 description: Restructures code without changing behavior using characterization tests, small reversible steps and separate commits, so refactors never become outages.
 category: quality
-triggers: [refactor, refactoring, restructure code, clean up safely, extract function, rename safely, legacy code change, strangler]
+triggers: [refactor, refactoring, restructure code, clean up safely, extract function, rename safely, legacy code change, strangler, clean up code, simplify code, improve readability, reduce duplication, restructure module, tidy code]
 agents: [deep-modules, tdd-loop, two-pass-review]
 ---
 # Refactoring safely
@@ -31,6 +31,8 @@ Code structure improves in small verified steps while observable behavior stays 
 7. For big replacements use the strangler approach: put an interface in front of the old code, route a small share of calls to the new implementation behind a flag, compare results, then migrate fully and delete the old path.
 8. Keep public interfaces stable. If one must change, add the new one, migrate callers, deprecate, then remove in a later release.
 9. Review the final diff: it should be easy to verify that each change is behavior-preserving. Large mechanical moves go in their own PR.
+10. Delete dead code only with evidence: search usages, check dynamic references (reflection, string-based routing, config) and check logs or coverage for runtime use.
+11. Measure the result against the goal from step 1: lines removed, duplicate blocks gone, functions simplified, test time, or a benchmark if hot code was touched.
 
 ## Checks (done when)
 - Characterization tests existed and passed before the first structural change.
@@ -38,6 +40,7 @@ Code structure improves in small verified steps while observable behavior stays 
 - No test expectations changed, except where a test was asserting implementation details and that is explained.
 - No behavior change, bug fix or feature is mixed into refactor commits.
 - The stated goal is met and the next intended change is now simpler.
+- The stated goal is measurably met.
 
 ## Pitfalls
 - Refactoring without tests and relying on "it looks the same". Write characterization tests first.

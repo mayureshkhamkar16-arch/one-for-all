@@ -40,11 +40,11 @@ HERE = Path(__file__).resolve().parent
 
 # seat_name -> (class, provider, default_model_id)
 SEATS = [
-    ("xl-anthropic", "XL", "anthropic", "claude-opus-4-7"),
-    ("xl-openai", "XL", "openai", "o1"),
-    ("xl-google", "XL", "google", "gemini-2.5-pro"),
+    ("xl-anthropic", "XL", "anthropic", "claude-opus-5-5"),
+    ("xl-openai", "XL", "openai", "gpt-6-astra"),
+    ("xl-google", "XL", "google", "gemini-pro-latest"),
     ("l-anthropic", "L", "anthropic", "claude-sonnet-5-5"),
-    ("l-openai", "L", "openai", "gpt-4o"),
+    ("l-openai", "L", "openai", "gpt-6.2-sol"),
 ]
 
 DEFAULT_TIMEOUT = 60

@@ -2,8 +2,8 @@
 name: competitive-analysis
 description: Maps direct, indirect and substitute competitors across features, pricing, positioning and channels; use when choosing positioning or a roadmap.
 category: growth
-triggers: [competitive analysis, competitors, competitor comparison, feature matrix, positioning map, swot, alternatives, competitor pricing]
-agents: [competitor-radar, research-streams, source-verifier]
+triggers: [competitive analysis, competitors, competitor comparison, feature matrix, positioning map, swot, alternatives, competitor pricing, competitive report, battlecard, competitor brief, competitive intelligence, win loss, competitor update, sales battlecard]
+agents: [competitor-radar, research-streams, source-verifier, docs-master]
 ---
 # Competitive analysis
 
@@ -28,6 +28,9 @@ Builds a sourced picture of who you compete with, where they are strong or weak,
    - Roadmap: gaps that block deals versus nice-to-haves.
    - Sales: objection handling and comparison talking points.
 9. Set a refresh cadence (quarterly) and a trigger list (price change, major launch, funding, acquisition) that prompts an update.
+10. Write it up for the decision at hand. Leadership report (2 to 5 pages): a 3 to 5 bullet summary of what changed and the actions, the positioning map, competitor moves since the last report with dates and links, win and loss rates with sample sizes, and actions with owner and date.
+11. Sales battlecard (one page per competitor): who they sell to, where we win (with proof), where they win and how to reframe, common objections with short answers, discovery questions, claims we must not make, last verified date and owner.
+12. Every competitor claim is factual, current and sourced; remove anything disparaging or unverifiable. A sales lead and a product lead review before publishing, and cards are refreshed quarterly or on a trigger event.
 
 ## Checks (done when)
 - At least one substitute or status quo option is included.
@@ -35,6 +38,7 @@ Builds a sourced picture of who you compete with, where they are strong or weak,
 - Review themes are counted, not just quoted.
 - The output names a target segment and a differentiating claim backed by evidence.
 - An owner and refresh date are set.
+- Reports open with actions; win and loss figures include sample sizes; each battlecard fits one page and has an honest "where they win" section.
 
 ## Pitfalls
 - Feature-count comparisons miss why customers buy; weigh by what buyers say they value.
@@ -42,3 +46,4 @@ Builds a sourced picture of who you compete with, where they are strong or weak,
 - Ignoring the status quo, which is often the biggest competitor.
 - Copying a competitor's roadmap rather than finding where you win.
 - Letting the analysis go stale; pricing and features change monthly in many markets.
+- False or unverifiable claims about competitors create legal risk; escalate to legal counsel before public comparative claims.

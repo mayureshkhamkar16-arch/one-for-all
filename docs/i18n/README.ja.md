@@ -31,7 +31,7 @@ curl -sSL https://raw.githubusercontent.com/mayureshkhamkar16-arch/one-for-all/m
 iwr -useb https://raw.githubusercontent.com/mayureshkhamkar16-arch/one-for-all/main/install.ps1 | iex
 ```
 
-最後の 2 行は、Codex、Gemini CLI、Cursor、GitHub Copilot、OpenCode が入っていれば、それらにもスキルを入れます。Claude の Web 版やデスクトップ版、ChatGPT など、ファイルを添付できるチャット AI では [`one-for-all-claude-ai.zip`](https://github.com/mayureshkhamkar16-arch/one-for-all/releases/latest/download/one-for-all-claude-ai.zip) をダウンロードしてアップロードするか (Claude では 設定、機能、スキル)、添付して「これを解凍し、one-for-all/SKILL.md を読んで従って」と伝えてください。
+最後の 2 行は、Codex、Gemini CLI、Cursor、GitHub Copilot、OpenCode が入っていれば、それらにもスキルを入れます。Claude の Web 版やデスクトップ版、ChatGPT、Gemini などのチャット AI では、この 1 行をチャットに貼り付けてください: `install this skill https://github.com/mayureshkhamkar16-arch/one-for-all`。AI が自分でスキルを入れるので、何もダウンロードする必要はありません。
 
 あとは `/ofa-go <あなたのアイデア>` と入力するだけ。コーディングの知識は不要です。崩れた文章でも、日本語でも、音声メモの書き起こしでも構いません。
 

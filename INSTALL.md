@@ -70,17 +70,21 @@ Gemini CLI: when `~/.gemini` exists, the installers also write every `/ofa-*` co
 
 The plugin brings the skill, commands, agents and hooks. Plugins run no install script, so the first session start fetches the companion skills in the background (once a day at most until they are present; log in `~/.claude/.ofa-companions.log`). They load from the next session. `OFA_NO_COMPANIONS=1` opts out.
 
-## 3. Claude desktop / Claude web, ChatGPT, Gemini (and any chat AI with file upload)
+## 3. Claude desktop / Claude web, ChatGPT, Gemini (and any chat AI)
 
-ChatGPT and Gemini: upload the same zip once in Skills (ChatGPT: under Plugins; Gemini: the Skills page), then Create, Upload; it stays for every chat on that account. Where a plan has no Skills page, and in other chat AIs, attach the zip and say "Unzip this, read one-for-all/SKILL.md and follow it." Code execution must be on.
+Paste this one line into the chat, the same line as every other AI:
 
-Install once, use everywhere: a skill saved in your Claude account works in every chat on every device, and also loads in Claude Code in the terminal (signed in with that account, v2.1.273 or later) and in Claude Code cloud sessions. Every installer in this guide also leaves this zip as `one-for-all.zip` in your Downloads folder. A skill installed only in Claude Code never appears in chat, so this one upload is the only manual step.
+```text
+install this skill https://github.com/mayureshkhamkar16-arch/one-for-all
+```
 
-claude.ai accepts at most 200 files per skill zip and OFA has over 600, and drops archives inside the upload, so use the claude.ai build (192 files): SKILL.md, `unpack.py`, `MANIFEST.txt`, `references/` and `agents/` as real files, and 5 plain-text packs that hold every other file of the repository. At the start of each conversation Claude runs `unpack.py` by itself: it rebuilds the full skill in `/tmp/one-for-all` byte for byte and checks every file against the SHA-256 manifest (`N/N files verified`). Nothing is cut, and you never unpack anything yourself.
+You never download or unzip anything. With code execution on, the AI fetches the skill in its own sandbox, rebuilds and checks every file, and hands you the finished skill: save it once (Claude: one click, or Settings, Capabilities, Skills; ChatGPT: Skills under Plugins; Gemini: the Skills page) and it stays for every chat on that account. Without code execution, or where the sandbox cannot reach GitHub, the AI reads the skill straight from GitHub for that conversation.
 
-1. Download [`one-for-all-claude-ai.zip`](https://github.com/mayureshkhamkar16-arch/one-for-all/releases/latest/download/one-for-all-claude-ai.zip) from the latest release, or build it: `python3 scripts/build_claude_ai.py`.
-2. Open Claude, go to Settings, Capabilities, Skills. Remove an older one-for-all first.
-3. Upload the zip. Code execution must be on, so Claude can unpack the skill and run the scripts.
+Install once, use everywhere: a skill saved in your Claude account works in every chat on every device, and also loads in Claude Code in the terminal (signed in with that account, v2.1.273 or later) and in Claude Code cloud sessions. A skill installed only in Claude Code never appears in chat, so paste the line once in a Claude chat and save the skill it hands you: that one save is the only manual step.
+
+claude.ai accepts at most 200 files per skill zip and OFA has over 1,200, and drops archives inside the upload, so use the claude.ai build (192 files): SKILL.md, `unpack.py`, `MANIFEST.txt`, `references/` and `agents/` as real files, and 5 plain-text packs that hold every other file of the repository. At the start of each conversation Claude runs `unpack.py` by itself: it rebuilds the full skill in `/tmp/one-for-all` byte for byte and checks every file against the SHA-256 manifest (`N/N files verified`). Nothing is cut, and you never unpack anything yourself.
+
+Fallback only, when a chat cannot reach GitHub at all: every installer in this guide leaves the same build as `one-for-all.zip` in your Downloads folder, the latest release carries it as [`one-for-all-claude-ai.zip`](https://github.com/mayureshkhamkar16-arch/one-for-all/releases/latest/download/one-for-all-claude-ai.zip), and `python3 scripts/build_claude_ai.py` builds it. Remove an older one-for-all in Settings, Capabilities, Skills, then upload it there.
 
 Hooks and shell helpers do not apply on claude.ai (no local shell). The style is on whenever the skill is loaded; to keep it on in every chat, paste this once into Settings, Profile, personal preferences (or a Project's instructions):
 
