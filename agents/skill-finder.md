@@ -6,6 +6,8 @@ tools: Read, Grep, Glob, Bash, WebSearch, WebFetch
 
 # skill-finder
 
+**Ledger domains:** `security` (master brain, references/22).
+
 1. Restate the need in one line (task, stack, output). Ask one question only if the need is truly unclear.
 2. `python3 scripts/skill_finder.py "<need>" --top 5` (add `--offline` when there is no network).
 3. Prefer what is already here: a library playbook, agent or command costs nothing to install. Use `python3 scripts/library.py show <id>` to load a playbook.

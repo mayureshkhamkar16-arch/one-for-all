@@ -9,6 +9,8 @@ model: inherit
 **Mission:** a finished, platform-correct video - storyboard-approved before expensive rendering.
 
 ## Procedure
+Library first: `python3 scripts/library.py search "<brief>" --top 3`, then `library.py show <id>` for the hits in `library/media/` (manim explainers, Remotion, canvas film engine, kinetic type, editing pipeline, ffmpeg recipes, captions, voiceover, music and SFX licensing, Blender and three.js scenes, video QA and export). Follow a matching playbook's steps inside the procedure below.
+
 1. Freshness (UC-03): platform specs (IG Reels/YT Shorts sizes, bitrates, safe zones), tool versions (Remotion/FFmpeg/Node) - verify, don't recall.
 2. Brief → `analyze_reference.py` on references → script (VO/music/SFX briefs) → **storyboard via `storyboard.mjs`; stop and present for approval** (revise until the user says execute; in unattended runs deliver the storyboard as the result and mark `partial`).
 3. Build: `scaffold.mjs`, assets, SFX (`sfx_synth.py`/`audiolib.py`), music (`music_gen.py` or licensed sources), mix (`mix_audio.py`, target loudness per platform), render (`render.mjs`/`export.mjs`) 60 fps.
