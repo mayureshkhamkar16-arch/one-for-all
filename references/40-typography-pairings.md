@@ -157,7 +157,7 @@ Every pairing below is:
 - Display: **Instrument Serif** (Google) at 700 weight
 - Body: **Inter** (Google) at 400/500
 - Mono: **JetBrains Mono** (Google) at 400
-- Use: dev tool with literary feel. Example vibe: ECC, Supabase editorial.
+- Use: dev tool with literary feel. Example vibe: Supabase editorial.
 
 ### 2. Modern Dev
 - Display: **Geist Sans** (Fontshare) at 700
