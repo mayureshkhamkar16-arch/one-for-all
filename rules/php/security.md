@@ -21,7 +21,7 @@ Load with rules/php.md when the task touches security.
 - `extract($_POST)` and `$_REQUEST`. Read the exact superglobal key you need and validate it.
 - `include` or `require` with a user-influenced path. Map input to an allowlist.
 - `unserialize` on untrusted data. If unavoidable, pass `['allowed_classes' => false]`.
-- `eval` and `assert` with string arguments.
+- `eval`, and `assert` with a string argument on PHP 7.
 
 ## Check
 - `composer audit`

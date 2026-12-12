@@ -9,7 +9,7 @@ Load with rules/python.md when the task touches performance.
 - Iterate large files line by line and stream with generators and `itertools.islice`.
 - Use `__slots__` or `dataclass(slots=True)` when creating millions of objects.
 - Vectorise numeric work with NumPy or Polars instead of Python loops.
-- Use `asyncio` for IO-bound fan-out and `ProcessPoolExecutor` for CPU-bound work (the GIL blocks threads on CPU).
+- Use `asyncio` for IO-bound fan-out and `ProcessPoolExecutor` for CPU-bound work (the GIL blocks threads on CPU unless you run a free-threaded build, supported from 3.14).
 - Batch database writes (`executemany`, bulk inserts) and kill N plus 1 with `selectinload` or `joinedload` in SQLAlchemy.
 - Compile regexes once at module level.
 - Track memory with `tracemalloc.start()` and `tracemalloc.take_snapshot()`.
