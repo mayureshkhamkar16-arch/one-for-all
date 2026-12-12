@@ -1,20 +1,23 @@
 <div align="center">
 
-# one-for-all
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/banner-dark.svg">
+  <img src="assets/banner-light.svg" alt="one-for-all: an AI engineering team in one skill" width="640">
+</picture>
 
-### The only skill a vibe coder needs to ship a production-grade web or mobile app.
+### Ship a production-grade web or mobile app with a full AI team behind you.
+
+85 specialists in one skill. The router picks the few your task needs, they work in parallel and talk to each other, and gates and juries check the result before you see it.
 
 From a broken prompt to deployed code, in any country and any language, with zero AI slop and a 200-persona test pass.
 
-**Learns from you. Improves itself. Beats every specialist in its box because it brings all specialists to every box.**
-
 *One skill. Every specialist. Only the ones your task needs.*
 
-[![version](https://img.shields.io/badge/version-3.2.0-black)](CHANGELOG.md)
+[![version](https://img.shields.io/badge/version-3.3.0-black)](CHANGELOG.md)
 [![license](https://img.shields.io/badge/license-MIT-black)](LICENSE)
 [![deps](https://img.shields.io/badge/dependencies-0-black)](#proof-not-promises)
-[![tests](https://img.shields.io/badge/tests-188_passing-black)](gold/tests)
-[![gates](https://img.shields.io/badge/suite_checks-486%2F486-black)](scripts/check_suite.py)
+[![tests](https://img.shields.io/badge/tests-767_passing-black)](gold/tests)
+[![gates](https://img.shields.io/badge/suite_checks-492%2F492-black)](scripts/check_suite.py)
 [![routing](https://img.shields.io/badge/routing_recall-1.0-black)](scripts/route_eval.py)
 
 [![any-ai](https://img.shields.io/badge/runs_on-Claude_%7C_Codex_%7C_ChatGPT_%7C_Gemini_%7C_Cursor_%7C_Zed_%7C_Qwen_%7C_Trae_%7C_Kiro-black)](#runs-on)
