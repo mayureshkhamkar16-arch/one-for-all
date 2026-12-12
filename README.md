@@ -21,7 +21,7 @@ From a broken prompt to deployed code, in any country and any language, with zer
 
 English | [Hindi](docs/i18n/README.hi.md) | [Español](docs/i18n/README.es.md) | [Português](docs/i18n/README.pt-BR.md) | [Français](docs/i18n/README.fr.md) | [Deutsch](docs/i18n/README.de.md) | [日本語](docs/i18n/README.ja.md) | [简体中文](docs/i18n/README.zh-CN.md) | [العربية](docs/i18n/README.ar.md)
 
-[Install](#install-in-one-line) | [Start here](#start-here) | [What it can do](#what-it-can-do) | [All 84 specialists](#all-84-specialists) | [Proof](#proof-not-promises) | [FAQ](#faq)
+[Install](#install-in-one-line) | [Start here](#start-here) | [What it can do](#what-it-can-do) | [All 85 specialists](#all-85-specialists) | [Proof](#proof-not-promises) | [FAQ](#faq)
 
 </div>
 
@@ -147,7 +147,7 @@ From a clone of this repository:
 | Preview every file it would write, touch nothing | `./install.sh --dry-run` |
 | Install into this project only (`./.claude/`) | `./install.sh --project` |
 | Commands only, no hooks | `./install.sh --no-hooks` |
-| Skip the companion skills (ponytail, caveman, i-have-adhd) | `./install.sh --no-companions` or `OFA_NO_COMPANIONS=1` |
+| Skip the companion skills (ponytail, caveman, i-have-adhd, rtk) | `./install.sh --no-companions` or `OFA_NO_COMPANIONS=1` |
 | Minimal hooks (guard and session resume) | `./install.sh --minimal` |
 | Diagnose Python, paths and permissions | `./install.sh --doctor` |
 | Remove everything it installed | `./install.sh --uninstall` |
@@ -156,7 +156,7 @@ From a clone of this repository:
 | Turn off single hooks | `OFA_DISABLED_HOOKS=speed,compact` (ids in [hooks/README.md](hooks/README.md)) |
 | Install with npm | `npx one-for-all-suite install` (once the package is published) |
 
-The installer backs up `settings.json` before any write and is safe to run twice. It also installs the companion skills ponytail, caveman and i-have-adhd from GitHub at pinned commits; offline or on failure it skips them and OFA uses its bundled styles. Plugin installs: run `python3 <skill-dir>/scripts/companions.py install` once. Full guide: [INSTALL.md](INSTALL.md).
+The installer backs up `settings.json` before any write and is safe to run twice. It also installs the companion skills ponytail, caveman and i-have-adhd from GitHub at pinned commits, and the rtk token compressor (checksum-verified installer, Apache-2.0 edition; skip it with `OFA_NO_RTK=1`), which shrinks command output before the model reads it; offline or on failure it skips them and OFA uses its bundled styles. Plugin installs: run `python3 <skill-dir>/scripts/companions.py install` once. Full guide: [INSTALL.md](INSTALL.md).
 
 </details>
 
@@ -252,12 +252,17 @@ The core `SKILL.md` is 177 lines. A single task usually loads 2 to 6 more files.
 | Agent teamwork | specialists talk to each other while they work: ask instead of guessing, answer, hand off, raise a blocker that stops the stage gate, record decisions; works in every tool, alongside native agent messaging | `/ofa-bus` |
 | Learns from you | the corrections you repeat across sessions become lessons with a confidence score; only trusted ones load at session start, ranked by project and stack, inside a 1200-character budget | `/ofa-lessons` |
 | Setup security | scans CLAUDE.md, AGENTS.md, skills, agents, hooks, MCP servers and permissions for secrets, prompt injection, hidden text, risky hooks and open permissions; runs in CI too ([security guide](docs/security-guide.md)) | `/ofa-agent-scan` |
+| Your way | switch off hard gates, juries, approvals or the skill picker in plain words ("no gates", "just warn", "skip tests", "vibe mode", "team mode"); say nothing and the normal path runs; per project (a team commits `.ofa/prefs.json`) or for every project | `/ofa-prefs` |
+| Skill picker | each new task pops up the best agents, playbooks and commands; you pick, or it goes with option 1 | automatic, `suggest=show` or `off` |
+| Playbook library | 419 focused playbooks (Postgres tuning, Remotion and Manim video, Helm, dunning, Spring Security, prompt injection defense and more) that cost zero tokens until a task needs one | `python3 scripts/library.py search "<task>"` |
+| Skill finder | the best skills for a need from this repo, your installed skills, Anthropic's official skills and GitHub by stars; scans any outside skill before install | `/ofa-find-skill` |
+| Guard hooks | 33 hooks: secret leaks in prompts and files, `--no-verify`, pushes to main, foreground dev servers, stray docs, debug leftovers, auto-format, test reminders, compaction save and restore, MCP audit log; each one can be switched off by id | `OFA_DISABLED_HOOKS=id` |
 | Install care | list, repair, uninstall with a backup, core or full agent profile, "which command fits this task"; per-hook off switch and a session-context cap ([troubleshooting](TROUBLESHOOTING.md)) | `/ofa-manage` |
 | Self-improvement | flags stale references and outdated packages, then patches them on a branch after checking dated sources | `/ofa-update` |
 
-All 82 commands: [`commands/`](commands).
+All 84 commands: [`commands/`](commands). 419 playbooks: [`library/INDEX.md`](library/INDEX.md). 34 language rule sets with security, testing, patterns and performance topics: [`rules/`](rules).
 
-## All 84 specialists
+## All 85 specialists
 
 Click a group to open it. The router picks from this list; you never load all of them.
 
@@ -459,13 +464,13 @@ Requirements: Python 3.8 or newer for the scripts. Without Python, the Markdown 
 
 ## Works with your other skills
 
-The installers add ponytail, caveman and i-have-adhd for you, pinned and opt-out (`OFA_NO_COMPANIONS=1`). If headroom, impeccable or the official GSAP skills are installed, OFA uses them too. Anything missing falls back to OFA's bundled version, so nothing needs a manual second install.
+The installers add ponytail, caveman, i-have-adhd and rtk for you, pinned and opt-out (`OFA_NO_COMPANIONS=1`). If headroom, impeccable or the official GSAP skills are installed, OFA uses them too. Anything missing falls back to OFA's bundled version, so nothing needs a manual second install.
 
 ## FAQ
 
 **Do I need to know how to code?** No, not for `/ofa-go`. You describe the idea and confirm the brief. OFA does the rest and explains what it did.
 
-**Will it load all 84 specialists and burn my tokens?** No. The router loads only what the task needs; a single task usually adds 2 to 6 files.
+**Will it load all 85 specialists and burn my tokens?** No. The router loads only what the task needs; a single task usually adds 2 to 6 files.
 
 **Can I use just one part?** Yes. Ask for one thing in plain words, or run one command such as `/ofa-swarm` or `/ofa-legal`.
 
