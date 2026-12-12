@@ -17,7 +17,7 @@ Every module has an owner, a declared public API and allowed dependencies, and C
 
 ## Steps
 1. List modules with: path, owner team, purpose, public API entry point, allowed dependencies. Keep it in `docs/modules.md` or a machine-readable file next to the code.
-2. Assign owners in `CODEOWNERS` (GitHub, GitLab and Bitbucket all support a form of it):
+2. Assign owners in `CODEOWNERS` (GitHub and GitLab support it natively):
    ```text
    /modules/billing/   @org/payments-team
    /modules/orders/    @org/orders-team

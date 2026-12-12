@@ -18,7 +18,7 @@ A triaged list of real scanner findings, a CI job that fails on new high-severit
 ## Steps
 1. Secrets in the working tree and history (gitleaks):
    ```bash
-   gitleaks detect --source . --redact --report-path gitleaks.json
+   gitleaks git --redact --report-path gitleaks.json .
    ```
    Any hit is an incident first: revoke the credential, then clean up.
 2. Static analysis (Semgrep community rules):

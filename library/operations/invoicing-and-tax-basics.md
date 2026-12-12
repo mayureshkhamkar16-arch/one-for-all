@@ -27,7 +27,7 @@ Invoices carry the fields tax authorities commonly require, numbering is gapless
    - Business-to-business cross-border sales, which may use reverse charge (buyer accounts for the tax) with a required invoice note.
 6. Capture evidence of buyer location and business status at checkout (billing address, validated tax id, IP country) and store it with the order.
 7. Consider a tax calculation service if you sell in many jurisdictions; feed it product tax codes and addresses rather than maintaining rate tables yourself.
-8. Retain invoices and evidence for the longest retention period that applies to you (often 5 to 10 years) in a tamper-evident store.
+8. Retain invoices and evidence for the longest retention period your jurisdiction requires, in a tamper-evident store.
 9. Reconcile tax collected vs tax filed each period.
 
 ## Checks (done when)

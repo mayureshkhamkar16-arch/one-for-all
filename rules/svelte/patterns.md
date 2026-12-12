@@ -12,7 +12,7 @@ Load with rules/svelte.md when the task touches patterns.
 - Mutate with form actions and progressive enhancement via `use:enhance`.
 - Read page state from `$app/state` (SvelteKit 2.12 plus) instead of `$app/stores`.
 - Group routes with layout groups such as `(app)` and `(marketing)`.
-- Import shared code through the `$lib` alias.
+- Import shared code through the `$lib` alias (`#lib` subpath import in SvelteKit 3).
 
 ## Avoid
 - `$effect` to sync one piece of state into another. Use `$derived`.

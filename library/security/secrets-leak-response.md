@@ -23,7 +23,7 @@ A leaked credential that is dead within minutes, replaced without downtime, chec
 5. If abuse is found, switch to incident response: contain, preserve logs, assess data accessed, and check notification duties.
 6. Find other copies in history and elsewhere:
    ```bash
-   gitleaks detect --source . --redact
+   gitleaks git --redact .
    trufflehog git file://. --only-verified
    ```
 7. Remove from history if the repository is shared, after revocation: use `git filter-repo --replace-text replacements.txt`, force-push with coordination, ask collaborators to re-clone, and request cache purge from the hosting provider if public.

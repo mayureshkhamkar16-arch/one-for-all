@@ -31,7 +31,7 @@ helm lint ./chart --strict
 helm template rel ./chart -f values-prod.yaml | kubeconform -strict -summary
 ```
 8. Add `helm-unittest` tests or snapshot rendered output for critical templates.
-9. Deploy with `helm upgrade --install <rel> ./chart -n <ns> --create-namespace -f values-<env>.yaml --atomic --timeout 10m`. `--atomic` (Helm 3) rolls back on failure and implies waiting; Helm 4 renamed it, so check `helm upgrade --help` for your version.
+9. Deploy with `helm upgrade --install <rel> ./chart -n <ns> --create-namespace -f values-<env>.yaml --atomic --timeout 10m`. `--atomic` (Helm 3) rolls back on failure and implies waiting; Helm 4 renames it `--rollback-on-failure` (`--atomic` still works but is deprecated).
 10. Preview changes before applying with the `helm-diff` plugin: `helm diff upgrade <rel> ./chart -f values-<env>.yaml`.
 11. Publish charts to an OCI registry: `helm package ./chart` then `helm push <chart>-<ver>.tgz oci://<registry>/charts`.
 12. Roll back with `helm history <rel>` and `helm rollback <rel> <revision>`.
@@ -47,5 +47,5 @@ helm template rel ./chart -f values-prod.yaml | kubeconform -strict -summary
 - Secrets in `values.yaml` end up in git and in the release Secret; reference an external secret store instead.
 - Changing immutable fields (Deployment selector labels) makes upgrades fail; never change `selector` after the first release.
 - Deep `if` nesting in templates becomes unreadable; prefer sensible defaults over flags for every field.
-- `helm upgrade` without `--atomic` or `--wait` reports success before pods are ready.
+- `helm upgrade` without `--atomic` (`--rollback-on-failure` in Helm 4) or `--wait` reports success before pods are ready.
 - CRDs in `crds/` are installed once and never upgraded by Helm; manage CRD upgrades separately.

@@ -20,7 +20,7 @@ Code ships dark and is released by configuration to chosen users or percentages,
 2. Classify every flag at creation: release (short-lived), experiment (time-boxed), ops or kill switch (long-lived), permission or entitlement (long-lived, often better modelled as plan data).
 3. Define flags in one typed registry with key, type, default, owner, purpose and expiry date:
    ```ts
-   export const flags = { newCheckout: { key: "new-checkout", default: false, owner: "payments", expires: "2026-06-30" } };
+   export const flags = { newCheckout: { key: "new-checkout", default: false, owner: "payments", expires: "2027-06-30" } };
    ```
 4. Evaluate on the server with a context (user id, tenant id, region, plan). Client apps receive evaluated values, not targeting rules.
 5. Defaults must be safe: if the flag service is unreachable, use the coded default (usually the old behaviour) with a short evaluation timeout and a local cache of last known values.

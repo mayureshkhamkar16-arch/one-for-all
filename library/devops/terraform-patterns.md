@@ -16,13 +16,13 @@ Infrastructure changes that are planned, reviewed, applied from CI with locked r
 
 ## Steps
 1. Split state by blast radius: one root module per environment and layer (for example `network/`, `data/`, `app/` under `envs/prod/`). Never share one state across prod and non-prod.
-2. Use a remote backend with locking and versioning, for example S3 with `use_lockfile = true` (recent versions) or a DynamoDB table, GCS, or Azure Blob. Enable bucket versioning and encryption; restrict who can read state, since it contains secrets.
+2. Use a remote backend with locking and versioning, for example S3 with `use_lockfile = true` (Terraform 1.10+; the DynamoDB table lock is deprecated), GCS, or Azure Blob. Enable bucket versioning and encryption; restrict who can read state, since it contains secrets.
 3. Pin versions:
 ```hcl
 terraform {
   required_version = ">= 1.6"
   required_providers {
-    aws = { source = "hashicorp/aws", version = "~> 5.0" }
+    aws = { source = "hashicorp/aws", version = "~> 6.0" }
   }
 }
 ```

@@ -16,7 +16,7 @@ You build Nuxt pages that fetch once on the server, hydrate without mismatch, pi
 - Deciding between SSR, static, SPA or hybrid rendering per route.
 
 ## Steps
-1. Follow the directory conventions: `pages/` for routes, `components/` and `composables/` auto-imported, `server/api/` and `server/routes/` for Nitro handlers, `middleware/` for route guards.
+1. Follow the directory conventions: `pages/` for routes, `components/` and `composables/` auto-imported, `middleware/` for route guards (these live under `app/` in Nuxt 4), and `server/api/` and `server/routes/` at the project root for Nitro handlers.
 2. Fetch page data with `useFetch` or `useAsyncData`, not raw `$fetch` in `setup`, so the server payload is reused on hydration.
    ```ts
    const { data, status, error, refresh } = await useFetch("/api/products", {

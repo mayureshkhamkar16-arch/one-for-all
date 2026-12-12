@@ -22,7 +22,7 @@ A written assessment of an existing system built from evidence (history, churn, 
    git log --since="12 months ago" --format= --name-only | grep -v '^$' | sort | uniq -c | sort -rn | head -30
    ```
 3. Cross hotspots with size and complexity (line counts from `cloc` or `tokei`, or your linter's complexity report). Large, complex and frequently changed files are the top refactor candidates.
-4. Find knowledge risk: authors per hotspot with `git shortlog -sn -- <path>`. One dominant author who left means a bus factor problem.
+4. Find knowledge risk: authors per hotspot with `git shortlog -sn HEAD -- <path>`. One dominant author who left means a bus factor problem.
 5. Find coupling: files that often change together in the same commit across module boundaries point to a hidden dependency.
 6. Map incidents and bugs to modules; count per area. Note recurring causes (config, data migrations, third-party outages).
 7. Check safety nets: test coverage per hotspot, CI duration, flaky test count, time from merge to production, rollback ability.

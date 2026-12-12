@@ -24,7 +24,7 @@ Cross-border shipments carry correct classification, origin, value and documents
 6. Prepare documents: commercial invoice (seller, buyer, description, HS code, origin, quantity, unit value, currency, Incoterm), packing list, certificate of origin when claiming preference, licenses or permits for controlled goods.
 7. Screen every party (buyer, consignee, end user, banks where relevant) against applicable sanctions and denied-party lists before shipping; record the result and date.
 8. Check export controls and destination restrictions for the product and country, including embargoes.
-9. Keep records of classification rationale, screening, invoices and declarations for the retention period required (often 5 years or more).
+9. Keep records of classification rationale, screening, invoices and declarations for the retention period your customs authority requires.
 
 ## Checks (done when)
 - Each shipped SKU has an HS code, origin and rationale on file.

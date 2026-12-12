@@ -11,7 +11,7 @@ Load with rules/vue.md when the task touches performance.
 - Use `v-show` for frequent toggles and `v-if` for rarely shown content.
 - Pass stable props; avoid new object literals each render to child components.
 - Debounce watchers that trigger network requests.
-- Split vendor chunks with `build.rollupOptions.output.manualChunks` when measured.
+- Split vendor chunks through `build.rolldownOptions` (`rollupOptions` before Vite 8) chunk settings when measured.
 - Analyse bundles with `rollup-plugin-visualizer`.
 
 ## Avoid

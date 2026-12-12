@@ -31,7 +31,7 @@ export PAYMENT_API_KEY="<PAYMENT_API_KEY>"   # set by the platform, not by hand
 11. Audit: enable store access logs and alert on unusual reads or reads from unknown identities.
 
 ## Checks (done when)
-- `gitleaks detect` (or equivalent) over full git history returns no live secrets.
+- `gitleaks git` (or equivalent) over full git history returns no live secrets.
 - No container image layer or CI log contains a secret value.
 - Each workload can read only its own secrets (verified by a denied read of another path).
 - A rotation runbook exists and a rotation was performed without downtime.

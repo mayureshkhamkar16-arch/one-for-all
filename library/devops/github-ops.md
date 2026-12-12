@@ -53,4 +53,4 @@ gh api repos/{owner}/{repo}/rulesets
 - Admins bypassing protection by default; disable bypass or limit the bypass list.
 - CODEOWNERS teams need write access to the repo or their review does not count.
 - Long-lived classic tokens with `repo` scope on a bot account are a top leak risk; rotate to Apps.
-- Enabling "Require approval of the most recent push" without enough reviewers can deadlock small teams.
+- Enabling "Require approval of the most recent reviewable push" without enough reviewers can deadlock small teams.

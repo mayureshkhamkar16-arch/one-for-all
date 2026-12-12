@@ -19,7 +19,7 @@ You get Swift types that receive their dependencies through initializers behind 
 1. Find hidden dependencies: network, clock, storage, random, location, analytics. Each becomes a small protocol describing what the feature needs, not the whole SDK.
    ```swift
    protocol OrdersAPI: Sendable { func fetchOrders() async throws -> [Order] }
-   protocol Clock: Sendable { func now() -> Date }
+   protocol DateProvider: Sendable { func now() -> Date }
    ```
 2. Inject through the initializer with production defaults set at the composition root (app entry), not inside the type:
    ```swift
