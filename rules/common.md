@@ -80,7 +80,7 @@ Hard rules. Any pack under `rules/<lang>.md` may tighten these but never loosen 
 
 ## Accessibility
 
-- WCAG 2.1 AA minimum.
+- WCAG 2.2 AA minimum.
 - Keyboard-reachable every interactive element. Visible focus state.
 - Alt text on every meaningful image. Empty alt for decoration.
 - Semantic HTML first; ARIA only to patch a gap.
