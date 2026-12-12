@@ -149,3 +149,7 @@ These projects shaped ideas that one-for-all rewrote in its own words. They are 
 | samber/cc-skills frontend-design-deslop (MIT) | essence first, structure test, token limits, designed dark mode |
 
 Also credited for ideas: impeccable, taste-skill, frontend-design, emilkowalski/skills, vercel-labs/web-interface-guidelines, ui-ux-pro-max, caveman, ponytail, headroom, claude-mem, superpowers, trailofbits skills, Claude-BugHunter, obsidian-skills, last30days-skill, rtk, rea, agent-reach, system-design-primer, the-book-of-secret-knowledge, public-apis, awesome-design-md.
+
+## Logo
+
+The wordmark in `assets/` is drawn from Bricolage Grotesque (Copyright 2022 The Bricolage Grotesque Project Authors), licensed under the SIL Open Font License 1.1 (https://github.com/ateliertriay/bricolage). The outlines are part of the artwork; the font itself is not shipped.
