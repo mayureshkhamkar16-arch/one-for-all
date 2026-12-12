@@ -18,9 +18,9 @@ You get a stylesheet structure with explicit cascade layers, token-driven values
 ## Steps
 1. Declare cascade layers once, in order, at the top of the entry stylesheet:
    ```css
-   @layer reset, tokens, base, components, utilities, overrides;
+   @layer reset, vendor, tokens, base, components, utilities, overrides;
    ```
-   Third-party CSS goes into its own layer via `@import url("vendor.css") layer(vendor);` placed before `components`.
+   Third-party CSS goes into the `vendor` layer via `@import url("vendor.css") layer(vendor);`, which must come before any other rules except `@layer` statements.
 2. Put design tokens in `:root` as custom properties in the `tokens` layer; components use only `var(--token)` values.
 3. Scope component styles with CSS modules, framework scoped styles, or `@scope` where supported, so class names do not collide.
 4. Keep selectors flat: one class per rule where possible; avoid IDs and deep descendant chains. Use native nesting sparingly, no deeper than two levels.

@@ -34,7 +34,7 @@ You get a Vite config that loads env safely, resolves aliases, proxies the API i
 4. Never put secrets in `VITE_` variables; anything exposed is readable in the bundle.
 5. Use the dev proxy instead of enabling permissive CORS on the backend for local work.
 6. Set `build.target` to match your supported browsers and `base` when deploying under a sub-path.
-7. Inspect bundles with `rollup-plugin-visualizer`, then split with dynamic `import()` at routes first; use `build.rollupOptions.output.manualChunks` only for stable vendor groups.
+7. Inspect bundles with `rollup-plugin-visualizer`, then split with dynamic `import()` at routes first; use manual chunk groups only for stable vendor groups (`build.rolldownOptions.output.codeSplitting` in Vite 8; `build.rollupOptions.output.manualChunks` in Vite 7 and earlier).
 8. Add Vitest via `test` in the same config (with `/// <reference types="vitest/config" />`) or a `vitest.config.ts` that merges it with `mergeConfig`.
 9. Preview the production build locally with `vite preview` before deploying.
 10. For SPAs served by a static host, configure history fallback to `index.html` on the host.
