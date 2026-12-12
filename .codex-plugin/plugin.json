@@ -9,5 +9,5 @@
   "repository": "https://github.com/mayureshkhamkar16-arch/one-for-all",
   "license": "MIT",
   "skills": "./.codex-plugin/skills",
-  "hooks": "./hooks/hooks.json"
+  "hooks": "./.codex-plugin/hooks.json"
 }

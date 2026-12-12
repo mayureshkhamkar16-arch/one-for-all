@@ -253,6 +253,150 @@
         ".yml",
         ".yaml"
       ]
+    },
+    "cpp": {
+      "file": "rules/cpp.md",
+      "triggers": [
+        "c++",
+        "cpp",
+        "cmake",
+        "cxx"
+      ],
+      "extensions": [
+        ".cpp",
+        ".cc",
+        ".cxx",
+        ".hpp",
+        ".hh",
+        ".hxx"
+      ]
+    },
+    "angular": {
+      "file": "rules/angular.md",
+      "triggers": [
+        "angular",
+        "rxjs",
+        "angular cli"
+      ],
+      "extensions": [
+        ".component.ts",
+        ".component.html",
+        ".service.ts"
+      ]
+    },
+    "vue": {
+      "file": "rules/vue.md",
+      "triggers": [
+        "vue",
+        "vuejs",
+        "vue.js",
+        "pinia"
+      ],
+      "extensions": [
+        ".vue"
+      ]
+    },
+    "nuxt": {
+      "file": "rules/nuxt.md",
+      "triggers": [
+        "nuxt",
+        "nuxtjs",
+        "nuxt.js"
+      ],
+      "extensions": [
+        "nuxt.config.ts",
+        "nuxt.config.js"
+      ]
+    },
+    "react-native": {
+      "file": "rules/react-native.md",
+      "triggers": [
+        "react native",
+        "react-native",
+        "expo"
+      ],
+      "extensions": []
+    },
+    "fsharp": {
+      "file": "rules/fsharp.md",
+      "triggers": [
+        "f#",
+        "fsharp",
+        "giraffe"
+      ],
+      "extensions": [
+        ".fs",
+        ".fsi",
+        ".fsx",
+        ".fsproj"
+      ]
+    },
+    "perl": {
+      "file": "rules/perl.md",
+      "triggers": [
+        "perl",
+        "cpan",
+        "mojolicious"
+      ],
+      "extensions": [
+        ".pl",
+        ".pm",
+        ".psgi"
+      ]
+    },
+    "elixir": {
+      "file": "rules/elixir.md",
+      "triggers": [
+        "elixir",
+        "phoenix",
+        "liveview",
+        "ecto"
+      ],
+      "extensions": [
+        ".ex",
+        ".exs",
+        ".heex"
+      ]
+    },
+    "scala": {
+      "file": "rules/scala.md",
+      "triggers": [
+        "scala",
+        "sbt",
+        "cats-effect",
+        "zio",
+        "akka",
+        "pekko"
+      ],
+      "extensions": [
+        ".scala",
+        ".sc",
+        ".sbt"
+      ]
+    },
+    "svelte": {
+      "file": "rules/svelte.md",
+      "triggers": [
+        "svelte",
+        "sveltekit"
+      ],
+      "extensions": [
+        ".svelte",
+        "svelte.config.js"
+      ]
+    },
+    "web": {
+      "file": "rules/web.md",
+      "triggers": [
+        "web page",
+        "web platform",
+        "core web vitals",
+        "html"
+      ],
+      "extensions": [
+        ".html",
+        ".htm"
+      ]
     }
   }
 }

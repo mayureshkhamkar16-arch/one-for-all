@@ -73,7 +73,7 @@ def entry(name):
 
 
 # Read most often, so shipped as real files: the skill browses normally and works even without code execution.
-REAL_FIRST = ("references/", "agents/", "scripts/", "rules/", "knowledge/", "templates/", "hooks/")
+REAL_FIRST = ("agents/", "references/", "scripts/", "rules/", "knowledge/", "templates/", "hooks/")
 FIXED = ("SKILL.md", "LICENSE.txt", "unpack.py", "MANIFEST.txt")
 
 

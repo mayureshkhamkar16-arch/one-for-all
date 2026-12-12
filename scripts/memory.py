@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Memory Vault: durable, cross-session project memory in plain Markdown.
 
-Pattern inspired by ECC's Memory Vault and memsearch.
+Pattern inspired by memsearch.
 
 Commands:
   init      create .ofa/memory/ scaffolding with README.md, decisions/, handoffs/

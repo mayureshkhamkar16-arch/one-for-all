@@ -16,7 +16,7 @@ If you cannot answer all three in one line each, the palette is premature.
 
 - **Red** (`#dc2626`, `#ef4444`, `#991b1b`): urgency, energy, blood, alert, power. Use for CTAs that need adrenaline (buy, start, delete). Overused by fast food and sale banners.
 - **Orange** (`#f97316`, `#ea580c`, `#fb923c`): warmth, approachability, creativity, play. Loved by dev tools (Supabase variants, Resend). Risky on luxury.
-- **Coral / Salmon** (`#fb7185`, `#f5c9b8`, `#fda4af`): warmth without aggression. Refined, Gen Z-coded, editorial. ECC, Apple Human Interface.
+- **Coral / Salmon** (`#fb7185`, `#f5c9b8`, `#fda4af`): warmth without aggression. Refined, Gen Z-coded, editorial. Apple Human Interface.
 - **Yellow** (`#eab308`, `#facc15`, `#fde047`): optimism, visibility, caution, child-friendly, dev-tool (Trigger.dev, Figma-adjacent). Hard to use well on white; easier on dark.
 - **Gold / Mustard** (`#ca8a04`, `#a16207`, `#d4a855`): premium, historic, editorial, warm-luxury. Pairs well with deep navy, forest green, cream.
 - **Brown / Terracotta** (`#78350f`, `#b45309`, `#9a3412`): earthy, grounded, craft-forward, slow-food. Rare in tech; a differentiator.
@@ -113,7 +113,7 @@ Each recipe has 5 roles: base (large surface), surface (cards), fg (body text), 
 ### Recipe: "Deep navy + peach" (editorial dev)
 - base `#0d1824` - surface `#121f2e` - fg `#ecf0f5` - muted `#8fa0b5` - accent `#f5c9b8`
 - When: dev tool that wants warmth without yellow
-- Reference: ECC, Resend-adjacent
+- Reference: Resend-adjacent editorial dev sites
 
 ### Recipe: "Cream + ink + ember" (editorial print)
 - base `#f5f1e8` - surface `#ebe4d3` - fg `#0e0e0e` - muted `#5a544a` - accent `#dc2626`

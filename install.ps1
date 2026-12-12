@@ -159,7 +159,7 @@ if (-not $NoCompanions -and $env:OFA_NO_COMPANIONS -ne "1") {
   $py = Get-Command python -ErrorAction SilentlyContinue
   if (-not $py) { $py = Get-Command python3 -ErrorAction SilentlyContinue }
   if ($py) {
-    Write-Host "[companions] Installing ponytail, caveman, i-have-adhd (pinned commits)..." -ForegroundColor Yellow
+    Write-Host "[companions] Installing ponytail, caveman, i-have-adhd and the rtk token compressor (pinned)..." -ForegroundColor Yellow
     & $py.Source "$dest\skills\one-for-all\scripts\companions.py" install
     $compMsg = "see lines above; OFA bundled styles work either way"
   }

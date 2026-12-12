@@ -1,7 +1,12 @@
 name: required
 on:
   push:
+    branches: [main]
   pull_request:
+# one run per PR: a new push cancels the queued or running one, so the queue never piles up
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 permissions: { contents: read }
 # Jobs are named exactly lint/cli/export/verify to match the branch ruleset's required checks.
 # System python3 is used (no setup-python) so runner OS image changes cannot break version availability.

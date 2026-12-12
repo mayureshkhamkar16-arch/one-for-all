@@ -1,5 +1,12 @@
 name: routing-eval
-on: [push, pull_request]
+on:
+  push:
+    branches: [main]
+  pull_request:
+# one run per PR: a new push cancels the queued or running one, so the queue never piles up
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 permissions: { contents: read }
 jobs:
   route:

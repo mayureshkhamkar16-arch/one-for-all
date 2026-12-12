@@ -83,6 +83,7 @@
     "./dist/claude-agents/self-update.md",
     "./dist/claude-agents/seo-gap.md",
     "./dist/claude-agents/seo-playbook.md",
+    "./dist/claude-agents/skill-finder.md",
     "./dist/claude-agents/slice-builder.md",
     "./dist/claude-agents/slop-guard.md",
     "./dist/claude-agents/source-verifier.md",

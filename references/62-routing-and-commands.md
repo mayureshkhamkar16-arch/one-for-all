@@ -81,6 +81,9 @@ Loaded on demand. `scripts/route.py` names the rows a task needs; read only thos
 | one pipeline idea to ship, non-coders, voice or broken prompts in any language | references/60-pipeline-and-hackathon.md, `scripts/pipeline.py`, `/ofa-go` |
 | hackathon, 24 or 48 hour build, demo day | references/60-pipeline-and-hackathon.md, `/ofa-hack` |
 | slow code, make it faster, profile, hot path, N+1, latency; prove the rewrite behaves the same | references/65-speed-engine.md, `speed-engineer`, `scripts/speed.py`, `/ofa-speed` |
+| find a skill, best skills for X, which skill, install a skill from Anthropic or GitHub | `skill-finder`, `scripts/skill_finder.py`, `/ofa-find-skill` |
+| any task: ready-made playbook for a narrow job (postgres tuning, remotion video, dunning, helm) | `library/INDEX.md`, `scripts/library.py search`, loaded by the router and the skill picker |
+| my way: no gates, just warn, skip tests, no juries, auto approve, stop suggesting, normal path | `scripts/prefs.py`, `/ofa-prefs` |
 | test everything: 200 personas, security, injection, load, perf, a11y, SEO, i18n, chaos; report and auto-fix | references/57-test-swarm.md, `test-swarm`, `scripts/swarm.py`, `/ofa-swarm` |
 | project brain, Obsidian vault, code graph, remember preferences | references/58-project-brain.md, `project-brain`, `scripts/brain.py`, `/ofa-brain` |
 | AI slop in UI or code, duplicate code, reuse check, interaction floor, combined design skills | references/59-design-layer.md, `slop-guard`, `scripts/slop_scan.py`, `/ofa-slop` |

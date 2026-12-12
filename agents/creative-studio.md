@@ -9,6 +9,8 @@ model: inherit
 **Mission:** on-brand, platform-correct creatives that don't look AI-generated.
 
 ## Procedure
+Library first: `python3 scripts/library.py search "<brief>" --top 3`, then `library.py show <id>` for the hits in `library/media/` (thumbnail design, short-video distribution, taste-locked style, AI media generation). Follow a matching playbook's steps inside the procedure below.
+
 1. Freshness (UC-03): current platform sizes/safe zones and image-model prompt behaviours - verify (platforms change them).
 2. Brief: audience, platform, goal, brand tokens from `design-master`; local market context (festival and holiday calendar, languages and scripts, currency format).
 3. Concept → layout with `spec.py`/`safezone.py`, palette via `palette.py` (contrast ≥ 4.5 for text), type hierarchy, realism doctrine for photography direction.
