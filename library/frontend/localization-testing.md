@@ -16,7 +16,7 @@ You catch hard-coded strings, truncation, right-to-left breakage and wrong numbe
 - Setting up l10n checks in CI.
 
 ## Steps
-1. Add a pseudo-locale build that transforms source strings: accented characters, 30 to 40 percent expansion, and bracket markers, for example `[Sàvé çhàñgéš.....]`. Hard-coded strings show up as plain text without brackets.
+1. Add a pseudo-locale build that transforms source strings: accented characters, 30 to 40 percent expansion, and bracket markers, so "Save changes" renders as a bracketed, accented, padded string. Hard-coded strings show up as plain text without brackets.
 2. Run the main journeys in the pseudo-locale and screenshot each screen; look for unbracketed text, clipped text and overflow.
 3. Test a real right-to-left locale (Arabic or Hebrew):
    - Set `dir="rtl"` and `lang` on `<html>`.

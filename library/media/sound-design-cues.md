@@ -37,3 +37,4 @@ Sound that makes motion feel physical and guides attention, placed to the frame 
 - Starting whooshes on the motion start frame feels late; offset to the peak velocity.
 - Heavy sub hits clip small speakers and eat headroom; high-pass at 30 Hz and check limiter gain reduction.
 - Stock SFX with long reverb tails muddy fast edits; trim and fade tails.
+- Music and SFX from different libraries clash in tone and loudness; audition the whole palette together before placing cues.
