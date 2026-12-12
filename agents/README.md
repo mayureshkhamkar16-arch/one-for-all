@@ -76,6 +76,7 @@ Dispatch prompt = **COMMON (below) + `agents/<id>.md` + context packet** (refere
 | project-brain.md | One Obsidian-ready brain per project in .ofa/brain: code graph, linked stores, learned user preferences |
 | slop-guard.md | Runs during BUILD: deterministic slop and duplicate-code scan, interaction floor, multi-width render; fixes before moving on |
 | seo-gap.md | Keyword and competitor gap: missing terms, heading topics, schema, depth, seed keyword placement |
+| skill-finder.md | Finds the best skills for a need across the library, installed skills, Anthropic's official skills and GitHub, then checks any outside skill before install |
 | self-update.md | Weekly self-improvement: stale references, package drift, new releases; verified patches on a branch |
 | api-contract.md | Designs stable interfaces that are hard to misuse |
 | ci-pipeline.md | Sets up or fixes CI/CD so no change reaches production without lint, types, tests, build, audit and size gates |
