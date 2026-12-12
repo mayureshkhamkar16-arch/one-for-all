@@ -45,7 +45,7 @@ def startup_tokens():
 def counts():
     langs = len(json.loads((ROOT / "rules" / "registry.json").read_text(encoding="utf-8"))["languages"])
     agents = len([f for f in (ROOT / "agents").glob("*.md") if f.name not in ("README.md",)])
-    hooks = len(list((ROOT / "scripts" / "hooks").glob("*.py")))
+    hooks = sum(len(g["hooks"]) for v in json.loads((ROOT / "hooks" / "hooks.json").read_text(encoding="utf-8"))["hooks"].values() for g in v)
     workflows = len(list((ROOT / ".github" / "workflows").glob("*.yml"))) if (ROOT / ".github" / "workflows").is_dir() else 0
     return {"languages": langs, "agents": agents, "hooks": hooks, "workflows": workflows}
 
@@ -85,5 +85,5 @@ def main(argv):
 if __name__ == "__main__":
     if "--selftest" in sys.argv:
         # routing only: must not call tests(), which would re-spawn the test suite (recursion)
-        sys.exit(0 if routing()["primary_recall"] >= 0.9 else 1)
+        sys.exit(0 if routing()["primary_recall"] >= 0.9 and counts()["hooks"] > 0 else 1)
     sys.exit(main(sys.argv[1:]))
