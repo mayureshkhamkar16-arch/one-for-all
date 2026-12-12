@@ -15,7 +15,7 @@ A Quarkus test suite that boots the app once, uses real dependencies through Dev
 - Speeding up slow Quarkus test runs.
 
 ## Steps
-1. Add `quarkus-junit5` and `rest-assured` as test dependencies.
+1. Add `quarkus-junit` (named `quarkus-junit5` before Quarkus 3.31) and `rest-assured` as test dependencies.
 2. Endpoint tests with `@QuarkusTest`, which starts the app once and reuses it across test classes with the same profile:
 ```java
 @QuarkusTest
@@ -30,7 +30,7 @@ class OrderResourceTest {
 ```
 3. Use Dev Services: leave the datasource URL unset in the test profile and Quarkus starts a container for the configured DB kind. Use `%test.` properties for test-only config.
 4. Unit-test plain classes without Quarkus; boot the app only when CDI, HTTP or DB wiring matters.
-5. Mock beans with `@InjectMock` (from `quarkus-junit5-mockito`) for `@ApplicationScoped` beans, or define `@Mock` alternative beans in test sources.
+5. Mock beans with `@InjectMock` (from `quarkus-junit-mockito`, formerly `quarkus-junit5-mockito`) for `@ApplicationScoped` beans, or define `@Mock` alternative beans in test sources.
 6. Isolate DB state: annotate tests with `@TestTransaction` to roll back, or clean tables in `@BeforeEach`.
 7. Different config per group with `@TestProfile(MyProfile.class)`; note each new profile restarts the app, so keep profiles few.
 8. Security: `@TestSecurity(user = "u", roles = "r")` from `quarkus-test-security`.

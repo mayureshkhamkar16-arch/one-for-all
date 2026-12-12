@@ -26,7 +26,7 @@ object Orders : LongIdTable("orders") {
 }
 ```
 4. Own the schema with Flyway or Liquibase. Use `SchemaUtils.create` only in tests or prototypes; never rely on it to alter production tables.
-5. Wrap every DB access in `transaction { }`; in coroutine code use the suspended transaction helper with `Dispatchers.IO` so JDBC does not block event loop threads.
+5. Wrap every DB access in `transaction { }`; in coroutine code use `suspendTransaction` (1.0+; `newSuspendedTransaction` on 0.x) with `Dispatchers.IO` so JDBC does not block event loop threads.
 6. Prefer the DSL for queries: `Orders.selectAll().where { Orders.status eq "PAID" }.limit(50)`. Exposed binds values as parameters; avoid `exec` with string concatenation of user input.
 7. Avoid N+1: join with `Orders innerJoin Customers` and map rows once, or load related rows with a single `inList` query.
 8. Batch writes with `Orders.batchInsert(rows) { this[Orders.totalMinor] = it.total }`.

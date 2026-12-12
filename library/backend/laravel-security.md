@@ -16,7 +16,7 @@ A Laravel app with safe production config, enforced authorization on every resou
 
 ## Steps
 1. Production env: `APP_ENV=production`, `APP_DEBUG=false`, a unique `APP_KEY` from `php artisan key:generate`, HTTPS only. Never commit `.env`; keep `.env.example` with placeholders.
-2. Force HTTPS URLs (`URL::forceScheme('https')` behind a TLS proxy) and configure `TrustProxies` with the real proxy addresses, not `*`, unless the platform guarantees it.
+2. Force HTTPS URLs (`URL::forceScheme('https')` behind a TLS proxy) and configure trusted proxies (`$middleware->trustProxies(at: [...])` in `bootstrap/app.php` on Laravel 11+) with the real proxy addresses, not `*`, unless the platform guarantees it.
 3. Session cookies: `SESSION_SECURE_COOKIE=true`, `http_only` true, `same_site` `lax` in `config/session.php`.
 4. Keep CSRF middleware on for web routes; exclude only webhook routes that verify their own signatures.
 5. APIs: use Sanctum tokens or SPA cookie auth; give tokens abilities and check them with `$request->user()->tokenCan('orders:write')`.

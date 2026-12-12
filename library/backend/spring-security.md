@@ -10,7 +10,7 @@ agents: [security-master, red-team-self]
 A Spring Boot app where every endpoint has an explicit access rule, tokens are verified properly and authorization is enforced down to the object level.
 
 ## When to use
-- Adding authentication to a Spring Boot 3 API or web app.
+- Adding authentication to a Spring Boot 3 or 4 API or web app.
 - Migrating from `WebSecurityConfigurerAdapter` (removed) to the component-based config.
 - Reviewing access control after a security finding.
 

@@ -35,7 +35,7 @@ async def create_order(body: OrderCreate, s: AsyncSession = Depends(get_session)
 9. Add CORS only for known origins via `CORSMiddleware`; never `allow_origins=["*"]` with credentials.
 10. Use `lifespan` for startup and shutdown (pools, clients) instead of deprecated `on_event`.
 11. Test with `httpx.AsyncClient(transport=ASGITransport(app=app))` and override dependencies via `app.dependency_overrides`.
-12. Run with `uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 4` or Gunicorn with Uvicorn workers behind a reverse proxy; add `/healthz` and `/readyz`.
+12. Run with `uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 4` or Gunicorn with the `uvicorn-worker` package behind a reverse proxy; add `/healthz` and `/readyz`.
 
 ## Checks (done when)
 - `/docs` OpenAPI matches the intended contract; response models hide internal fields.

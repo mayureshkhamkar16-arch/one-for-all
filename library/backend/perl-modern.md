@@ -19,7 +19,7 @@ Perl code that is strict, readable, tested and packaged with pinned dependencies
 2. Use subroutine signatures: `sub total ($items, $tax_rate = 0) { ... }`.
 3. Declare lexicals with `my` in the smallest scope; avoid package globals except constants.
 4. Manage dependencies with a `cpanfile` and install with `cpanm --installdeps .`; pin versions with Carton (`carton install`, commit `cpanfile.snapshot`).
-5. Use well-known CPAN modules instead of hand-rolled code: `Path::Tiny` for files, `JSON::MaybeXS` for JSON, `DBI` with placeholders for databases, `Try::Tiny` or the native `try` feature for exceptions, `Moo` for objects.
+5. Use well-known CPAN modules instead of hand-rolled code: `Path::Tiny` for files, `JSON::MaybeXS` for JSON, `DBI` with placeholders for databases, `Try::Tiny` or the native `try` feature (stable in 5.40) for exceptions, `Moo` for objects.
 6. Handle errors: `open(my $fh, '<:encoding(UTF-8)', $path) or die "open $path: $!";`. Use three-argument `open` always.
 7. Handle encoding explicitly: decode input at the boundary, encode on output; add `use utf8;` only when the source file contains UTF-8 literals.
 8. Write tests in `t/*.t` with `Test2::V0` or `Test::More`, run with `prove -lr t`.

@@ -30,7 +30,7 @@ public class OrderResource {
 ```
 4. Use CDI scopes deliberately: `@ApplicationScoped` for services; avoid `@Singleton` unless you need no client proxy. Constructor or field injection both work; keep beans package-private where possible to avoid reflection.
 5. Persistence with Panache: repository pattern (`implements PanacheRepository<Order>`) or active record (`extends PanacheEntity`). Put `@Transactional` on service methods.
-6. Schema via Flyway: `quarkus.flyway.migrate-at-start=true` for simple setups, and `quarkus.hibernate-orm.database.generation=none` (or `validate`) outside dev.
+6. Schema via Flyway: `quarkus.flyway.migrate-at-start=true` for simple setups, and `quarkus.hibernate-orm.schema-management.strategy=none` (or `validate`; older releases use `database.generation`) outside dev.
 7. Config with `@ConfigMapping(prefix = "app") interface AppConfig { ... }`; use profiles (`%dev.`, `%test.`, `%prod.`) in `application.properties` and env vars for secrets.
 8. Errors: map domain exceptions with `@ServerExceptionMapper` methods returning a consistent JSON body.
 9. Health at `/q/health/live` and `/q/health/ready` with custom `@Readiness` checks; metrics at `/q/metrics`.

@@ -28,7 +28,7 @@ fn parses_valid_header() -> Result<(), Box<dyn std::error::Error>> {
 }
 ```
 5. Use `assert_eq!`, `assert_ne!`, `assert!(matches!(err, StoreError::NotFound(_)))`, and `#[should_panic(expected = "...")]` only for intended panics.
-6. Async tests: `#[tokio::test]` (add `flavor = "multi_thread"` when testing concurrency). Use `tokio::time::pause()` to control timers without real sleeps.
+6. Async tests: `#[tokio::test]` (add `flavor = "multi_thread"` when testing concurrency). Use `tokio::time::pause()` (needs tokio feature `test-util`) to control timers without real sleeps.
 7. Property tests with `proptest`: `proptest! { #[test] fn roundtrip(s in ".*") { prop_assert_eq!(decode(&encode(&s))?, s); } }`.
 8. Abstract I/O behind traits and pass fakes in tests; use `tempfile` for filesystem tests.
 9. Snapshot complex output with `insta` (`insta::assert_snapshot!`) and review changes with `cargo insta review`.

@@ -1,16 +1,16 @@
 ---
 name: spring-boot-service
-description: Build a production Spring Boot 3 service with layered design, validation, data access, error handling, config and observability; use for Java APIs.
+description: Build a production Spring Boot 3 or 4 service with layered design, validation, data access, error handling, config and observability; use for Java APIs.
 category: backend
 triggers: [spring boot, spring, java api, spring rest, spring data, actuator, spring boot 3]
 agents: [backend-data-master, api-contract, observability-watchdog]
 ---
 # Spring Boot service
 
-A Spring Boot 3 API with constructor injection, validated DTOs, transactional services, consistent errors and production-ready Actuator endpoints.
+A Spring Boot 3 or 4 API with constructor injection, validated DTOs, transactional services, consistent errors and production-ready Actuator endpoints.
 
 ## When to use
-- Starting a Java or Kotlin REST service on Spring Boot 3.x.
+- Starting a Java or Kotlin REST service on Spring Boot 3.x or 4.x.
 - Cleaning up a Spring app with field injection and leaky entities.
 - Preparing a Spring service for production.
 

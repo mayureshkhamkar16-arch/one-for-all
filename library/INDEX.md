@@ -141,7 +141,7 @@
 | [rust-async-tokio](backend/rust-async-tokio.md) | Build async Rust services on Tokio with tasks, channels, cancellation, timeouts and backpressure; use when writing concurrent network code in Rust. |
 | [rust-idioms](backend/rust-idioms.md) | Write idiomatic Rust with ownership-friendly APIs, typed errors, iterators and safe concurrency; use when writing or reviewing Rust crates. |
 | [rust-testing](backend/rust-testing.md) | Test Rust crates with unit, integration, doc and property tests plus async tests and coverage; use when adding or improving Rust test suites. |
-| [spring-boot-service](backend/spring-boot-service.md) | Build a production Spring Boot 3 service with layered design, validation, data access, error handling, config and observability; use for Java APIs. |
+| [spring-boot-service](backend/spring-boot-service.md) | Build a production Spring Boot 3 or 4 service with layered design, validation, data access, error handling, config and observability; use for Java APIs. |
 | [spring-boot-tdd](backend/spring-boot-tdd.md) | Drive Spring Boot features test-first with JUnit 5, slice tests, MockMvc, Testcontainers and AssertJ; use when adding or fixing Spring behavior. |
 | [spring-release-verification](backend/spring-release-verification.md) | Verify a Spring Boot release with build gates, dependency and migration checks, container scan, smoke tests and rollback; use before every Spring deploy. |
 | [spring-security](backend/spring-security.md) | Configure Spring Security 6 with a SecurityFilterChain, JWT or session auth, method security, CORS and CSRF correctly; use when securing Spring apps. |

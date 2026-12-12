@@ -34,7 +34,7 @@ CSRF_TRUSTED_ORIGINS = ["https://app.example.com"]
 5. Passwords: keep `AUTH_PASSWORD_VALIDATORS`, prefer Argon2 by listing `Argon2PasswordHasher` first in `PASSWORD_HASHERS` (requires `argon2-cffi`). Add rate limiting or lockout on login.
 6. Authorization: check object ownership in every queryset (`Order.objects.filter(owner=request.user)`), not only `login_required`. In DRF set default `permission_classes` to `IsAuthenticated`.
 7. Never build SQL with string formatting in `raw()` or `extra()`; pass `params`. Never mark user input `mark_safe` or use `|safe` on it.
-8. Add a Content Security Policy (Django 6.0 ships CSP support; on older versions use a maintained middleware) and set `SECURE_REFERRER_POLICY = "strict-origin-when-cross-origin"`.
+8. Add a Content Security Policy (built in since Django 6.0: `ContentSecurityPolicyMiddleware` with the `SECURE_CSP` setting; on older versions use a maintained middleware) and set `SECURE_REFERRER_POLICY = "strict-origin-when-cross-origin"`.
 9. Move the admin to a non-default path, require staff 2FA, and restrict by network where possible.
 10. Scan dependencies in CI with `pip-audit` and pin versions with hashes. Subscribe to Django security releases and patch within days.
 11. Serve user uploads from a separate domain or object storage, validate type and size, and never execute or serve them as HTML.

@@ -17,7 +17,7 @@ A Flask app built from a factory, split into blueprints, configured by environme
 ## Steps
 1. Layout: `app/__init__.py` with `create_app(config=None)`, `app/<feature>/routes.py` as blueprints, `app/models.py`, `app/extensions.py` for shared extension objects.
 2. Initialize extensions lazily: `db = SQLAlchemy()` in `extensions.py`, then `db.init_app(app)` in the factory. Use Flask-Migrate for Alembic migrations (`flask db migrate`, `flask db upgrade`).
-3. Load config from env: `app.config.from_prefixed_env()` (Flask 2.2+) reads `FLASK_*` vars. Require `SECRET_KEY` from env and fail startup if missing.
+3. Load config from env: `app.config.from_prefixed_env()` (Flask 2.1+) reads `FLASK_*` vars. Require `SECRET_KEY` from env and fail startup if missing.
 4. Register blueprints with URL prefixes: `app.register_blueprint(orders_bp, url_prefix="/api/orders")`.
 5. Validate input at the edge with a schema library (Pydantic or marshmallow); return 400 with field errors, never pass raw `request.json` to the DB.
 6. Register JSON error handlers with `@app.errorhandler(HTTPException)` and a catch-all for 500 that logs and returns a generic body.

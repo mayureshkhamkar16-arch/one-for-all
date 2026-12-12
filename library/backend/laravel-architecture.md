@@ -10,7 +10,7 @@ agents: [backend-data-master, archify]
 A Laravel codebase where controllers stay thin, validation lives in form requests, business logic sits in actions or services and Eloquent queries stay efficient.
 
 ## When to use
-- Starting a Laravel 11 or 12 application.
+- Starting a Laravel 11 or newer application.
 - Refactoring fat controllers or models.
 - Fixing slow pages from N+1 Eloquent queries.
 
@@ -24,7 +24,7 @@ public function store(StoreOrderRequest $request, PlaceOrder $placeOrder): Order
     return new OrderResource($placeOrder->handle($request->user(), $request->validated()));
 }
 ```
-4. Eloquent: guard mass assignment with `$fillable`, cast attributes with `casts()`, eager-load relations (`Order::with('items')->paginate(20)`), and call `Model::preventLazyLoading(! app()->isProduction())` in `AppServiceProvider::boot` to catch N+1 in dev.
+4. Eloquent: guard mass assignment with `$fillable`, cast attributes with the `casts()` method (Laravel 11+), eager-load relations (`Order::with('items')->paginate(20)`), and call `Model::preventLazyLoading(! app()->isProduction())` in `AppServiceProvider::boot` to catch N+1 in dev.
 5. Wrap multi-write operations in `DB::transaction(fn () => ...)`; dispatch follow-up jobs with `->afterCommit()` or set `after_commit` on the queue connection.
 6. Move slow work to queued jobs (`implements ShouldQueue`), set `$tries`, `$backoff` and `$timeout`, and make handlers idempotent. Run workers with Horizon or `php artisan queue:work --max-time=3600`.
 7. Use migrations for every schema change, with indexes and foreign keys (`$table->foreignId('user_id')->constrained()`).

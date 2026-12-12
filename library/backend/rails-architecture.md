@@ -33,7 +33,7 @@ end
 5. Prevent N+1: `includes(:items)`, `preload`, or `eager_load`; enable `strict_loading` on associations or models in development, and use the Bullet gem if the team prefers.
 6. Add DB constraints and indexes in migrations (`null: false`, `foreign_key: true`, unique indexes) in addition to model validations.
 7. Background work with Active Job on a durable backend (Solid Queue, Sidekiq or similar). Pass ids, not records; make jobs idempotent; use `retry_on` for transient errors and `discard_on` for permanent ones.
-8. Enqueue after commit: use `after_commit` callbacks or Rails 7.2+ default behavior that defers enqueue until the transaction commits.
+8. Enqueue after commit: use `after_commit` callbacks or the Active Job `enqueue_after_transaction_commit` option (Rails 7.2+), which defers enqueue until the transaction commits.
 9. Safe migrations: add columns nullable, backfill in batches with `in_batches`, then add `NOT NULL`; on PostgreSQL add indexes with `algorithm: :concurrently` and `disable_ddl_transaction!`. The strong_migrations gem can enforce these.
 10. Config and secrets in `config/credentials/*.yml.enc` with the master key from env (`RAILS_MASTER_KEY`), or env vars; never commit keys.
 11. Run `bin/rubocop` and tests in CI; keep `db/schema.rb` (or `structure.sql`) committed.
