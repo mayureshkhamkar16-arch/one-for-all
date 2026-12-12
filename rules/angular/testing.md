@@ -2,7 +2,7 @@
 Load with rules/angular.md when the task touches testing.
 
 ## Do
-- Use the CLI test builder; Vitest is the default for new projects on recent versions, keep Karma or Jest only where already established.
+- Use the CLI test builder; Vitest is the default for new projects in Angular 21 and later, keep Karma or Jest only where already established.
 - Configure standalone components directly: `TestBed.configureTestingModule({ imports: [UserCard], providers: [...] })`.
 - Set signal inputs with `fixture.componentRef.setInput('user', user)`, then `fixture.detectChanges()`.
 - Wait for async work with `await fixture.whenStable()`.

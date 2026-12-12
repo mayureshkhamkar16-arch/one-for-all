@@ -23,5 +23,5 @@ Load with rules/elixir.md when the task touches testing.
 
 ## Check
 - `mix test --warnings-as-errors --cover`
-- `mix test --failed` after a red run, and `mix test --repeat-until-failure 50` for flaky tests.
+- `mix test --failed` after a red run, and `mix test --repeat-until-failure 50` (Elixir 1.17 or later) for flaky tests.
 - `mix credo --strict`

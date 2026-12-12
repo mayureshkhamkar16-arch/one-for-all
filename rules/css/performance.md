@@ -23,6 +23,6 @@ Load with rules/css.md when the task touches performance.
 - Shipping a whole icon font for five icons. Use inline SVG or an SVG sprite.
 
 ## Check
-- `npx lighthouse <url> --only-categories=performance` shows no "Eliminate render-blocking resources" or "Reduce unused CSS" findings on changed pages.
+- `npx lighthouse <url> --only-categories=performance` shows no render-blocking CSS or unused CSS findings on changed pages.
 - Chrome DevTools Performance panel shows no long "Recalculate Style" or "Layout" tasks over 50 ms during interaction.
 - The Coverage tab reports under 50 percent unused CSS on the main route.

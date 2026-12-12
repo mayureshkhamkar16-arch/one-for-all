@@ -24,5 +24,5 @@ Load with rules/next.md when the task touches patterns.
 
 ## Check
 - `next build` succeeds and its route table shows the expected static and dynamic markers per route.
-- `next lint` (or `npx eslint .` with `eslint-config-next`) passes.
+- `npx eslint .` with `eslint-config-next` (`next lint` was removed in Next 16) passes.
 - `npx tsc --noEmit` reports no errors.

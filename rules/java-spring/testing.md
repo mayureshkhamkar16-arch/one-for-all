@@ -2,7 +2,7 @@
 Load with rules/java-spring.md when the task touches testing.
 
 ## Do
-- Use JUnit 5 with AssertJ (`assertThat(actual).isEqualTo(expected)`) and Mockito, all included in `spring-boot-starter-test`.
+- Use JUnit (5 or 6, per your Boot version) with AssertJ (`assertThat(actual).isEqualTo(expected)`) and Mockito, all included in `spring-boot-starter-test`.
 - Unit test services with plain constructors and Mockito mocks; no Spring context needed (`@ExtendWith(MockitoExtension.class)`).
 - Use slice tests: `@WebMvcTest(OrderController.class)` with `MockMvc`, `@DataJpaTest` for repositories, `@JsonTest` for serialization.
 - Replace beans in slices with `@MockitoBean` (Spring Boot 3.4 or later) or `@MockBean` on older versions.

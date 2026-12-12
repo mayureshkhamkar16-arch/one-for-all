@@ -23,4 +23,4 @@ Load with rules/angular.md when the task touches performance.
 ## Check
 - Angular DevTools profiler: record the slow interaction and inspect change detection cycles.
 - `ng build --configuration production --stats-json` and inspect the output with an esbuild metafile analyser.
-- `npx lighthouse https://localhost:4200 --only-categories=performance`
+- `npx lighthouse http://localhost:4200 --only-categories=performance`

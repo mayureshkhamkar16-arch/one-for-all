@@ -9,7 +9,7 @@ Load with rules/kotlin.md when the task touches security.
 - Generate tokens with `java.security.SecureRandom`; `kotlin.random.Random` is not cryptographically secure.
 - Compare secrets with `MessageDigest.isEqual(a, b)` to avoid timing leaks.
 - In Ktor, install `Authentication` with `jwt { verifier(...) ; validate { ... } }` and wrap protected routes in `authenticate { }`.
-- On Android, store secrets with the Android Keystore and use `EncryptedSharedPreferences` or a Keystore-backed key for local encryption.
+- On Android, store secrets with the Android Keystore and encrypt local data with a Keystore-backed key.
 - On Android, set `android:usesCleartextTraffic="false"`, use a Network Security Config, and mark components `android:exported="false"` unless they must be public.
 - Enable R8 for release builds (`isMinifyEnabled = true`) to shrink and obfuscate the APK.
 - Keep secrets out of `BuildConfig` fields and resources; anything shipped in the app can be extracted.

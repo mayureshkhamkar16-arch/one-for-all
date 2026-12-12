@@ -4,12 +4,12 @@ Load with rules/next.md when the task touches security.
 ## Do
 - Treat every Server Action and Route Handler as a public endpoint: authenticate, authorize and validate input inside each one.
 - Validate Server Action and Route Handler input with Zod (`schema.safeParse(Object.fromEntries(formData))`) before use.
-- Check authorization next to the data, in a data access layer, not only in `middleware.ts`; middleware can be skipped by misconfiguration and is not enough alone.
+- Check authorization next to the data, in a data access layer, not only in `middleware.ts` (`proxy.ts` in Next 16); middleware can be skipped by misconfiguration and is not enough alone.
 - Mark server-only modules with `import 'server-only'` so secrets and database code can never be bundled for the client.
 - Expose only public values with the `NEXT_PUBLIC_` prefix; every other env var must stay server side.
 - Return minimal DTOs from Server Components to Client Components; never pass whole database rows with private fields as props.
 - Set security headers in `next.config.js` `headers()` or middleware: Content Security Policy with nonces, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `frame-ancestors`.
-- Set session cookies with `cookies().set(name, value, { httpOnly: true, secure: true, sameSite: 'lax' })`.
+- Set session cookies with `(await cookies()).set(name, value, { httpOnly: true, secure: true, sameSite: 'lax' })`.
 - Restrict remote images with `images.remotePatterns` listing exact hosts.
 - Use an auth library such as Auth.js or a managed provider, and verify the session in every protected Server Action.
 - Verify webhook signatures in Route Handlers with the raw body (`await req.text()`) before parsing.

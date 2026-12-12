@@ -24,4 +24,4 @@ Load with rules/next.md when the task touches testing.
 ## Check
 - `npx vitest run` (or `npx jest`) passes.
 - `npx playwright test` passes against `next start`.
-- `npx tsc --noEmit` and `next lint` (or `npx eslint .`) report no errors.
+- `npx tsc --noEmit` and `npx eslint .` report no errors.

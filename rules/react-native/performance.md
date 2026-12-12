@@ -9,7 +9,7 @@ Load with rules/react-native.md when the task touches performance.
 - Run animations and gestures on the UI thread with Reanimated worklets and Gesture Handler.
 - Set `useNativeDriver: true` for the core `Animated` API.
 - Display images with `expo-image` with caching, sized to the view.
-- Defer heavy work after navigation transitions with `InteractionManager.runAfterInteractions`.
+- Defer heavy work after navigation transitions with `requestIdleCallback` (`InteractionManager` was removed in RN 0.87).
 - Enable `inlineRequires` in the Metro transformer to cut startup time.
 - Profile on a real mid-range Android device in a release build.
 - Track bundle size and remove unused dependencies.

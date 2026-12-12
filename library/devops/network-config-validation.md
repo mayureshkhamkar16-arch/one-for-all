@@ -27,7 +27,7 @@ bf = Session(host="localhost")
 bf.init_snapshot("snapshots/candidate", name="candidate", overwrite=True)
 print(bf.q.undefinedReferences().answer().frame())
 print(bf.q.bgpSessionCompatibility().answer().frame())
-print(bf.q.reachability(headers=HeaderConstraints(dstIps="10.20.20.10", applications=["ssh"])).answer().frame())
+print(bf.q.reachability(headers=HeaderConstraints(dstIps="10.20.20.10", applications=["SSH"])).answer().frame())
 ```
 5. Compare candidate to current: differential questions (reachability or ACL behavior before vs after) reveal unintended side effects of an ACL edit.
 6. Test intent with explicit cases: list must-allow and must-deny flows (source, destination, port) and assert each in CI.

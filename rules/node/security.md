@@ -14,7 +14,7 @@ Load with rules/node.md when the task touches security.
 - Set cookies with `httpOnly: true, secure: true, sameSite: "lax"`.
 - Block prototype pollution: use `Map` or `Object.create(null)` for keyed data and reject `__proto__` and `constructor` keys.
 - Install with `npm ci` from a committed lockfile; use `--ignore-scripts` for untrusted packages.
-- On Node 22 plus, consider the permission model: `node --permission --allow-fs-read=/app app.js`.
+- On Node 22.13 plus (stable), consider the permission model: `node --permission --allow-fs-read=/app app.js`.
 
 ## Avoid
 - `eval`, `new Function`, or `node:vm` as a sandbox. `vm` is not a security boundary.

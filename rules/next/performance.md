@@ -3,8 +3,8 @@ Load with rules/next.md when the task touches performance.
 
 ## Do
 - Keep routes static where possible; check the `next build` output and fix accidental dynamic rendering from `cookies()`, `headers()` or uncached fetches.
-- Cache data on purpose: `fetch(url, { next: { revalidate: 3600, tags: ['products'] } })`, `unstable_cache`, or the `'use cache'` directive where your version supports it.
-- Use `revalidateTag` after writes instead of disabling caching for the whole route.
+- Cache data on purpose: `fetch(url, { next: { revalidate: 3600, tags: ['products'] } })`, `unstable_cache`, or the `'use cache'` directive (Next 16 with `cacheComponents` enabled).
+- Use `revalidateTag(tag, 'max')` (Next 16 needs the profile argument) or `updateTag` in Server Actions after writes instead of disabling caching for the whole route.
 - Stream slow parts with `<Suspense fallback={...}>` and `loading.tsx` so the shell renders first.
 - Fetch in parallel with `Promise.all` instead of chained awaits in a Server Component.
 - Use `next/image` with `width`, `height` or `fill` plus `sizes`, and `priority` only for the LCP image.

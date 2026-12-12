@@ -8,7 +8,7 @@ Load with rules/laravel.md when the task touches security.
 - Use Eloquent or the query builder with bindings; pass values as bindings in raw SQL: `DB::select('... where id = ?', [$id])`.
 - Authorize with Policies and Gates: `$this->authorize('update', $post)` or `Gate::authorize(...)`, and `->can('update', 'post')` on routes.
 - Scope queries to the owner: `$request->user()->orders()->findOrFail($id)` instead of `Order::findOrFail($id)`.
-- Keep `VerifyCsrfToken` on and use `@csrf` in forms; exclude only signed webhook routes.
+- Keep CSRF middleware on (`VerifyCsrfToken`, or `PreventRequestForgery` in Laravel 13) and use `@csrf` in forms; exclude only signed webhook routes.
 - Escape output with `{{ }}` in Blade; use `{!! !!}` only for HTML you sanitized.
 - Rate limit login, password reset and APIs with `RateLimiter::for(...)` and the `throttle` middleware.
 - Use Sanctum or Passport for API auth and set token abilities and expiry (`sanctum.expiration`).

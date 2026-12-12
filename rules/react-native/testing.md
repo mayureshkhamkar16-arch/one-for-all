@@ -2,7 +2,7 @@
 Load with rules/react-native.md when the task touches testing.
 
 ## Do
-- Run Jest with the `jest-expo` preset or `preset: 'react-native'`.
+- Run Jest with the `jest-expo` preset or `@react-native/jest-preset` (RN 0.85+; `preset: 'react-native'` is gone in 0.87).
 - Render with `@testing-library/react-native` and query by role, label and text (`screen.getByRole('button', { name: 'Save' })`).
 - Drive interactions with `userEvent.setup()` and `await user.press(button)`; use `fireEvent` only for events user-event lacks.
 - Mock native modules at the boundary: `react-native-reanimated/mock`, the AsyncStorage jest mock, and `jest.mock` for custom modules.
