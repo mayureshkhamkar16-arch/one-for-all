@@ -28,7 +28,9 @@ Start here: `python3 ~/.claude/skills/one-for-all/scripts/doctor.py` checks the 
 
 | Symptom | Cause | Fix |
 |---|---|---|
-| Upload rejected: too many files | the plain repository zip has more than 200 files | upload `one-for-all.zip` from your Downloads folder (left by the installer) or `one-for-all-claude-ai.zip` from the latest GitHub release; it holds every file in 192 |
+| A chat AI asks you to download or upload a zip | it missed the paste-a-link flow | reply "fetch it yourself in your sandbox and hand me the finished skill"; with no code execution it reads the skill from GitHub for that chat |
+| The chat sandbox cannot reach GitHub | code execution has no network access in that app or plan | the AI reads the skill from GitHub for that chat; to keep it, use the offline fallback in INSTALL.md section 3 |
+| Fallback upload rejected: too many files | the plain repository zip has more than 200 files | upload `one-for-all.zip` from your Downloads folder (left by the installer) or `one-for-all-claude-ai.zip` from the latest GitHub release; it holds every file in 192 |
 | ChatGPT has no Skills option | ChatGPT Skills are offered on Business, Enterprise and Edu plans | on other plans, add `SKILL.md` as the instructions of a Project and attach the reference files the task needs |
 | The chat cannot run code | code execution is off in that app | the skill still works: packed files are plain text after the line `@@@OFA-FILE <path> utf-8@@@`, and the model reads them directly |
 

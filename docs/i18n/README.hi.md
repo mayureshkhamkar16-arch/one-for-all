@@ -31,7 +31,7 @@ curl -sSL https://raw.githubusercontent.com/mayureshkhamkar16-arch/one-for-all/m
 iwr -useb https://raw.githubusercontent.com/mayureshkhamkar16-arch/one-for-all/main/install.ps1 | iex
 ```
 
-आख़िरी दो लाइनें skill को Codex, Gemini CLI, Cursor, GitHub Copilot और OpenCode में भी इंस्टॉल करती हैं, अगर वे इंस्टॉल हैं। Claude वेब या डेस्कटॉप, ChatGPT या फ़ाइल अपलोड लेने वाले किसी भी चैट AI के लिए: [`one-for-all-claude-ai.zip`](https://github.com/mayureshkhamkar16-arch/one-for-all/releases/latest/download/one-for-all-claude-ai.zip) डाउनलोड करके अपलोड करें (Claude में: Settings, Capabilities, Skills), या अटैच करके लिखें: "इसे unzip करो, one-for-all/SKILL.md पढ़ो और उसे फ़ॉलो करो।"
+आख़िरी दो लाइनें skill को Codex, Gemini CLI, Cursor, GitHub Copilot और OpenCode में भी इंस्टॉल करती हैं, अगर वे इंस्टॉल हैं। Claude वेब या डेस्कटॉप, ChatGPT, Gemini या किसी भी चैट AI के लिए: यह लाइन चैट में पेस्ट करें: `install this skill https://github.com/mayureshkhamkar16-arch/one-for-all`। AI skill को ख़ुद सेट कर देगा, आपको कुछ डाउनलोड नहीं करना है।
 
 फिर टाइप करें `/ofa-go <आपका आइडिया>`। कोडिंग आनी ज़रूरी नहीं: टूटी-फूटी भाषा, हिंदी या वॉइस नोट का ट्रांसक्रिप्ट, सब चलेगा।
 

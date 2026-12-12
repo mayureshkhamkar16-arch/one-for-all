@@ -168,11 +168,30 @@ Install with `python3 scripts/install_commands.py` (user-level) or add `--projec
 - `/ofa-product-jury <target>` - 6 PM archetypes on specs/PRDs with segment-fit heat map
 - `/ofa-code-jury <target>` - 6 dev personas on PR diff, line findings + commit sequence
 - `/ofa-launch-jury <target>` - 6 GTM personas on launch assets with launch-day risk register
-- `/ofa-translation-jury <target>` - 6 locale personas on translated copy with format compliance
 - `/ofa-pricing-jury <target>` - 6 pricing strategists on pricing pages with conversion blockers
 - `/ofa-ux-jury <url> <task>` - 6 user types on UI flow with friction log and abandon likelihood
 - `/ofa-qa-jury <live-url>` - 6 fake customers driving Playwright on LIVE URL for real bugs
 - `/ofa-reverse <url>` - point at a public site; stack + infra + data-model + hero patterns
+- `/ofa-library <task|id|category>` - search the 414-playbook library and load only the best one or two (`scripts/library.py`)
+- `/ofa-rules [task|files]` - load the matching language rules and review the diff as a native (`scripts/rules_pick.py`, language-reviewer)
+- `/ofa-api <endpoint|path>` - contract-first API design or review, RFC 9457 errors, idempotency, pagination (api-contract)
+- `/ofa-ci [repo|run]` - CI/CD gates, pinned actions, least privilege, previews, rollback; fix a red run at the root (ci-pipeline)
+- `/ofa-fix-build [command]` - first real error, classify, smallest root-cause patch, re-run until green (build-error-resolver)
+- `/ofa-mobile <app|feature>` - native, Flutter, React Native or Expo; device matrix, MASVS, store review (mobile-master)
+- `/ofa-ai <feature>` - prompt, RAG, tools or fine-tune; eval set first, guardrails, cost cap, fallback (ai-engineering-master)
+- `/ofa-git <task>` - atomic why-commits, refactor split from feature, worktrees, release tags (git-workflow)
+- `/ofa-slice <change>` - thin vertical slices, each green and committed, unfinished work behind a flag (slice-builder)
+- `/ofa-deprecate <thing>` - replacement first, migration guide, expand and contract, removal at zero usage (deprecation-planner)
+- `/ofa-deepen [path]` - shallow modules redesigned behind smaller interfaces at clean seams (deep-modules)
+- `/ofa-context [task|audit]` - lean context: fix the rules file, load the minimum, compact at clean boundaries (context-curator)
+- `/ofa-model <subtasks>` - XL, L, M or S per subtask and the model id per provider (model-router, `scripts/model_pick.py`)
+- `/ofa-store <store|checkout|market>` - tax-correct minor-unit pricing, safe checkout, oversell-proof stock (ecommerce-master)
+- `/ofa-hardware <device|bom|firmware>` - MCU, schematic and PCB checks, verified BOM, signed OTA, bring-up (hardware-master)
+- `/ofa-creative <creative>` - posts, carousels, thumbnails, banners, OG images at verified sizes and safe zones (creative-studio)
+- `/ofa-ground <feature|code>` - code that follows the official docs for the exact versions in the lockfile, with citations (source-verifier)
+- `/ofa-responsive [paths|url]` - 280px phone to 2560px ultra-wide: static scans plus a real-browser sweep (`responsive_lint.py`, `ultrawide_lint.py`, `viewport_audit.py`)
+- `/ofa-specify <idea> [--from-chat]` - gated spec before code, or a spec from this conversation (spec-writer, spec-synth)
+- `/ofa-browser <url> <problem>` - reproduce and fix in a real browser with console, network and DOM evidence (devtools-check)
 - `/ofa-bench` - OFA self-measurement numbers table
 - `/ofa-redteam` - self-attack OFA's pending output before ship
 - `/ofa-mcp` - start OFA as MCP server for other clients

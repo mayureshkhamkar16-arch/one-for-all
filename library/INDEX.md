@@ -1,8 +1,8 @@
 # Skill library
 
-419 focused playbooks in 11 categories. None of them loads at session start: `python3 scripts/library.py search "<task>"` (or the skill picker hook) picks the ones a task needs. Chat AIs without a shell: find the row, then fetch `library/<category>/<id>.md`.
+414 focused playbooks in 11 categories. None of them loads at session start: `python3 scripts/library.py search "<task>"` (or the skill picker hook) picks the ones a task needs. Chat AIs without a shell: find the row, then fetch `library/<category>/<id>.md`.
 
-## agents (48)
+## agents (47)
 
 | id | use it to |
 |---|---|
@@ -53,9 +53,8 @@
 | [workflow-change-feature](agents/workflow-change-feature.md) | Guides an agent through changing existing behaviour safely: map usages, pin behaviour with tests, change, migrate and communicate. |
 | [workflow-fix-defect](agents/workflow-fix-defect.md) | Guides an agent through fixing a bug: reproduce, write a failing test, find the root cause, fix once in shared code and check related paths; use for any defect. |
 | [workflow-pipeline](agents/workflow-pipeline.md) | Chains agent stages (plan, build, test, review, ship) with typed handoffs and gates between them; use to run a repeatable end-to-end delivery pipeline. |
-| [workflow-refine-code](agents/workflow-refine-code.md) | Guides an agent through refactoring without changing behaviour: pin with tests, small steps, checks after each, measure the gain; use to clean up code. |
 
-## architecture (34)
+## architecture (33)
 
 | id | use it to |
 |---|---|
@@ -80,7 +79,6 @@
 | [idempotency-and-retries](architecture/idempotency-and-retries.md) | Makes operations safe to retry with idempotency keys, dedup stores and bounded backoff; use when duplicates or lost requests appear in APIs, jobs or messaging. |
 | [inherit-legacy-style](architecture/inherit-legacy-style.md) | Matches the existing conventions, patterns and idioms of a legacy codebase when changing it; use so new code reads like the surrounding code. |
 | [internationalization-architecture](architecture/internationalization-architecture.md) | Builds i18n into an app with locale negotiation, ICU messages, CLDR formatting, time zones and translation workflow; use before adding languages or regions. |
-| [living-docs-governance](architecture/living-docs-governance.md) | Keeps technical docs in sync with code by generating them from sources, checking staleness in CI and assigning owners; use when docs keep drifting. |
 | [modular-monolith](architecture/modular-monolith.md) | Splits one deployable application into strongly bounded modules with owned data and explicit interfaces; use instead of premature microservices. |
 | [module-governance](architecture/module-governance.md) | Sets ownership, dependency rules and change policy for code modules and enforces them in CI; use when boundaries erode as teams and code grow. |
 | [multi-tenancy](architecture/multi-tenancy.md) | Designs tenant isolation for SaaS data, compute and config, from shared tables with row security to dedicated stacks; use for multi-customer apps. |
@@ -281,7 +279,7 @@
 | [web-performance-budget](frontend/web-performance-budget.md) | Sets and enforces web performance budgets for Core Web Vitals and bundle size, measured in the lab and the field, failing CI on regressions. |
 | [windows-desktop-e2e](frontend/windows-desktop-e2e.md) | Automates end-to-end tests for Windows desktop apps using UI Automation tooling, stable automation ids and CI runners with interactive sessions. |
 
-## growth (34)
+## growth (33)
 
 | id | use it to |
 |---|---|
@@ -293,7 +291,6 @@
 | [case-study-writing](growth/case-study-writing.md) | Turns a customer success into an approved case study with measurable results, quotes and reusable assets; use when sales and marketing need proof. |
 | [community-building](growth/community-building.md) | Starts and grows an online community with a clear purpose, rules, moderation, rituals and health metrics; use for user, developer or customer communities. |
 | [competitive-analysis](growth/competitive-analysis.md) | Maps direct, indirect and substitute competitors across features, pricing, positioning and channels; use when choosing positioning or a roadmap. |
-| [competitive-report](growth/competitive-report.md) | Turns competitor research into a concise report or battlecard with findings, implications and actions; use when briefing leadership or sales. |
 | [content-engine](growth/content-engine.md) | Builds a repeatable content system with pillars, a calendar, a production pipeline and repurposing rules; use when content must ship weekly. |
 | [crosspost-adaptation](growth/crosspost-adaptation.md) | Adapts one piece of content into native versions for each social and publishing channel; use before posting the same idea in several places. |
 | [email-newsletter](growth/email-newsletter.md) | Sets up and runs an email newsletter with consented signups, authentication, a repeatable format and deliverability monitoring; use for owned audience growth. |
@@ -396,11 +393,10 @@
 | [vendor-evaluation](operations/vendor-evaluation.md) | Evaluates and selects vendors with weighted criteria, structured demos, reference checks, security and contract review, and a documented decision. |
 | [workspace-docs-ops](operations/workspace-docs-ops.md) | Creates, organizes, shares and maintains documents, sheets and slides in a cloud workspace with clean naming, permissions and version history. |
 
-## quality (38)
+## quality (36)
 
 | id | use it to |
 |---|---|
-| [accessibility-testing](quality/accessibility-testing.md) | Tests web UI accessibility with automated axe checks in CI plus keyboard, screen reader and zoom checks against WCAG 2.2 AA success criteria. |
 | [api-testing](quality/api-testing.md) | Tests HTTP APIs at the integration level for status codes, schemas, auth, validation, errors, pagination and idempotency, using real dependencies. |
 | [benchmark-methodology](quality/benchmark-methodology.md) | Designs trustworthy benchmarks with warmup, repetitions, controlled environment and statistical comparison, so performance claims are real and repeatable. |
 | [benchmark-optimization-loop](quality/benchmark-optimization-loop.md) | Runs a measure, profile, change, re-measure loop on one performance target, keeping only changes that beat the baseline beyond noise. |
@@ -431,7 +427,6 @@
 | [property-based-testing](quality/property-based-testing.md) | Writes property-based tests that generate many inputs to check invariants such as round trips and idempotence, finding edge cases examples miss. |
 | [refactoring-safely](quality/refactoring-safely.md) | Restructures code without changing behavior using characterization tests, small reversible steps and separate commits, so refactors never become outages. |
 | [release-checklist](quality/release-checklist.md) | Walks a release from freeze to post-release watch with version, changelog, migrations, artifacts, rollout, rollback plan and communication checks. |
-| [security-testing-in-ci](quality/security-testing-in-ci.md) | Adds layered security checks to CI, covering secret scanning, SAST, dependency and container scans and DAST, with severity gates and triage. |
 | [snapshot-and-visual-tests](quality/snapshot-and-visual-tests.md) | Adds focused snapshot and visual regression tests with stable rendering and strict review of diffs, so UI and output changes are always intentional. |
 | [tdd-workflow](quality/tdd-workflow.md) | Drives a feature or fix through red, green, refactor cycles so every behavior is pinned by a failing test before code is written. |
 | [test-coverage-strategy](quality/test-coverage-strategy.md) | Sets a risk-based test coverage strategy with the right mix of unit, integration and e2e tests, measured gaps and enforced thresholds in CI. |

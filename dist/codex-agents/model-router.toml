@@ -55,7 +55,7 @@ Read `references/25-model-routing.md` first. Also read the task description, the
 ```json
 {
   "class": "XL",
-  "model_id": "claude-opus-4-7",
+  "model_id": "claude-opus-5-5",
   "reason": "AG2 plan shapes the next week; correctness dominates latency",
   "fallback_class": "L",
   "fallback_model_id": "claude-sonnet-5-5"

@@ -1,18 +1,18 @@
-# 59: Design layer (best design skills, combined into one pipeline)
+# 59: Design layer (one design pipeline)
 
 Entry: `python3 scripts/slop_scan.py`, `python3 scripts/viewport_audit.py`. Agents: `design-master` leads, `slop-guard` during BUILD, `design-critic` and `design-jury` before ship. Command: `/ofa-slop`.
 
-## What was combined (ideas rewritten in our own words, credit kept)
+## Built in
 
-| Source (license) | What OFA takes |
-|---|---|
-| pbakaus/impeccable (Apache-2.0) | a deterministic detector instead of taste-by-vibes; heuristic scoring 0 to 4 per Nielsen heuristic plus a cognitive-load count |
-| Leonxlnx/taste-skill (MIT) | render at several widths and block "done" until checks pass, max 3 fix rounds |
-| anthropics frontend-design | a named list of AI tells to check plans against before building |
-| emilkowalski/skills (MIT) | exact motion numbers (below) |
-| vercel-labs/web-interface-guidelines | the interaction floor (below) |
-| nextlevelbuilder/ui-ux-pro-max-skill (MIT), Dammyjay93/interface-design | one persisted design system file reloaded every session (OFA: DESIGN.md, reference 28) |
-| OFA references 36 to 40 | anti-patterns, craft canon, color psychology, anchor concepts, real font pairings |
+- A deterministic detector instead of taste-by-vibes; heuristic scoring 0 to 4 per Nielsen heuristic plus a cognitive-load count
+- Render at several widths and block "done" until checks pass, max 3 fix rounds
+- A named list of AI tells to check plans against before building
+- Exact motion numbers (below)
+- The interaction floor (below)
+- One persisted design system file reloaded every session (OFA: DESIGN.md, reference 28)
+- OFA references 36 to 40: anti-patterns, craft canon, color psychology, anchor concepts, real font pairings.
+
+Ideas were rewritten in our own words; sources are credited in `THIRD_PARTY_NOTICES.md`.
 
 ## Pipeline
 

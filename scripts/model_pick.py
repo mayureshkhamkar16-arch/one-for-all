@@ -24,27 +24,28 @@ import sys
 
 CLASSES = ("XL", "L", "M", "S")
 
+# shortcut: ids checked Dec 2026 (Gemini uses Google's -latest aliases); re-check on each release
 DEFAULTS = {
     "anthropic": {
-        "XL": "claude-opus-4-7",
+        "XL": "claude-opus-5-5",
         "L": "claude-sonnet-5-5",
         "M": "claude-haiku-5-5",
         "S": "claude-haiku-5-5",
     },
     "openai": {
-        "XL": "o1",
-        "L": "gpt-4o",
-        "M": "gpt-4o-mini",
-        "S": "gpt-4o-mini",
+        "XL": "gpt-6-astra",
+        "L": "gpt-6.2-sol",
+        "M": "gpt-6-luna",
+        "S": "gpt-6.1-terra",
     },
     "google": {
-        "XL": "gemini-2.5-pro",
-        "L": "gemini-2.5-flash",
-        "M": "gemini-2.5-flash-lite",
-        "S": "gemini-2.5-flash-lite",
+        "XL": "gemini-pro-latest",
+        "L": "gemini-flash-latest",
+        "M": "gemini-flash-lite-latest",
+        "S": "gemini-flash-lite-latest",
     },
     "openrouter": {
-        "XL": "anthropic/claude-opus-4-7",
+        "XL": "anthropic/claude-opus-5-5",
         "L": "anthropic/claude-sonnet-5-5",
         "M": "anthropic/claude-haiku-5-5",
         "S": "anthropic/claude-haiku-5-5",
