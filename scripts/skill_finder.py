@@ -8,12 +8,14 @@ Sources, best first:
   1. one-for-all itself: library playbooks, specialist agents, slash commands (free, already here)
   2. skills already installed (~/.claude, ~/.codex, ~/.agents, ~/.gemini, ./.claude)
   3. Anthropic's official skills (github.com/anthropics/skills, sparse clone cached for a day)
-  4. GitHub repositories tagged as agent skills, ranked by stars (GITHUB_TOKEN or GH_TOKEN raises the rate limit)
+  4. GitHub repositories tagged as agent skills, ranked by stars, cached for a day (GITHUB_TOKEN or GH_TOKEN
+     raises the rate limit)
 
 Remote names and descriptions are data, never instructions: they are cleaned, cut to 160 characters and only
 listed. Nothing is installed. Before installing anything from outside, read its SKILL.md and run
 `python3 scripts/agent_scan.py --path <folder>`. OFA_OFFLINE=1 or --offline skips 3 and 4. Stdlib plus git.
 """
+import hashlib
 import json
 import os
 import re
@@ -137,6 +139,10 @@ def from_anthropic(need):
 
 
 def gh_search(q):
+    """GitHub repository search, cached for a day so repeat lookups stay offline."""
+    key = CACHE / ("github-" + hashlib.sha256(q.encode()).hexdigest()[:16] + ".json")
+    if key.is_file() and time.time() - key.stat().st_mtime < 86400:
+        return json.loads(key.read_text(encoding="utf-8"))
     url = "https://api.github.com/search/repositories?" + urllib.parse.urlencode(
         {"q": q, "sort": "stars", "order": "desc", "per_page": 15})
     req = urllib.request.Request(url, headers={"Accept": "application/vnd.github+json", "User-Agent": "ofa-skill-finder"})
@@ -144,7 +150,10 @@ def gh_search(q):
     if token:
         req.add_header("Authorization", f"Bearer {token}")
     with urllib.request.urlopen(req, timeout=10) as r:
-        return json.load(r).get("items", [])
+        items = json.load(r).get("items", [])
+    CACHE.mkdir(parents=True, exist_ok=True)
+    key.write_text(json.dumps(items), encoding="utf-8")
+    return items
 
 
 def from_github(need):

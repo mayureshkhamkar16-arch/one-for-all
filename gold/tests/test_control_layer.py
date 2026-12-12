@@ -114,6 +114,16 @@ class FinderTests(unittest.TestCase):
         self.assertTrue(any("remotion" in i["name"] for i in out["one-for-all"]))
 
 
+    def test_github_search_reads_cache_without_network(self):
+        code = ("import sys, json, hashlib, os; sys.path.insert(0, %r); import skill_finder as f; q = 'x topic:claude-skills';"
+                "f.CACHE.mkdir(parents=True, exist_ok=True);"
+                "(f.CACHE / ('github-' + hashlib.sha256(q.encode()).hexdigest()[:16] + '.json')).write_text(json.dumps([{'full_name': 'a/b'}]));"
+                "f.urllib.request.urlopen = None; print(f.gh_search(q)[0]['full_name'])") % str(SCRIPTS)
+        r = subprocess.run([sys.executable, "-I", "-c", code], env=dict(os.environ, OFA_PREFS_HOME=TEMP_HOME),
+                           capture_output=True, text=True)
+        self.assertEqual(r.stdout.strip(), "a/b", r.stderr)
+
+
 class HooksWiringTests(unittest.TestCase):
     def test_every_ofa_hook_is_wired_and_can_be_disabled(self):
         text = (ROOT / "hooks/hooks.json").read_text()
