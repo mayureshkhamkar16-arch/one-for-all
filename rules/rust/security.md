@@ -9,7 +9,7 @@ Load with rules/rust.md when the task touches security.
 - Convert integers with `u32::try_from(x)?` instead of `as`.
 - Wrap secrets in `secrecy::SecretString` and wipe buffers with `zeroize`.
 - Compare MACs and tokens with `subtle::ConstantTimeEq`.
-- Get randomness from `rand::rngs::OsRng` or `getrandom`.
+- Get randomness from `rand::rngs::OsRng` (`SysRng` in rand 0.10) or `getrandom`.
 - Use `sqlx::query!` or bound parameters; never `format!` SQL.
 - Use `rustls` for TLS.
 - Add `#[serde(deny_unknown_fields)]` on input types and cap body sizes before deserialising.

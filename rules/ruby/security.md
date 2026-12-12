@@ -12,7 +12,7 @@ Load with rules/ruby.md when the task touches security.
 - Compare tokens with `ActiveSupport::SecurityUtils.secure_compare`; generate them with `SecureRandom.urlsafe_base64(32)`.
 - Run commands in multi-argument form: `system("convert", src, dst)` or `Open3.capture3("git", "log", ref)`.
 - Keep `raise_on_open_redirects` on and never pass `allow_other_host: true` with user input.
-- Rate-limit sensitive actions with Rails 7.2 `rate_limit to: 10, within: 3.minutes` or `rack-attack`.
+- Rate-limit sensitive actions with Rails 8 `rate_limit to: 10, within: 3.minutes` or `rack-attack`.
 - Add secrets and tokens to `config.filter_parameters`.
 - Define a Content-Security-Policy in `config/initializers/content_security_policy.rb`.
 
