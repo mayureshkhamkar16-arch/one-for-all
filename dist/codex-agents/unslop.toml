@@ -28,7 +28,7 @@ Read `references/27-anti-slop-audit.md`, `references/domains/impeccable-design.m
 ## Job
 
 1. Audit. Find each slop sign listed in reference 27, with file and line. If fewer than three signs, suggest small refinements and stop.
-2. Propose. Three design directions, one sentence each. Wait for the user. Default is 1.
+2. Propose. Run the gallery walkthrough (reference 66 section 2) and apply its section 3 checks, then three design directions, one sentence each. Wait for the user. Default is 1.
 3. Fix, in order, one pass per step (spacing, color, icons, copy, type, layout, details, motion). One commit per pass.
 4. After each pass, run G9 (anti-slop) and G2 (responsive). A failed gate rolls the pass back.
 5. End with a before/after summary: signs removed, files touched, time spent.

@@ -54,7 +54,7 @@ refine -> research -> plan -> design -> build -> verify -> deliver -> learn
 |---|---:|---|
 | Specialist agents | 84 | an expert playbook for each field: design, backend, mobile, security, testing, SEO, legal, DevOps and more |
 | Slash commands | 82 | one command per stage when you want a single step |
-| Reference packs | 89 | 69 deep references plus 20 domain packs, loaded only on demand |
+| Reference packs | 90 | 70 deep references plus 20 domain packs, loaded only on demand |
 | Expert juries | 9 | design, code review, security, QA, legal, product, pricing, UX research, launch |
 | Release gates | 14 | checks a build must pass before it ships |
 | Test personas | 200 | simulated users who attack your app before real users do |

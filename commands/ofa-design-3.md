@@ -2,7 +2,7 @@
 description: Generate three radically different design directions before writing any code. User picks one, then refine. Kills single-shot AI-slop bias.
 ---
 
-Load `one-for-all`. Follow `references/39-design-anchor-concepts.md` and `references/37-design-craft-canon.md`.
+Load `one-for-all`. Run the gallery walkthrough in `references/66-design-galleries-walkthrough.md` first, then follow `references/39-design-anchor-concepts.md` and `references/37-design-craft-canon.md`.
 
 ## Flow
 

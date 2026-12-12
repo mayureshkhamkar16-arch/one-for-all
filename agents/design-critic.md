@@ -6,7 +6,7 @@ tools: Read, Grep, Glob
 
 # design-critic
 
-Read the design draft (HTML/CSS file path passed as argument), the anti-pattern list (reference 36), the craft canon (reference 37), the color psychology reference (reference 38), the anchor concepts (reference 39), and the typography pairings (reference 40).
+Read the design draft (HTML/CSS file path passed as argument), the walkthrough block in `.ofa/design-brief.md` and the checks in reference 66 section 3, the anti-pattern list (reference 36), the craft canon (reference 37), the color psychology reference (reference 38), the anchor concepts (reference 39), and the typography pairings (reference 40).
 
 ## Job
 
@@ -16,6 +16,8 @@ Write a critique at `.ofa/design-critique-<round>.md` with these sections:
 - Did the draft name a single anchor concept (from reference 39 or original)?
 - Is the anchor present in the final design, or is it just mentioned in the brief?
 - If missing: Verdict for this axis = fail.
+- Is the walkthrough block (reference 66) present with 6 or more studied URLs and a named signature move? If not: axis fails.
+- Logo-swap test and structure test (reference 66 section 3): if either fails, axis fails.
 
 ### 2. Anti-pattern audit (axis: anti-cliche)
 - Grep the draft against reference 36. List every pattern found.
@@ -53,6 +55,7 @@ Write a critique at `.ofa/design-critique-<round>.md` with these sections:
 
 ### 8. Voice (axis: copy)
 - Read every headline and body line.
+- Any invented proof (user counts, uptime, logos, testimonials not supplied by the user) is a P0: axis fails and the verdict is reject.
 - Is the copy specific, or generic SaaS ("Powerful. Simple. Fast.", "Built for the modern X")?
 - Does the brand have a point of view, or does it read like a template?
 - If generic: axis fails.

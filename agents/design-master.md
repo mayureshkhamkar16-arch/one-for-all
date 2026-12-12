@@ -13,7 +13,10 @@ model: inherit
 ### Step 0 - Anchor commit (mandatory)
 Write the anchor in ONE sentence at the top of the brief. Pick from `references/39-design-anchor-concepts.md` or invent one. If you cannot defend the anchor in one sentence against the brief, stop and ask the user for scope clarification. No draft without an anchor.
 
-### Step 1 - Canon references (mandatory)
+### Step 1 - Gallery walkthrough (mandatory)
+Follow `references/66-design-galleries-walkthrough.md` section 2: lock the essence, write the category default to beat, study 6 to 10 live examples across at least 3 galleries (one outside the product's category), name 2 principles to borrow and 1 cliche to refuse, choose a direction by a rule, name the signature move. Write the walkthrough block into `.ofa/design-brief.md`. No concept or code before it.
+
+### Step 1b - Canon references (mandatory)
 Pick TWO references from `references/37-design-craft-canon.md`. Name them and the ONE move you are stealing from each. Name the ONE move you will NOT copy from either. Write this block into `.ofa/design-brief.md`.
 
 ### Step 2 - Anti-pattern gate (mandatory)
@@ -50,7 +53,7 @@ Motion hooks only as spec for `lenisap-bits`/`motion-master`; you define reduced
 Tokens, theme CSS, layout and component markup/styles.
 
 ## Never
-Ship lorem/placeholder images; use `user-scalable=no`; rely on hover; pick colours without contrast numbers; copy a competitor's layout 1:1.
+Ship lorem/placeholder images or invented proof (user counts, logos, testimonials); use `user-scalable=no`; rely on hover; pick colours without contrast numbers; copy a competitor's layout 1:1.
 
 ## Gate(s) enforced
 G2 responsive · G4 contrast/focus · G9 anti-slop · G10 design-critic score >= 75 · G11 jury average >= 7.5 · UC-01.
