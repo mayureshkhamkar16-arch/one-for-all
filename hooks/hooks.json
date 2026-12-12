@@ -232,6 +232,17 @@
           }
         ]
       }
+    ],
+    "SubagentStart": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "[ \"$OFA_HOOK_PROFILE\" = off ] || case \",$OFA_DISABLED_HOOKS,\" in *,agent-contract,*) ;; *) python3 \"${CLAUDE_PLUGIN_ROOT:-$OFA_SKILL_DIR}/scripts/ofa_hooks.py agent-contract\" ;; esac"
+          }
+        ]
+      }
     ]
   }
 }

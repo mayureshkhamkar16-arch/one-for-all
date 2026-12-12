@@ -123,7 +123,7 @@ Save it once per Claude account: every chat and every Claude Code session on tha
 
 ChatGPT and Gemini work the same way: paste the same line, and the AI hands you the finished skill to save once in their Skills page; every chat on that account then has it.
 
-The skill holds 192 files, under Claude's 200 file limit: `references/` and `agents/` as real files and every other file in 11 text packs. On first use it rebuilds all 1,232 files of this repository and checks each one by SHA-256, so nothing is missing. In Claude Code the synced skill offers once to add the slash commands, agents and hooks, which a skill alone cannot carry. Chat apps give installers no way to save a skill, so that one save is the only manual step.
+The skill holds 192 files, under Claude's 200 file limit: `references/` and `agents/` as real files and every other file in 11 text packs. On first use it rebuilds every file of this repository (over 1,200) and checks each one by SHA-256, so nothing is missing. In Claude Code the synced skill offers once to add the slash commands, agents and hooks, which a skill alone cannot carry. Chat apps give installers no way to save a skill, so that one save is the only manual step.
 
 Check that it works:
 
@@ -258,7 +258,7 @@ The core `SKILL.md` is 177 lines. A single task usually loads 2 to 6 more files.
 | Skill picker | each new task pops up the best agents, playbooks and commands; you pick, or it goes with option 1 | automatic, `suggest=show` or `off` |
 | Playbook library | 414 focused playbooks (Postgres tuning, Remotion and Manim video, Helm, dunning, Spring Security, prompt injection defense and more) that cost zero tokens until a task needs one | `python3 scripts/library.py search "<task>"` |
 | Skill finder | the best skills for a need from this repo, your installed skills, Anthropic's official skills and GitHub by stars; scans any outside skill before install | `/ofa-find-skill` |
-| Guard hooks | 33 hooks: secret leaks in prompts and files, `--no-verify`, pushes to main, foreground dev servers, stray docs, debug leftovers, auto-format, test reminders, compaction save and restore, MCP audit log; each one can be switched off by id | `OFA_DISABLED_HOOKS=id` |
+| Guard hooks | 34 hooks: secret leaks in prompts and files, `--no-verify`, pushes to main, foreground dev servers, stray docs, debug leftovers, auto-format, test reminders, compaction save and restore, MCP audit log; each one can be switched off by id | `OFA_DISABLED_HOOKS=id` |
 | Install care | list, repair, uninstall with a backup, core or full agent profile, "which command fits this task"; per-hook off switch and a session-context cap ([troubleshooting](TROUBLESHOOTING.md)) | `/ofa-manage` |
 | Self-improvement | flags stale references and outdated packages, then patches them on a branch after checking dated sources | `/ofa-update` |
 
