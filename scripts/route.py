@@ -25,7 +25,7 @@ SPECIALISTS = {
     "legal-compliance":       ("legal-compliance", False, "references/09-legal-compliance.md (+ standalone skill legal-india when market is IN)"),
     "backend-data-master":    ("backend-data-master", True, "references/domains/backend-architecture.md + database.md"),
     "ecommerce-master":       ("ecommerce-master", True, "references/domains/ecommerce.md"),
-    "design-master":          ("design-master", True, "references/domains/design.md + 04/36/37/38/39/40"),
+    "design-master":          ("design-master", True, "references/domains/design.md + 04/36/37/38/39/40/66"),
     "design-critic":          ("design-critic", True, "agents/design-critic.md + 36/37"),
     "design-jury":            ("design-jury", True, "agents/design-jury.md"),
     "legal-jury":             ("legal-jury", True, "agents/legal-jury.md + 41"),

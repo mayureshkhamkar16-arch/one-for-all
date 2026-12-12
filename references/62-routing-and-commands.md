@@ -16,6 +16,7 @@ Loaded on demand. `scripts/route.py` names the rows a task needs; read only thos
 | market, language, tax, payments, locale | references/20-regions-and-markets.md |
 | look, feel, brand, audience, UI | references/04, domains/design.md, domains/graphics.md, specialist `design-master` |
 | anti-AI-slop design, specific cliches to avoid | references/36-design-anti-patterns.md |
+| design inspiration, galleries, references, moodboard, make it not look AI-made | references/66-design-galleries-walkthrough.md, `design-master` |
 | award-winning references, craft canon (Vercel, Linear, Rauno, Emil, Awwwards, Mobbin, Figma, Shopify) | references/37-design-craft-canon.md |
 | color psychology, palettes per audience, WCAG checks | references/38-color-psychology.md, `/ofa-palette` |
 | anchor concepts for any new design (terminal, zine, cards, blueprint, type-specimen, etc.) | references/39-design-anchor-concepts.md |

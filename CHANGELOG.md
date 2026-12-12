@@ -4,6 +4,13 @@ All notable changes to one-for-all are documented in this file.
 
 This project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+- `references/66-design-galleries-walkthrough.md`: a directory of modern design galleries by category (award sites, landing pages, SaaS, app flows, single sections, components, e-commerce, dark mode, type, colour, brand, mood boards, motion and 3D, email) and a mandatory walkthrough before any concept or code: lock the essence, name the category default to beat, study 6 to 10 live examples across 3 galleries, borrow 2 principles, refuse 1 cliche, name a signature move. `design-master` step 1, `/ofa-design-3` and `unslop` run it; `design-critic` fails a draft without it.
+- New anti-slop checks from studying zero-slop, superdesign-skill, web-design-skill, Anti-AI-UI and frontend-design-deslop (ideas rewritten, credit kept): logo-swap test, structure test, no invented proof, severity gate, written overrides, token limits, variety rules, designed dark mode.
+- `references/domains/motion-design-pro.md`: prompt-motion.com and capish.in as motion inspiration galleries, plus a style-pick gate.
+
 ## [3.2.0] - 2026-12-11
 
 ### Added
