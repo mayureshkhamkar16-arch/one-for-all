@@ -20,7 +20,7 @@ You get a Tailwind setup driven by design tokens, consistent class ordering, reu
 2. Define tokens as theme variables so utilities are generated from them:
    ```css
    @import "tailwindcss";
-   @theme {
+   @theme inline {
      --color-brand-600: oklch(0.55 0.2 260);
      --color-surface: var(--surface);
      --font-sans: "Inter", system-ui, sans-serif;

@@ -22,7 +22,7 @@ Every skill file passes an automated format check in CI, and a sample is tested 
 4. Check cross-references: any agent, tool or skill id mentioned in frontmatter must exist in the allowed list.
 5. Run it locally and in CI on every change to the skills folder:
    ```bash
-   python3 scripts/check_skills.py library/
+   python3 scripts/library.py check
    ```
 6. Behavioural spot-check: for a sample of changed skills, run one realistic prompt with the skill loaded and compare the agent's actions to the steps. Record pass or deviation.
 7. Fix the skill, not the linter, unless the rule itself is wrong; rule changes need their own review.

@@ -16,8 +16,8 @@ You run Next.js dev and builds on Turbopack with every custom webpack behavior p
 - A build fails only under Turbopack.
 
 ## Steps
-1. Record a baseline with the current bundler: cold `next dev` start time, time to first page compile, `next build` duration, and first-load JS per route from the build output.
-2. Check your installed version and CLI help (`npx next dev --help`, `npx next build --help`) to see whether Turbopack is default or opt-in and which flag selects the bundler.
+1. Record a baseline with the current bundler: cold `next dev` start time, time to first page compile, `next build` duration, and per-route bundle sizes from a bundle analyzer or Lighthouse (Next.js 16 no longer prints First Load JS in the build output).
+2. Check your installed version and CLI help (`npx next dev --help`, `npx next build --help`) to see which bundler is default (Turbopack from Next.js 16) and which flag selects it (`--webpack` or `--turbopack`).
 3. Inventory customizations in `next.config.*`: the `webpack()` callback, custom loaders, aliases, `DefinePlugin`, Babel config files, and PostCSS plugins.
 4. Port each one:
    - Aliases: `turbopack.resolveAlias` in `next.config`.
@@ -36,18 +36,18 @@ You run Next.js dev and builds on Turbopack with every custom webpack behavior p
 5. Webpack plugins that use the compiler API have no direct port; replace with a prebuild script, a framework feature, or drop them.
 6. Start `next dev` with Turbopack, open every route group once, and fix errors in order: module resolution, CSS, then runtime.
 7. Run the production build with Turbopack, then serve with `next start` and run the e2e suite against it.
-8. Compare against the baseline: route table, static versus dynamic markers, bundle sizes, and environment variable inlining.
+8. Compare against the baseline: route table, static versus dynamic markers, bundle sizes (analyzer), and environment variable inlining.
 9. Keep the old bundler path in CI for one release as a fallback, then remove the dead `webpack()` code.
 
 ## Checks (done when)
 - `next dev` and `next build` succeed on Turbopack with zero warnings about ignored webpack config.
 - Every customization from the inventory is ported, replaced or explicitly dropped with a note.
 - E2E tests pass against the Turbopack production build.
-- Route static or dynamic status and first-load JS match the baseline within 5 percent, or differences are explained.
+- Route static or dynamic status and bundle sizes match the baseline within 5 percent, or differences are explained.
 - Dev cold start and build time improvements are recorded in the PR.
 
 ## Pitfalls
-- Assuming the `webpack()` callback still runs; Turbopack ignores it, so features silently disappear. Diff behavior, not just build success.
+- Assuming the `webpack()` callback still runs; Turbopack ignores it. In Next.js 16, `next build` fails if a webpack config exists, but `next build --turbopack` skips it and features silently disappear. Diff behavior, not just build success.
 - Loaders that rely on webpack internals (`this._compiler`, plugin hooks) fail; pick an alternative package.
 - CSS ordering differences can change cascade results; check visual regressions on pages with global CSS plus CSS modules.
 - Old config keys from early previews were renamed; follow the current docs for your installed version.
