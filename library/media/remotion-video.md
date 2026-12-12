@@ -16,7 +16,7 @@ A Remotion project whose compositions are pure functions of the frame number, re
 - You need server-side or batch rendering with the same output every run.
 
 ## Steps
-1. Scaffold: `npx create-video@latest`, then `npx remotion studio` to preview. Check the Remotion licence: free for individuals and small teams, a company licence is required above the threshold in its terms.
+1. Scaffold: `npx create-video@latest`, then `npx remotion studio` to preview. Check the Remotion licence: free for individuals, non-profits and for-profit companies with up to 3 employees; larger companies need a company licence.
 2. Register each `<Composition id="Promo" component={Promo} durationInFrames={900} fps={30} width={1080} height={1920} defaultProps={...} />` in `Root.tsx`. Use `calculateMetadata` when duration depends on props (for example VO length).
 3. Drive all motion from time: `const frame = useCurrentFrame(); const { fps } = useVideoConfig();` then `interpolate(frame, [0, 15], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' })` or `spring({ frame, fps, config: { damping: 200 } })`.
 4. Never use `Math.random()`, `Date.now()` or CSS transitions; use `random('seed-string')` from `remotion` and frame math. CSS `@keyframes` will not be in sync with frame capture.

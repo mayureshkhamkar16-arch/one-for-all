@@ -20,7 +20,7 @@ A narration track that is clear, consistent and loudness-correct, whether record
 2. Record: 48 kHz, 24-bit WAV, cardioid mic 10 to 20 cm from the mouth, pop filter, soft room (closet, blankets). Peaks around -12 to -6 dBFS. Record 10 s of room tone. Do pickups in the same session and position.
 3. Edit: remove breaths that are loud (or reduce by 10 to 15 dB), mouth clicks, false starts; keep natural pauses of 0.2 to 0.6 s. Slate files `vo_s03_t02.wav`.
 4. Process in this order (ffmpeg example, tune by ear):
-   `ffmpeg -i vo.wav -af "highpass=f=80,afftdn=nf=-25,deesser,acompressor=threshold=-18dB:ratio=3:attack=5:release=60:makeup=2,alimiter=limit=0.89" vo_proc.wav`
+   `ffmpeg -i vo.wav -af "highpass=f=80,afftdn=nf=-25,deesser=i=0.4,acompressor=threshold=-18dB:ratio=3:attack=5:release=60:makeup=2,alimiter=limit=0.89" vo_proc.wav`
    In a DAW: high-pass, gentle denoise, EQ (cut mud near 200 to 300 Hz if boomy), de-esser, compressor 3:1, limiter.
 5. Loudness: measure with `ebur128`; for social deliver the full mix at -14 LUFS integrated, true peak -1 dBTP; VO stem alone often sits near -16 to -18 LUFS before music is added.
 6. TTS option: use a voice whose licence permits commercial video use, and record which model and voice were used. Open-source example: `echo "Hello" | piper --model en_US-lessac-medium.onnx --output_file line.wav` (check each voice model's licence). For hosted APIs read the key from env (`<TTS_API_KEY>`), never hardcode it.

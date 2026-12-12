@@ -34,7 +34,7 @@ A headless report of what a .blend contains and what will break, produced before
    for c in bpy.data.cameras: print("cam", c.name, "lens", c.lens, "sensor", c.sensor_width)
    ```
 3. List every external path with `bpy.utils.blend_paths(absolute=True)` and flag those that do not exist; also check linked libraries.
-4. Animation: for objects with `animation_data` and an `action`, print `action.frame_range` and compare with the scene range. The fcurve API changed with layered actions in Blender 4.4; read fcurves through the version-appropriate path.
+4. Animation: for objects with `animation_data` and an `action`, print `action.frame_range` and compare with the scene range. Blender 4.4 introduced slotted and layered actions and the legacy `action.fcurves` access was removed in 5.0; read fcurves through the version-appropriate path.
 5. Materials: list materials per object and node types used; flag image nodes with no image and procedural nodes that are heavy for EEVEE.
 6. Units and scale: print `s.unit_settings.system` and `scale_length`, and object `dimensions` for products where real size matters.
 7. Settings drift: print color management (`s.view_settings.view_transform`, `look`), samples, denoiser, and output format; compare to the project spec.
@@ -52,4 +52,4 @@ A headless report of what a .blend contains and what will break, produced before
 - Opening without `--factory-startup` lets local add-ons hide problems.
 - Relative paths (`//textures/`) break when the .blend is moved without its folder.
 - Counting only vertices; modifiers like subdivision multiply render cost, so evaluate with the depsgraph when needed.
-- Scripts that use pre-4.4 action fcurve access fail on newer versions; branch on `bpy.app.version`.
+- Scripts that use legacy `action.fcurves` access fail on Blender 5.0 and later; branch on `bpy.app.version`.

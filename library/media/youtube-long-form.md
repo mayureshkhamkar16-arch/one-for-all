@@ -22,7 +22,7 @@ A 6 to 30 minute video structured for retention and packaged with title, thumbna
 4. Chapters: timestamps in the description starting at `0:00`, at least 3 chapters, each at least 10 s, with clear names.
 5. Master: 16:9 at 1920 by 1080 or 3840 by 2160, the native frame rate, H.264 `yuv420p` high bitrate (or ProRes), `+faststart`, AAC 48 kHz stereo. Uploading 4K can improve the encoded quality YouTube serves at 1080p. Audio about -14 LUFS integrated, true peak -1 dBTP.
 6. Captions: upload a corrected SRT or VTT; add translated tracks for key markets.
-7. Thumbnail: 1280 by 720, under 2 MB; prepare 2 to 3 variants if Test and compare is available on the channel.
+7. Thumbnail: 1280 by 720, within the current upload size limit; prepare 2 to 3 variants if Test and compare is available on the channel.
 8. Description: first 2 lines restate the value; links, sources and required attributions after; disclose sponsorships with the paid promotion setting; set altered or synthetic content disclosure when it applies.
 9. End screen in the last 5 to 20 s pointing to one specific next video; leave the area clear of key visuals.
 10. Review analytics at 48 hours and 28 days: click-through rate, average view duration, the retention graph dips; fix packaging or structure in the next video.

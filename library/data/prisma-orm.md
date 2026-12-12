@@ -27,7 +27,7 @@ A Prisma setup with a reviewed schema, migrations committed to version control, 
 6. Transactions: `prisma.$transaction([a, b])` for independent writes; interactive `prisma.$transaction(async (tx) => { ... })` for read-then-write logic, kept short, with `timeout` set. Use atomic updates (`{ increment: 1 }`) instead of read-modify-write.
 7. Pagination: cursor based (`cursor`, `take`, `skip: 1`) for large lists, not `skip` with large offsets.
 8. Raw SQL only through tagged templates (``prisma.$queryRaw`select ... where id = ${id}` ``) which parameterize values; never `$queryRawUnsafe` with user input.
-9. Serverless: put a pooler in front of the database (PgBouncer, your platform pooler or Prisma's own accelerate service) and set `connection_limit` in the URL low per instance.
+9. Serverless: put a pooler in front of the database (PgBouncer, your platform pooler or Prisma's own accelerate service) and keep the pool small per instance (in Prisma 7 set `max` on the driver adapter's pool; `connection_limit` in the URL only applied to the legacy engine).
 10. Log slow queries in staging with `new PrismaClient({ log: ['query', 'warn', 'error'] })` and inspect the SQL Prisma generates.
 
 ## Checks (done when)

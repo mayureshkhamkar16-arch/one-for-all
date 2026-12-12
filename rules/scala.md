@@ -2,7 +2,7 @@
 
 Load when the task touches Scala. Apply on top of the field skill, never instead of it.
 
-- Scala 3.3 LTS or newer on new work; Scala 2.13 only on legacy. Build with sbt, Mill or scala-cli; pin the JDK (17 or 21 LTS).
+- Scala 3.3 LTS or newer on new work; Scala 2.13 only on legacy. Build with sbt, Mill or scala-cli; pin an LTS JDK.
 - Compile with `-Wunused:all` and `-Werror` (Scala 3 flags); `scalafmt` and `scalafix` on every PR.
 - Immutable case classes and `enum` ADTs; match exhaustively.
 - `Option`, `Either` and error ADTs instead of null and exceptions in domain code.

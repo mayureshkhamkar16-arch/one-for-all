@@ -20,7 +20,7 @@ A WebGL scene where every frame is computed from time t, so it previews live in 
 2. Export a pure function `renderFrame(t)`: set every animated property from t (camera path, rotations, material values), then `renderer.render(scene, camera)`. Do not use `THREE.Clock`, `getDelta()` or accumulating updates in export mode.
 3. glTF animations: load with `GLTFLoader` (and `DRACOLoader` if compressed), create an `AnimationMixer`, play clips, then in `renderFrame` call `mixer.setTime(t)` so the pose depends only on t.
 4. Camera moves: define keyframes and sample with easing, or a `CatmullRomCurve3` path with `getPointAt(ease(u))`; aim with `camera.lookAt(target)` each frame.
-5. Lighting: an HDRI environment via `RGBELoader` plus `PMREMGenerator` gives realistic reflections; add one key light for shape. Record HDRI source and licence (Poly Haven HDRIs are CC0).
+5. Lighting: an HDRI environment via `HDRLoader` (r180+; `RGBELoader` is deprecated) plus `PMREMGenerator` gives realistic reflections; add one key light for shape. Record HDRI source and licence (Poly Haven HDRIs are CC0).
 6. Randomness: seeded PRNG only (particles, scatter), generated once at setup from a constant seed.
 7. Wait for readiness before frame 0: all loaders resolved, textures uploaded (`renderer.compile(scene, camera)`), fonts loaded.
 8. Capture with Playwright: call `renderFrame(f / fps)` for each frame and screenshot the canvas, piping PNGs to `ffmpeg -f image2pipe -framerate 30 -i - -c:v libx264 -pix_fmt yuv420p -crf 16 -movflags +faststart out.mp4`. In Remotion use `@remotion/three` and derive t from `useCurrentFrame()`.

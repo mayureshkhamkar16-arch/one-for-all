@@ -17,7 +17,7 @@ A thumbnail that communicates one idea in under a second at 160 px wide and pair
 
 ## Steps
 1. Write the title first, then a thumbnail idea that adds curiosity or emotion the title does not say. Title plus thumbnail form one promise the video must keep.
-2. Specs for YouTube: 1280 by 720 (16:9), JPG or PNG, under 2 MB. For reel covers, design 1080 by 1920 with the important content inside the central 1080 by 1080 square because grids crop.
+2. Specs for YouTube: 1280 by 720 (16:9), JPG or PNG within the current upload size limit. For reel covers, design 1080 by 1920 with the important content inside the central 1080 by 1080 square because grids crop.
 3. Composition: one focal subject (face with clear emotion, product, or result), at most 3 elements total, strong figure-ground separation, subject at least one third of the frame.
 4. Text: 0 to 4 words, large (cap height at least 15 percent of frame height), heavy weight, high contrast with an outline or shadow; never repeat the title verbatim.
 5. Keep the bottom-right corner clear of key content; the duration badge covers it.

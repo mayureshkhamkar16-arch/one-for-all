@@ -23,7 +23,7 @@ Generated stills, clips, voices or music that are consistent across shots, legal
 5. Generate in small batches, select, then upscale or extend; prefer image-to-video from an approved still over pure text-to-video for continuity.
 6. Never generate real, identifiable people, voices or trademarks without written consent or rights; never imitate a living artist by name for commercial work; never fabricate news footage or documents presented as real.
 7. Post-process in a normal pipeline: conform frame rate (CFR), grade to match live footage, add grain to unify, and fix hands, text and logos by compositing rather than regenerating endlessly.
-8. Provenance: keep C2PA Content Credentials when the tool writes them (inspect with `c2patool <file>`); do not strip them on export where possible.
+8. Provenance: keep C2PA Content Credentials when the tool writes them (inspect with an open-source C2PA command-line tool); do not strip them on export where possible.
 9. Disclose: set the platform AI or altered-content label where policy requires it (realistic synthetic people, events or voices), and note synthetic media in client deliverables.
 10. Run a licence and rights review for every generated asset before it enters the final timeline.
 

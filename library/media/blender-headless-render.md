@@ -35,7 +35,7 @@ Repeatable Blender renders driven by the CLI and a Python settings script, suita
 4. Keep it deterministic: no `random` without a fixed seed in scripts, bake simulations and particles to cache before rendering, and avoid drivers that read the clock.
 5. Use EXR or 16-bit PNG for compositing; PNG 8-bit is fine for direct delivery.
 6. Encode: `ffmpeg -framerate 30 -start_number 1 -i render/frame_%04d.png -c:v libx264 -crf 16 -pix_fmt yuv420p -movflags +faststart out.mp4`.
-7. Distribute long renders by frame ranges across machines (`-s 1 -e 80`, `-s 81 -e 160` and so on) with the same file and settings; use `-x 1` and skip existing frames via the output settings to resume.
+7. Distribute long renders by frame ranges across machines (`-s 1 -e 80`, `-s 81 -e 160` and so on) with the same file and settings; turn off Overwrite and turn on Placeholders in the output settings to skip existing frames when resuming.
 8. Log render time per frame from stdout to spot outliers.
 
 ## Checks (done when)

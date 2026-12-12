@@ -31,7 +31,7 @@ A scene-per-idea Manim Community project that renders the same frames every run,
 5. Keep frames a pure function of time: no `random` without `random.seed(...)` and `np.random.seed(...)` at the top, no wall-clock reads, no network fetches during render.
 6. Sync narration with the `manim-voiceover` plugin: subclass `VoiceoverScene`, wrap beats in `with self.voiceover(text="...") as tracker:` and pass `run_time=tracker.duration`. Without the plugin, record VO first, measure each line with ffprobe, and hardcode `run_time` and `self.wait()` values.
 7. Iterate at low quality: `manim -pql scenes.py Intro`. Use `-s` to save only the last frame for layout checks.
-8. Final render: `manim -qh scenes.py Intro Derivation Outro` (1080p60 preset; the cfg frame rate wins if you set it), or `--resolution 1080,1920 --fps 30` for vertical. Add `--disable_caching` for the final pass so stale partial movies never leak in.
+8. Final render: `manim -qh scenes.py Intro Derivation Outro` (1080p60 preset; `-q` overrides the cfg frame rate, so add `--fps 30` to keep 30), or `--resolution 1080,1920 --fps 30` for vertical. Add `--disable_caching` for the final pass so stale partial movies never leak in.
 9. Concatenate scene outputs from `media/videos/<file>/<quality>/` with the ffmpeg concat demuxer, mux VO and music, then normalize to -14 LUFS for social or keep -14 to -16 for YouTube.
 10. Encode delivery: `-c:v libx264 -pix_fmt yuv420p -crf 18 -movflags +faststart -c:a aac -b:a 192k -ar 48000`.
 

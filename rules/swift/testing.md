@@ -23,5 +23,5 @@ Load with rules/swift.md when the task touches testing.
 
 ## Check
 - `swift test --parallel`
-- `xcodebuild test -scheme App -destination 'platform=iOS Simulator,name=iPhone 16' -enableCodeCoverage YES`
+- `xcodebuild test -scheme App -destination 'platform=iOS Simulator,name=<simulator name>' -enableCodeCoverage YES`
 - `xcrun xccov view --report --only-targets <path>.xcresult`
