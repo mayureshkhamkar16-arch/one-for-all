@@ -20,7 +20,7 @@ Entry: `python3 scripts/pipeline.py <start|next|done|status|reset>`. Commands: `
 
 ## For people who cannot code
 
-`/ofa-go "<idea>"` accepts broken text or a voice transcript in any language. OFA replies in that language, asks at most 7 questions with recommended answers, shows the refined prompt for a yes, then runs the stages and explains each in plain words.
+`/ofa-go "<idea>"` accepts broken text or a voice transcript in any language. OFA replies in that language, drafts a brief and researches first, then asks every open question once in one message with recommended answers (answer, "yes" or skip), then runs the stages without asking again and explains each in plain words.
 
 ## Hackathon mode (`--mode hackathon --hours 48`)
 

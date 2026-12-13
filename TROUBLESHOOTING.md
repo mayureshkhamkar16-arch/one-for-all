@@ -22,6 +22,8 @@ Start here: `python3 ~/.claude/skills/one-for-all/scripts/doctor.py` checks the 
 | Hooks do not run | hooks are not in settings, or turned off | `python3 ~/.claude/skills/one-for-all/scripts/install_hooks.py`; check that `OFA_HOOK_PROFILE` is not `off`; open `/hooks` in Claude Code to see them |
 | One hook is unwanted | | `OFA_DISABLED_HOOKS=speed,compact` turns off those ids only (ids in `hooks/README.md`) |
 | Session start text feels long | style and lessons text | lower `OFA_SESSION_CONTEXT_MAX` (style) and `OFA_LESSONS_CHARS` (lessons) |
+| A new or compacted session forgot where you stopped | no `.ofa/handoff.md` yet (hooks not installed, or a chat AI without hooks) | Claude Code: `python3 scripts/install_hooks.py`, or `python3 scripts/handoff.py write` once; chat AIs: type `/ofa-handoff` before the session ends and paste the block into the next chat |
+| The handoff is empty in Codex | the handoff script reads the Claude Code transcript format; other tools write a different one | use `/ofa-handoff` to write it once from the chat |
 | Cloud session (claude.ai/code) has no skill | cloud sessions load skills from your claude.ai account | upload the chat zip once in claude.ai (Settings, Capabilities, Skills); do not run install scripts in a cloud session |
 
 ## Chat apps (Claude, ChatGPT, Gemini)
