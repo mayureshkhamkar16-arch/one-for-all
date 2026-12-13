@@ -184,6 +184,7 @@ Install with `python3 scripts/install_commands.py` (user-level) or add `--projec
 - `/ofa-deprecate <thing>` - replacement first, migration guide, expand and contract, removal at zero usage (deprecation-planner)
 - `/ofa-deepen [path]` - shallow modules redesigned behind smaller interfaces at clean seams (deep-modules)
 - `/ofa-context [task|audit]` - lean context: fix the rules file, load the minimum, compact at clean boundaries (context-curator)
+- `/ofa-handoff [save|load]` - live session handoff: `.ofa/handoff.md` kept current after every turn with no model tokens; paste-ready summary for chats without hooks
 - `/ofa-model <subtasks>` - XL, L, M or S per subtask and the model id per provider (model-router, `scripts/model_pick.py`)
 - `/ofa-store <store|checkout|market>` - tax-correct minor-unit pricing, safe checkout, oversell-proof stock (ecommerce-master)
 - `/ofa-hardware <device|bom|firmware>` - MCU, schematic and PCB checks, verified BOM, signed OTA, bring-up (hardware-master)

@@ -6,6 +6,13 @@ This project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [3.4.0] - 2026-12-13
+
+### Added
+- Live session handoff: `scripts/handoff.py` and a `handoff` Stop hook keep `.ofa/handoff.md` current after every turn from the transcript, with no model tokens (incremental, under a second on a 90 MB transcript). It holds the branch, last commit, uncommitted files, last request and reply, open todos, files edited, pull request links, recent commands with failures, and every request verbatim. Secrets are redacted and the file is git-ignored. `compact-restore` now injects its current state on compact, resume and every new session, so the next session continues without rereading the chat; the previous session's handoff is archived to `.ofa/memory/handoffs/`. 35 hooks.
+- `/ofa-handoff` (105 commands): show the handoff, or in chats without hooks write the same document once as a paste-ready block, and load a pasted one.
+- Design source library (reference 66, section 1b): about 150 sources by layer for the design agent: section and component galleries, component libraries with prompts, text and UI animation, scroll and 3D prompt packs, design systems as files, backgrounds, interface sound, free fonts, paid foundries, pairing and lookalikes, logos and branding, optional add-ons, AI generators. Paid sources are marked; prompts behind copy buttons are read as data; code and fonts ship only under a licence that allows it. `design-master` reads the user's screenshots in `.ofa/inspo/` first.
+
 ## [3.3.0] - 2026-12-12
 
 ### Changed

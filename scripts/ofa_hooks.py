@@ -60,10 +60,11 @@ HOOKS = {
     "edit-track": ("PostToolUse Edit|Write|MultiEdit", "record edited files for the end-of-task checks"),
     "failure-hint": ("PostToolUseFailure", "after 3 failures in a row, switch to root-cause debugging"),
     "precompact-save": ("PreCompact", "save branch, changes and pipeline stage before compaction"),
-    "compact-restore": ("SessionStart", "bring the saved state back after compaction"),
+    "compact-restore": ("SessionStart", "bring the saved state and the live handoff back on compact, resume or a new session"),
     "project-detect": ("SessionStart", "detect the stack once per session"),
     "test-reminder": ("Stop", "source changed with no test changed: add or run tests (once per task)"),
     "leftover-check": ("Stop", "debug leftovers still in edited files: clean them (once per task)"),
+    "handoff": ("Stop", "keep .ofa/handoff.md current after every turn, with no model tokens"),
     "notify": ("Stop", "desktop notification when a task ends (OFA_NOTIFY=1)"),
     "session-summary": ("SessionEnd", "append a one-line session summary to .ofa/sessions.jsonl"),
     "agent-contract": ("SubagentStart", "give every subagent, built-in or user-made, the memory, token and quality contract"),
@@ -280,11 +281,23 @@ def run(hid, d):
             (OFA / "compact-snapshot.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
         except OSError:
             pass
+        import handoff
+        handoff.write(d.get("transcript_path"), d.get("session_id"))
+        return 0
+    if hid == "handoff":
+        import handoff
+        handoff.write(d.get("transcript_path"), d.get("session_id"))
         return 0
     if hid == "compact-restore":
         snap = OFA / "compact-snapshot.md"
         if d.get("source") == "compact" and snap.is_file():
             print("[OFA] State saved before compaction:\n" + snap.read_text(encoding="utf-8")[:1500])
+        doc = OFA / "handoff.md"
+        if doc.is_file():
+            # the full request history stays in the file; only the current state is injected, to keep startup cheap
+            head = doc.read_text(encoding="utf-8").split("\n## Every request")[0]
+            print("[OFA] Live handoff, auto-saved. Continue from it without rereading the chat; the newest user message "
+                  "wins. Every earlier request verbatim: .ofa/handoff.md\n" + head[:12000])
         return 0
     if hid == "project-detect":
         if d.get("source") in ("startup", None):
@@ -380,6 +393,9 @@ def selftest():
         os.chdir(d)
         try:
             assert "rotate" in call("prompt-secret", {"prompt": f"my key is {key}"})[1]
+            Path("t.jsonl").write_text(json.dumps({"type": "user", "message": {"content": "ship the cart"}}) + "\n")
+            call("handoff", {"transcript_path": "t.jsonl", "session_id": "s1"})
+            assert "ship the cart" in call("compact-restore", {"source": "resume"})[1]
             out = json.loads(call("agent-contract", {"agent_type": "my-reviewer"})[1])
             assert "brain.py" in out["hookSpecificOutput"]["additionalContext"]
             assert call("agent-contract", {"agent_type": "one-for-all:tdd-loop"})[1] == ""

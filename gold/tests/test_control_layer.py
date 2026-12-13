@@ -26,7 +26,7 @@ def run(script, *args, cwd=None, stdin=None):
 
 class SelfTests(unittest.TestCase):
     def test_selftests_pass(self):
-        for script in ("prefs.py", "library.py", "suggest.py", "ofa_hooks.py", "skill_finder.py", "rules_pick.py"):
+        for script in ("prefs.py", "library.py", "suggest.py", "ofa_hooks.py", "skill_finder.py", "rules_pick.py", "handoff.py"):
             with self.subTest(script=script):
                 r = run(script, "--selftest")
                 self.assertEqual(r.returncode, 0, r.stdout + r.stderr)

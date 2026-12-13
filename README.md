@@ -13,7 +13,7 @@ From a broken prompt to deployed code, in any country and any language, with zer
 
 *One skill. Every specialist. Only the ones your task needs.*
 
-[![version](https://img.shields.io/badge/version-3.3.0-black)](CHANGELOG.md)
+[![version](https://img.shields.io/badge/version-3.4.0-black)](CHANGELOG.md)
 [![license](https://img.shields.io/badge/license-MIT-black)](LICENSE)
 [![deps](https://img.shields.io/badge/dependencies-0-black)](#proof-not-promises)
 [![tests](https://img.shields.io/badge/tests-767_passing-black)](gold/tests)
@@ -56,7 +56,7 @@ refine -> research -> plan -> design -> build -> verify -> deliver -> learn
 | What is inside | Count | What it gives you |
 |---|---:|---|
 | Specialist agents | 85 | an expert playbook for each field: design, backend, mobile, security, testing, SEO, legal, DevOps and more |
-| Slash commands | 104 | one command per stage when you want a single step |
+| Slash commands | 105 | one command per stage when you want a single step |
 | Reference packs | 90 | 70 deep references plus 20 domain packs, loaded only on demand |
 | Expert juries | 9 | design, code review, security, QA, legal, product, pricing, UX research, launch |
 | Release gates | 14 | checks a build must pass before it ships |
@@ -261,11 +261,11 @@ The core `SKILL.md` is 177 lines. A single task usually loads 2 to 6 more files.
 | Skill picker | each new task pops up the best agents, playbooks and commands; you pick, or it goes with option 1 | automatic, `suggest=show` or `off` |
 | Playbook library | 414 focused playbooks (Postgres tuning, Remotion and Manim video, Helm, dunning, Spring Security, prompt injection defense and more) that cost zero tokens until a task needs one | `python3 scripts/library.py search "<task>"` |
 | Skill finder | the best skills for a need from this repo, your installed skills, Anthropic's official skills and GitHub by stars; scans any outside skill before install | `/ofa-find-skill` |
-| Guard hooks | 34 hooks: secret leaks in prompts and files, `--no-verify`, pushes to main, foreground dev servers, stray docs, debug leftovers, auto-format, test reminders, compaction save and restore, MCP audit log; each one can be switched off by id | `OFA_DISABLED_HOOKS=id` |
+| Guard hooks | 35 hooks: secret leaks in prompts and files, `--no-verify`, pushes to main, foreground dev servers, stray docs, debug leftovers, auto-format, test reminders, compaction save and restore, a live session handoff, MCP audit log; each one can be switched off by id | `OFA_DISABLED_HOOKS=id` |
 | Install care | list, repair, uninstall with a backup, core or full agent profile, "which command fits this task"; per-hook off switch and a session-context cap ([troubleshooting](TROUBLESHOOTING.md)) | `/ofa-manage` |
 | Self-improvement | flags stale references and outdated packages, then patches them on a branch after checking dated sources | `/ofa-update` |
 
-All 104 commands: [`commands/`](commands). 414 playbooks: [`library/INDEX.md`](library/INDEX.md). 34 language rule sets with security, testing, patterns and performance topics: [`rules/`](rules).
+All 105 commands: [`commands/`](commands). 414 playbooks: [`library/INDEX.md`](library/INDEX.md). 34 language rule sets with security, testing, patterns and performance topics: [`rules/`](rules).
 
 ## All 85 specialists
 
