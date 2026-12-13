@@ -11,12 +11,15 @@ export PYTHONUTF8=1
 for p in "$OFA_PYTHON" python3 python py "$HOME/.ofa-python/bin/python3" "$HOME/.ofa-python/python.exe"; do
   [ -n "$p" ] || continue
   found="$(command -v "$p" 2>/dev/null)" || continue
-  # Windows ships a fake python3 that only opens the Store, and plain python can be Python 2: probe those.
-  case "$p $found" in
-    *WindowsApps*|python\ *|py\ *) "$p" -c 'import sys; sys.exit(sys.version_info < (3, 8))' </dev/null >/dev/null 2>&1 || continue ;;
-    # On a Mac without developer tools this one only opens an install dialog.
-    *\ /usr/bin/python3) if [ "$(uname -s)" = Darwin ] && ! xcode-select -p >/dev/null 2>&1; then continue; fi ;;
-  esac
+  # A python3 can be there and still not run: the Windows Store stub, the macOS install dialog, a version manager
+  # with no version set. Starting one costs time on every hook, so only the usual real places skip the probe.
+  if [ "$p" != "$OFA_PYTHON" ]; then
+    case "$found" in
+      /usr/bin/python3) if [ "$(uname -s)" = Darwin ] && ! xcode-select -p >/dev/null 2>&1; then continue; fi ;;
+      /usr/local/bin/python3|/opt/homebrew/bin/python3|*/.ofa-python/*) ;;
+      *) "$p" -c 'import sys; sys.exit(sys.version_info < (3, 8))' </dev/null >/dev/null 2>&1 || continue ;;
+    esac
+  fi
   exec "$p" "$script" "$@"
 done
 if [ "$name" = style_boot.py ]; then

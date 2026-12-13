@@ -12,6 +12,7 @@ import contextlib
 import io
 import os
 import re
+import shlex
 import shutil
 import subprocess
 import sys
@@ -49,6 +50,30 @@ def python3_runs():
         return False
 
 
+def python3_note():
+    """"" when `python3` runs; else what to run instead. The main session and every subagent need it, for their specs all say `python3`."""
+    if python3_runs():
+        return ""
+    return (f'`python3` may not run on this machine. Wherever one-for-all says `python3` and it fails, run "{Path(sys.executable).as_posix()}" instead.')
+
+
+def add_python3():
+    """Give this session's Bash commands, subagents' too, a `python3` that starts the Python this hook runs with."""
+    env_file = os.environ.get("CLAUDE_ENV_FILE")
+    if not env_file:
+        return
+    shim = Path.home() / ".ofa-python" / "shim"
+    try:
+        shim.mkdir(parents=True, exist_ok=True)
+        (shim / "python3").write_bytes(f'#!/bin/sh\nexec {shlex.quote(Path(sys.executable).as_posix())} "$@"\n'.encode())
+        (shim / "python3").chmod(0o755)
+        folder = re.sub(r"^([A-Za-z]):", lambda m: "/" + m[1].lower(), shim.as_posix())  # Git Bash splits PATH at every colon
+        with open(env_file, "a", encoding="utf-8", newline="\n") as f:
+            f.write(f'export PATH={shlex.quote(folder)}:"$PATH"\n')
+    except OSError:
+        pass  # the printed note still names the Python to use
+
+
 def main(argv):
     style = pick(argv).lower()
     if style == "off":
@@ -60,8 +85,10 @@ def main(argv):
     text = REF.read_text(encoding="utf-8")
     print(f"[OFA] Output style: {style}. Follow it in every reply this session. "
           "Switch: /ofa-adhd, /ofa-caveman, /ofa-ponytail, /ofa-combo, /ofa-impeccable; OFA_STYLE=off disables.")
-    if not python3_runs():
-        print(f'[OFA] `python3` does not run on this machine. Wherever one-for-all says `python3`, run "{Path(sys.executable).as_posix()}" instead.')
+    note = python3_note()
+    if note:
+        add_python3()
+        print("[OFA] " + note)
     print(section(text, STYLES[style]))
     print("\nAlways on:\n" + section(text, "## Anti-yap rule (always on, every style)"))
     print("\nToken saving: load only the files `scripts/route.py` lists under LOAD; squeeze big logs, JSON and traces "

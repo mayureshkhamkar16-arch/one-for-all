@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """npx installs from a cache folder that can vanish, so install.py --stable must copy the skill first."""
+import json
 import os
 import subprocess
 import sys
@@ -34,7 +35,8 @@ class InstallPyTests(unittest.TestCase):
             claude = Path(h, ".claude")
             self.assertTrue((claude / "skills" / "one-for-all" / "SKILL.md").is_file())
             self.assertGreater(len(list((claude / "commands").glob("ofa-*.md"))), 50)
-            self.assertIn(str(claude / "skills" / "one-for-all"), (claude / "settings.json").read_text())
+            env = json.loads((claude / "settings.json").read_text(encoding="utf-8"))["env"]
+            self.assertTrue(Path(env["OFA_SKILL_DIR"]).samefile(claude / "skills" / "one-for-all"))  # Windows may spell the folder TRIUNE~1
             # The npx path also leaves the Claude app chat upload, like the shell installers.
             self.assertTrue(Path(h, "one-for-all.zip").is_file(), r.stdout)
 

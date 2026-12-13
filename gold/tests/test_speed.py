@@ -132,7 +132,7 @@ class HookTests(unittest.TestCase):
 
     def test_text_rules_reach_the_model_without_blocking(self):
         p = Path(self.d, "n.md")
-        p.write_text("Done \u2014 shipped \U0001F680\n")
+        p.write_text("Done \u2014 shipped \U0001F680\n", encoding="utf-8")
         out = json.loads(self.hook(str(p)).stdout)
         self.assertNotIn("decision", out)
         self.assertIn("OFA text rules", out["hookSpecificOutput"]["additionalContext"])
@@ -207,7 +207,7 @@ class GateTests(unittest.TestCase):
     def test_command_recording(self):
         Path(self.d, "add.py").write_text("import sys\nprint(sum(int(a) for a in sys.argv[1:]))\n")
         Path(self.d, "a.jsonl").write_text('["1", "2"]\n{"args": ["5"], "stdin": ""}\n')
-        cmd = f"{sys.executable} add.py"
+        cmd = f'"{sys.executable}" add.py'
         self.assertEqual(run("record", "add", "--cmd", cmd, "--inputs", "a.jsonl", "--runs", "2", cwd=self.d).returncode, 0)
         self.assertEqual(run("check", "add", cwd=self.d).returncode, 0)
         Path(self.d, "add.py").write_text("import sys\nprint(sum(int(a) for a in sys.argv[1:]) + 1)\n")

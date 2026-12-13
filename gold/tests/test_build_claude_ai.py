@@ -30,11 +30,12 @@ class BuildClaudeAiTests(unittest.TestCase):
                 self.assertEqual(z.read(f"one-for-all/{f}"), (ROOT / f).read_bytes(), f)
             # Without code execution Claude reads a packed file right after its marker line, e.g. a command.
             packs = "".join(z.read(n).decode() for n in names if "/packs/" in n)
-            self.assertIn("@@@OFA-FILE commands/ofa-plan.md utf-8@@@\n" + (ROOT / "commands/ofa-plan.md").read_text(encoding="utf-8"), packs)
+            self.assertIn("@@@OFA-FILE commands/ofa-plan.md utf-8@@@\n" + (ROOT / "commands/ofa-plan.md").read_bytes().decode(), packs)
             note = z.read("one-for-all/SKILL.md").decode()
             for must in ("CLAUDE_CODE_REMOTE=true", "/one-for-all <verb> <task>", "~/.claude/skills/one-for-all/SKILL.md"):
                 self.assertIn(must, note)
             z.extractall(d)
+            z.close()
             dest = Path(d, "unpacked")
             r = subprocess.run([sys.executable, "-I", str(Path(d, "one-for-all", "unpack.py")), str(dest)],
                                capture_output=True, text=True)

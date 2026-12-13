@@ -6,6 +6,17 @@ This project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [3.6.3] - 2026-12-14
+
+### Fixed
+- Agents on machines without `python3`: subagents never saw which Python to use, so the scripts in their steps failed. The session start now gives every Bash command, subagents' included, a working `python3`, and every subagent is told where Python is.
+- Hooks skip a `python3` that exists but does not run (a version manager with no version set, for example) instead of failing on it.
+- Six tests that failed only on Windows (short folder names, spaces in paths, open files).
+
+### Changed
+- ponytail is pinned to its newest version.
+- CI installs the real rtk and the real plugin, hides Python on Linux, macOS and Windows, and runs the whole suite on the private Python.
+
 ## [3.6.2] - 2026-12-14
 
 Update from 3.6.1 or older: run the one-line installer again in a normal terminal. 3.6.1 could block every prompt and command.

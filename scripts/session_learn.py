@@ -255,6 +255,7 @@ def selftest():
         add(["Run the linter before every commit."])
         forget(["1"])
         assert [i["text"] for i in load()] == ["Run the linter before every commit."]
+        os.chdir(Path(d).parent)  # Windows cannot delete the folder it stands in
     print("session_learn selftest: ok")
     return 0
 
