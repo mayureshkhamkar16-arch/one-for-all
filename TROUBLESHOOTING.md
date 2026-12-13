@@ -8,7 +8,8 @@ Start here: `python3 ~/.claude/skills/one-for-all/scripts/doctor.py` checks the 
 |---|---|---|
 | `curl: command not found` or a proxy error | no curl, or a network that blocks raw.githubusercontent.com | download the repository zip from GitHub, unzip it, run `bash install.sh` (Mac, Linux) or `.\install.ps1` (Windows) inside it |
 | Windows refuses to run the script | PowerShell execution policy | run `powershell -ExecutionPolicy Bypass -File .\install.ps1` once |
-| "Python 3.8 or newer was not found" in the summary | Python is not installed or not on PATH (the `python` that ships with Windows only opens the Store) | install Python 3.8 or newer, then rerun the installer; the skill files are already in place, only hooks, the chat zip and the manage record need Python |
+| "no Python 3.8 or newer, and the private copy could not be added" in the summary | the machine has no Python and the download from GitHub failed (the `[python]` line says why) | rerun the installer, or install Python 3 from python.org first; the skill, agents and commands already work |
+| `python3` is not found when a command runs | the machine uses the private copy, or Windows names it `python` | the session start tells Claude which one to use; by hand: `~/.ofa-python/bin/python3` (Windows: `~/.ofa-python/python.exe`) |
 | A companion (ponytail, caveman, i-have-adhd, rtk) is missing | the download failed | the next session start tries again by itself; now: `python3 ~/.claude/skills/one-for-all/scripts/companions.py install`; the reason is in the lines it prints and in `~/.claude/.ofa-companions.log` |
 | "rtk: downloaded to ..., which is not on PATH" | the folder is not on PATH, so rtk is not wired in yet | add that folder to PATH, open a new terminal, rerun the installer |
 | Some files changed after an update or an edit | local edits or a partial copy | `ofa_manage.py repair` restores missing files; `repair --force` also restores changed ones; add `--dry-run` to preview |

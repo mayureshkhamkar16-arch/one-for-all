@@ -16,7 +16,7 @@ From a broken prompt to deployed code, in any country and any language, with zer
 [![version](https://img.shields.io/badge/version-3.6.2-black)](CHANGELOG.md)
 [![license](https://img.shields.io/badge/license-MIT-black)](LICENSE)
 [![deps](https://img.shields.io/badge/dependencies-0-black)](#proof-not-promises)
-[![tests](https://img.shields.io/badge/tests-784_passing-black)](gold/tests)
+[![tests](https://img.shields.io/badge/tests-789_passing-black)](gold/tests)
 [![gates](https://img.shields.io/badge/suite_checks-492%2F492-black)](scripts/check_suite.py)
 [![routing](https://img.shields.io/badge/routing_recall-1.0-black)](scripts/route_eval.py)
 
@@ -445,7 +445,7 @@ Full specs: [`agents/`](agents). Dispatch rules: [`agents/README.md`](agents/REA
 Run these on your own checkout. Every number on this page comes from them.
 
 ```bash
-python3 -m unittest discover -s gold/tests   # 784 tests
+python3 -m unittest discover -s gold/tests   # 789 tests
 python3 scripts/check_suite.py               # 492/492 consistency checks
 python3 scripts/route_eval.py                # 45 prompts: routing recall 1.0, wrong loads 0
 python3 scripts/slop_scan.py scripts         # OFA scans its own code: 0 errors
@@ -470,7 +470,7 @@ python3 scripts/doctor.py                    # health check of your install
 | Other chat AIs | paste the same line; offline, attach [`one-for-all-claude-ai.zip`](https://github.com/mayureshkhamkar16-arch/one-for-all/releases/latest/download/one-for-all-claude-ai.zip) and ask it to unzip and follow `one-for-all/SKILL.md` |
 | Zed, Trae, Kiro, local models | put "Read `SKILL.md` and follow it" in the system prompt; details in [INSTALL.md](INSTALL.md) |
 
-Requirements: Python 3.8 or newer for the scripts. Without Python, the Markdown skill still works; you lose the deterministic router and scanners.
+Requirements: nothing to install first. The scripts need Python 3.8 or newer; when the machine has none, the installer adds a private copy in `~/.ofa-python` (about 25 MB download, checked by SHA-256, no admin rights, your PATH stays as it is; `OFA_NO_PYTHON=1` skips it). With no Python at all the Markdown skill, agents, commands and playbooks still work; you lose the hooks, router and scanners.
 
 ## Works with your other skills
 

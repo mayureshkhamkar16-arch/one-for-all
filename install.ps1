@@ -4,6 +4,7 @@
 #   (CI) $env:OFA_SRC = <local checkout>   # install from a checkout instead of downloading
 #   (local) .\install.ps1 -NoHooks            # commands only
 #   (local) .\install.ps1 -NoCompanions       # skip ponytail, caveman, i-have-adhd, rtk
+#   $env:OFA_NO_PYTHON = "1"                  # no private Python in ~\.ofa-python when this PC has none
 #   (local) .\install.ps1 -HookProfile minimal
 #   (local) .\install.ps1 -HookProfile off
 
@@ -121,16 +122,41 @@ Remove-Item -Recurse -Force $tmp
 $ErrorActionPreference = "Continue"
 # Windows ships a python.exe that only opens the Store, so a candidate counts only when it runs.
 function Find-Python {
-  foreach ($name in @("python", "python3", "py")) {
+  foreach ($name in @("python", "python3", "py", "$h\.ofa-python\python.exe")) {
     foreach ($cmd in @(Get-Command $name -All -CommandType Application -ErrorAction SilentlyContinue)) {
       $v = try { & $cmd.Source -c "import sys;print(sys.version_info[0]*100+sys.version_info[1])" 2>$null } catch { "" }
       if ("$v" -match '^\d+$' -and [int]"$v" -ge 308) { return $cmd.Source }
     }
   }
 }
-$py = Find-Python
 $scripts = "$dest\skills\one-for-all\scripts"
-$noPython = "NOT INSTALLED: Python 3.8 or newer was not found. Run: winget install -e --id Python.Python.3.13   then open a new window and run this installer again"
+# No Python on this PC: a private copy (pinned, checked by SHA-256, no admin rights, PATH untouched) runs everything.
+function Install-PrivatePython {
+  if ($env:OFA_NO_PYTHON -eq "1" -or $env:OFA_OFFLINE -eq "1") { return }
+  $arch = if ("$env:PROCESSOR_ARCHITECTURE $env:PROCESSOR_ARCHITEW6432" -match "ARM64") { "aarch64" } else { "x86_64" }
+  $target, $sha, $url = (Select-String -Path "$scripts\python_pins.txt" -Pattern "^$arch-pc-windows-msvc ").Line -split " "
+  $new = "$h\.ofa-python-new"
+  Write-Host "[python] None found; downloading a private copy to $h\.ofa-python (about 22 MB)..." -ForegroundColor Yellow
+  try {
+    if (Test-Path $new) { Remove-Item -Recurse -Force $new }
+    New-Item -ItemType Directory -Force -Path $new | Out-Null
+    foreach ($try in 1..3) {
+      try { Invoke-WebRequest -UseBasicParsing -Uri $url -OutFile "$new\python.tar.gz" -ErrorAction Stop; break }
+      catch { if ($try -eq 3) { throw }; Start-Sleep -Seconds 2 }
+    }
+    if ((Get-FileHash -Algorithm SHA256 "$new\python.tar.gz").Hash -ne $sha) { throw "checksum mismatch, nothing installed" }
+    Push-Location $new
+    try { & "$env:SystemRoot\System32\tar.exe" -xzf python.tar.gz } finally { Pop-Location }
+    & "$new\python\python.exe" -c "import ssl, json"
+    if ($LASTEXITCODE -ne 0) { throw "the downloaded Python does not run on this PC" }
+    if (Test-Path "$h\.ofa-python") { Remove-Item -Recurse -Force "$h\.ofa-python" -ErrorAction Stop }
+    Move-Item "$new\python" "$h\.ofa-python" -ErrorAction Stop
+  } catch { Write-Host "[python] could not add it: $_" -ForegroundColor Red }
+  finally { if (Test-Path $new) { Remove-Item -Recurse -Force $new } }
+}
+$py = Find-Python
+if (-not $py) { Install-PrivatePython; $py = Find-Python }
+$noPython = "NOT INSTALLED: no Python 3.8 or newer, and the private copy could not be added (see the [python] line above). Run this installer again, or first run: winget install -e --id Python.Python.3.13   and open a new window"
 
 $hooksMsg = "skipped"
 if (-not $NoHooks -and $HookProfile -ne "off") {

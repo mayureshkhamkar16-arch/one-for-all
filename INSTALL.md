@@ -140,19 +140,15 @@ Small models (3B to 8B) benefit from the LITE profile: use only `SKILL.md`, the 
 
 ## 8. Minimum Python
 
-The shell helpers need Python 3.8 or newer. Check with:
+The scripts and hooks need Python 3.8 or newer. You do not have to install it: when the machine has none, the installers download a private copy (CPython from python-build-standalone, pinned in `scripts/python_pins.txt` and checked by SHA-256) into `~/.ofa-python`. It needs no admin rights and leaves your PATH and any system Python alone. Plugin installs do the same at the first session start (on Windows this needs Git Bash). `OFA_NO_PYTHON=1` skips it; to remove it, delete the folder.
 
-```bash
-python3 --version
-```
-
-If you cannot run Python, use the LITE profile (section 0) and skip the installer.
+In this guide, replace `python3` with `~/.ofa-python/bin/python3` (Windows: `~/.ofa-python/python.exe`) if you have no other Python. If nothing can be downloaded, use the LITE profile (section 0).
 
 ## Safety
 
 - The installer never asks for `sudo`; it refuses to run as `root`.
 - It backs up your settings file before every change, naming the backup `settings.json.bak-<unix_ts>`.
-- It makes no network calls.
+- It downloads only from GitHub: the skill, the companions at pinned versions and, when Python is missing, the private Python. `OFA_OFFLINE=1` skips the last two.
 - It writes no telemetry.
 - `--dry-run` prints every planned write without touching the disk.
 - `--uninstall` is safe and only removes entries tagged `__ofa__`; nothing else in your config is touched.

@@ -128,6 +128,10 @@ SOFTWARE.
 | i-have-adhd | github.com/ayghri/i-have-adhd | MIT |
 
 
+## Private Python (downloaded only when the machine has none, not bundled)
+
+`scripts/get_python.sh` and `install.ps1` fetch CPython from github.com/astral-sh/python-build-standalone (PSF license; the licenses of its parts come with it) into `~/.ofa-python`.
+
 ## Ideas credited
 
 These projects shaped ideas that one-for-all rewrote in its own words. They are named here as credit.

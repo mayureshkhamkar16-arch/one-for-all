@@ -20,6 +20,9 @@ Update from 3.6.1 or older: run the one-line installer again in a normal termina
 - Scripts read and write text as UTF-8 on Windows, `route.py` prints `/` paths there, and `doctor.py` no longer reports 43 missing scripts on a healthy Windows install.
 - Tests and self-tests no longer touch the developer's real home folder. On Windows the fake home set only `HOME`, so `ofa_manage.py --selftest` removed the real hooks and the installer tests rewrote the real `settings.json` and `~/.gemini/commands`; on every system a set `CLAUDE_CONFIG_DIR` sent the installer tests to the real config. Tests now share `gold/tests/fake_home.py`, and `test_home_isolation.py` fails when a test or self-test fakes only half of the home or writes outside it.
 
+### Added
+- No Python needed. When a machine has none, both installers (and the session-start hook of plugin installs) download a private CPython 3.13 into `~/.ofa-python`, pinned and checked by SHA-256, with no admin rights and no change to PATH, so hooks, scripts, companions and workflows all run. `OFA_NO_PYTHON=1` skips it. Where `python3` does not run, the session start tells the AI which Python to use.
+
 ### Changed
 - Companions (ponytail, caveman, i-have-adhd, rtk) install without git: pinned downloads checked by SHA-256, three tries plus curl, and another try at the next session start (at most once an hour) until all are there. On Windows rtk is the pinned release zip instead of winget. A skill already installed as a plugin is not added twice. rtk is wired in only when its folder is on PATH.
 

@@ -212,6 +212,8 @@ def uninstall(args):
         state_file().unlink()
     print(f"uninstall: {moved} piece(s) {'would be moved' if dry else 'moved'} to {bdir}; hooks "
           f"{'would be removed' if dry else 'removed'}. Restore by moving them back.")
+    if (home() / ".ofa-python").is_dir():
+        print(f"The private Python the installer added stays in {home() / '.ofa-python'}; delete that folder if you no longer need it.")
     return 0
 
 

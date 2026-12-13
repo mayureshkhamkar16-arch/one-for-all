@@ -3,6 +3,7 @@
 # Usage: curl -sSL https://raw.githubusercontent.com/mayureshkhamkar16-arch/one-for-all/main/quick-install.sh | bash
 # Skip the companion skills (ponytail, caveman, i-have-adhd): ... | OFA_NO_COMPANIONS=1 bash
 # Install from a local checkout instead of downloading (install.sh and the tests): OFA_SRC=/path/to/one-for-all
+# No Python here? A private copy goes to ~/.ofa-python; OFA_NO_PYTHON=1 skips it
 # Hook profile: OFA_PROFILE=standard (default), minimal or off
 
 set -euo pipefail
@@ -102,13 +103,10 @@ OTHERS="$OTHERS$SHARED"
 
 # Hooks switch the output style on at session start and set OFA_SKILL_DIR for the scripts.
 PROFILE="${OFA_PROFILE:-standard}"
-HOOKS="NOT INSTALLED: Python 3.8 or newer was not found. Install Python 3 (python.org), then run this installer again"
+HOOKS="NOT INSTALLED: no Python 3.8 or newer, and the private copy could not be added (see the [python] line above). Run this installer again, or install Python 3 from python.org first"
 [ "$PROFILE" = off ] && HOOKS="off (OFA_PROFILE=off)"
-# A python3 that only opens a store or an install dialog counts as missing.
-PY=""
-for p in python3 python py; do
-  if "$p" -c 'import sys; sys.exit(sys.version_info < (3, 8))' </dev/null >/dev/null 2>&1; then PY="$p"; break; fi
-done
+# No Python on this machine: get_python.sh downloads a private one, so nothing in the skill is left out.
+PY="$(sh "$DEST/skills/one-for-all/scripts/get_python.sh")" || PY=""
 if [ -n "$PY" ]; then
   if [ "$PROFILE" != off ]; then
     "$PY" "$DEST/skills/one-for-all/scripts/install_hooks.py" --profile "$PROFILE" && HOOKS="$PROFILE profile"
