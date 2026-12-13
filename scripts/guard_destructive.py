@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
-"""Destructive-command guard (PreToolUse Bash hook).
+"""Destructive-command guard (PreToolUse hook for Bash and PowerShell).
 
 Reads the pending tool call from argv or stdin JSON and exits:
   0 → allow
   2 → block with a message on stderr (Claude Code reads exit 2 as block)
 
 Blocked by default (configurable via env var OFA_GUARD_ALLOW):
-  - rm -rf of absolute paths outside the project
+  - rm -rf of absolute paths outside the project, in any flag order
+  - recursive deletes of the home folder or a drive root (rm, Remove-Item -Recurse, rd /s)
   - git push --force / --force-with-lease to main or master
   - git reset --hard
   - git clean -fd
@@ -30,8 +31,17 @@ import sys
 ALLOW = os.environ.get("OFA_GUARD_ALLOW") == "1"
 SKIP = [s.strip() for s in os.environ.get("OFA_GUARD_SKIP", "").split(",") if s.strip()]
 
+# A recursive delete: rm -rf, rm -fr, rm -r -f, rm --recursive, Remove-Item -Recurse, rd /s.
+RECURSIVE = r"\b(?:rm|rmdir|rd|ri|del|erase|Remove-Item)\b(?=[^;&|\n]*\s(?:-[rfvid]*r[rfvid]*|-rec?u?r?s?e?|--recursive|/s)(?![\w-]))[^;&|\n]*?\s[\"']?"
+END = r"[\\/]?\*?[\"']?(?=\s|$|[;&|)])"
+# The home folder itself or a folder directly inside it; deeper paths such as ~/app/node_modules stay allowed.
+HOME_DIR = r"(?:~|\$HOME\b|\$\{HOME\}|\$env:(?:USERPROFILE|HOME)\b|%USERPROFILE%)[\"']?(?:[\\/][^\\/\s;&|\"']+)?"
+DRIVE = r"[a-z]:(?:[\\/]+(?:Windows|Program Files[^\\/\"']*|Users(?:[\\/]+[^\\/\"';&|]+)?))?"
+
 PATTERNS = [
-    (r"\brm\s+-rf?\s+/(?!tmp|var/tmp)", "rm -rf on an absolute non-tmp path"),
+    (r"\brm(?=[^;&|\n]*\s(?:-[rfvid]*r|--recursive))\s+(?:-\S+\s+)+[\"']?/(?!tmp|var/tmp)", "rm -rf on an absolute non-tmp path"),
+    (RECURSIVE + HOME_DIR + END, "recursive delete of the home folder or a folder directly in it"),
+    (RECURSIVE + DRIVE + END, "recursive delete of a drive, Windows or user folder"),
     (r"\bsudo\s+rm\s+-rf?\b", "sudo rm -rf"),
     (r"\bgit\s+push\s+.*--force(?!-with-lease)", "git push --force (not --force-with-lease)"),
     (r"\bgit\s+push\s+.*--force-with-lease.*\b(main|master|prod|production)\b", "force-push to protected branch"),

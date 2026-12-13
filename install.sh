@@ -12,7 +12,7 @@
 #   ./install.sh --project                 # install into ./.claude/ instead of ~/.claude/
 #   ./install.sh --minimal                 # minimal hook profile (guard + session resume)
 #   ./install.sh --no-hooks                # commands only, no hooks
-#   ./install.sh --no-companions           # skip ponytail, caveman, i-have-adhd
+#   ./install.sh --no-companions           # skip ponytail, caveman, i-have-adhd, rtk
 #   ./install.sh --dry-run                 # show every planned write, touch nothing
 #   ./install.sh --set-author NAME         # set author in plugin.json and marketplace.json
 #   ./install.sh --doctor                  # diagnose Python, paths, permissions

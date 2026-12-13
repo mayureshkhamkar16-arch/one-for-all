@@ -6,9 +6,22 @@ This project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [3.6.2] - 2026-12-14
+
+Update from 3.6.1 or older: run the one-line installer again in a normal terminal. 3.6.1 could block every prompt and command.
+
 ### Fixed
-- Tests and self-tests no longer touch the developer's real home folder. On Windows the fake home set only `HOME`, so `ofa_manage.py --selftest` removed the real hooks and the installer tests rewrote the real `settings.json` and `~/.gemini/commands`; on every system a set `CLAUDE_CONFIG_DIR` sent the installer tests to the real config. Tests now share `gold/tests/fake_home.py`, and `test_home_isolation.py` fails when a test or self-test fakes only half of the home or writes outside it.
 - 26 of the 35 hook commands in `hooks/hooks.json` (22 in `.codex-plugin/hooks.json`) had the hook id inside the quoted script path, so `python3` could not find the file and exited 2, which Claude Code reads as a block on prompts and tool calls. The id is now a separate argument, and a test checks that every hook command points at a real script.
+- Installing, reinstalling or uninstalling the hooks deleted every variable in the `env` block of the user's `settings.json`. Only `OFA_SKILL_DIR` and `OFA_PYTHON` are touched now, and settings with a BOM or non-English text survive.
+- Hooks no longer depend on a command named `python3`. The installers pick a Python 3.8+ that really runs (Windows ships one that only opens the Store), and `hooks/py.sh` uses it. A missing Python or script exits 0, so a broken install cannot block a tool call.
+- Windows without Git Bash: the installer writes all 35 hooks as direct Python calls instead of `sh` commands, which PowerShell could not run.
+- `install.ps1` works in Windows PowerShell 5.1 when a program writes to stderr, downloads much faster there, and no longer changes `$ErrorActionPreference` in the window it was pasted into.
+- Safety guards: recursive deletes of the home folder, a drive root, `C:\Windows` or a user folder are blocked in every flag order (`rm -fr`, `rm -r -f`, `Remove-Item -Recurse`, `rd /s`); the command guards also check the PowerShell tool; `.env`, secret and test-file rules understand backslash paths.
+- Scripts read and write text as UTF-8 on Windows, and `route.py` prints `/` paths there.
+- Tests and self-tests no longer touch the developer's real home folder. On Windows the fake home set only `HOME`, so `ofa_manage.py --selftest` removed the real hooks and the installer tests rewrote the real `settings.json` and `~/.gemini/commands`; on every system a set `CLAUDE_CONFIG_DIR` sent the installer tests to the real config. Tests now share `gold/tests/fake_home.py`, and `test_home_isolation.py` fails when a test or self-test fakes only half of the home or writes outside it.
+
+### Changed
+- Companions (ponytail, caveman, i-have-adhd, rtk) install without git: pinned downloads checked by SHA-256, three tries plus curl, and another try at the next session start (at most once an hour) until all are there. On Windows rtk is the pinned release zip instead of winget. A skill already installed as a plugin is not added twice. rtk is wired in only when its folder is on PATH.
 
 ## [3.6.1] - 2026-12-13
 

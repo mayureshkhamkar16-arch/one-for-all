@@ -45,7 +45,7 @@ def _ensure():
             "- `handoffs/` stage and session handoff notes.\n"
             "- `notes/` anything else that should survive the next session.\n\n"
             "Never put secrets here. Commit this folder to your repo if the project is private.\n"
-        )
+        , encoding="utf-8")
 
 
 def _init() -> int:
@@ -60,7 +60,7 @@ def _handoff(stage: str, note: str) -> int:
     day = now.strftime("%Y-%m-%d")
     ts = now.strftime("%H-%M-%S")
     path = VAULT / "handoffs" / f"{day}_{ts}_{stage}.md"
-    path.write_text(f"# Handoff - {stage} - {day} {ts}\n\n{note}\n")
+    path.write_text(f"# Handoff - {stage} - {day} {ts}\n\n{note}\n", encoding="utf-8")
     print(f"[OFA] wrote: {path}")
     return 0
 
@@ -156,4 +156,5 @@ def main() -> int:
 
 
 if __name__ == "__main__":
+    sys.stdout.reconfigure(encoding="utf-8")  # Windows pipes default to cp1252
     sys.exit(main())

@@ -38,9 +38,9 @@ def main() -> int:
     f = receipts_dir / f"{day}.md"
 
     if not f.exists():
-        f.write_text(f"# Receipts - {day}\n\n")
+        f.write_text(f"# Receipts - {day}\n\n", encoding="utf-8")
 
-    with f.open("a") as fh:
+    with f.open("a", encoding="utf-8") as fh:
         fh.write(f"## {ts} - {args.stage}\n\n")
         fh.write(f"- command: `{args.command}`\n")
         fh.write(f"- exit: {args.exit_code}\n")

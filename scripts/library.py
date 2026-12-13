@@ -43,7 +43,7 @@ def load(path):
                 meta[k.strip()] = v.strip()
     for k in ("triggers", "agents"):
         meta[k] = parse_list(meta.get(k, ""))
-    meta["path"] = str(path.relative_to(ROOT))
+    meta["path"] = path.relative_to(ROOT).as_posix()
     meta["folder"] = path.parent.name
     meta["lines"] = text.count("\n") + 1
     meta["body"] = text[m.end():] if m else text
@@ -191,4 +191,5 @@ def main(argv):
 
 
 if __name__ == "__main__":
+    sys.stdout.reconfigure(encoding="utf-8")  # Windows pipes default to cp1252
     sys.exit(main(sys.argv[1:]))

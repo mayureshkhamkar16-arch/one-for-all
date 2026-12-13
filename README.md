@@ -13,10 +13,10 @@ From a broken prompt to deployed code, in any country and any language, with zer
 
 *One skill. Every specialist. Only the ones your task needs.*
 
-[![version](https://img.shields.io/badge/version-3.6.1-black)](CHANGELOG.md)
+[![version](https://img.shields.io/badge/version-3.6.2-black)](CHANGELOG.md)
 [![license](https://img.shields.io/badge/license-MIT-black)](LICENSE)
 [![deps](https://img.shields.io/badge/dependencies-0-black)](#proof-not-promises)
-[![tests](https://img.shields.io/badge/tests-769_passing-black)](gold/tests)
+[![tests](https://img.shields.io/badge/tests-784_passing-black)](gold/tests)
 [![gates](https://img.shields.io/badge/suite_checks-492%2F492-black)](scripts/check_suite.py)
 [![routing](https://img.shields.io/badge/routing_recall-1.0-black)](scripts/route_eval.py)
 
@@ -155,7 +155,7 @@ From a clone of this repository:
 | Turn off single hooks | `OFA_DISABLED_HOOKS=speed,compact` (ids in [hooks/README.md](hooks/README.md)) |
 | Install with npm | `npx one-for-all-suite install` (once the package is published) |
 
-The installer backs up `settings.json` before any write and is safe to run twice. It also installs the companion skills ponytail, caveman and i-have-adhd from GitHub at pinned commits, and the rtk token compressor (checksum-verified installer, Apache-2.0 edition; skip it with `OFA_NO_RTK=1`), which shrinks command output before the model reads it; offline or on failure it skips them and OFA uses its bundled styles. Plugin installs: run `python3 <skill-dir>/scripts/companions.py install` once. Full guide: [INSTALL.md](INSTALL.md).
+The installer backs up `settings.json` before any write and is safe to run twice. It also installs the companion skills ponytail, caveman and i-have-adhd from GitHub at pinned commits, and the rtk token compressor (checksum-verified, Apache-2.0 edition; skip it with `OFA_NO_RTK=1`), which shrinks command output before the model reads it. No git needed. A download that fails is tried again at the next session start, and until then OFA uses its bundled styles; plugin installs get them the same way. Full guide: [INSTALL.md](INSTALL.md).
 
 </details>
 
@@ -445,7 +445,7 @@ Full specs: [`agents/`](agents). Dispatch rules: [`agents/README.md`](agents/REA
 Run these on your own checkout. Every number on this page comes from them.
 
 ```bash
-python3 -m unittest discover -s gold/tests   # 769 tests
+python3 -m unittest discover -s gold/tests   # 784 tests
 python3 scripts/check_suite.py               # 492/492 consistency checks
 python3 scripts/route_eval.py                # 45 prompts: routing recall 1.0, wrong loads 0
 python3 scripts/slop_scan.py scripts         # OFA scans its own code: 0 errors

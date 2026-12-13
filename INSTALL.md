@@ -33,7 +33,7 @@ cd ~/.claude/skills/one-for-all
 
 The same line also installs the skill for every other AI tool it finds: Codex and Gemini CLI (`~/.agents/skills/one-for-all`, plus the Codex agents in `~/.codex/agents/`), Cursor (`~/.cursor/skills/`), GitHub Copilot (`~/.copilot/skills/`), OpenCode (`~/.config/opencode/skills/`), Qwen Code (`~/.qwen/skills/` plus the commands in `~/.qwen/commands/`), Hermes (`~/.hermes/skills/`), and Kimi Code, OpenClaw, CodeBuddy and Qoder, which read `~/.agents/skills/`. Rerun it after installing a new tool. Old copies move to `~/.ofa-backup/`, never into a skills folder, so no tool loads the skill twice. Windows: `iwr -useb https://raw.githubusercontent.com/mayureshkhamkar16-arch/one-for-all/main/install.ps1 | iex` does the same.
 
-Start a new Claude Code session. You get 82 `/ofa-*` commands, the standard hooks, and the output style (combo by default) switched on at session start. The installer also fetches the companion skills ponytail, caveman and i-have-adhd from GitHub at pinned commits; offline it skips them and OFA uses its bundled styles.
+Start a new Claude Code session. You get 106 `/ofa-*` commands, the standard hooks, and the output style (combo by default) switched on at session start. The installer also fetches the companion skills ponytail, caveman and i-have-adhd from GitHub at pinned commits, plus the rtk token compressor; offline, the next session start tries again and OFA uses its bundled styles until then.
 
 Preview what the installer will do without writing anything:
 
@@ -68,7 +68,7 @@ Gemini CLI: when `~/.gemini` exists, the installers also write every `/ofa-*` co
 /plugin install one-for-all@one-for-all
 ```
 
-The plugin brings the skill, commands, agents and hooks. Plugins run no install script, so the first session start fetches the companion skills in the background (once a day at most until they are present; log in `~/.claude/.ofa-companions.log`). They load from the next session. `OFA_NO_COMPANIONS=1` opts out.
+The plugin brings the skill, commands, agents and hooks. Plugins run no install script, so the first session start fetches the companion skills and rtk in the background (once an hour at most until they are present; log in `~/.claude/.ofa-companions.log`). They load from the next session. `OFA_NO_COMPANIONS=1` opts out.
 
 ## 3. Claude desktop / Claude web, ChatGPT, Gemini (and any chat AI)
 

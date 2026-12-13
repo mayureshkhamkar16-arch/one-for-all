@@ -64,12 +64,12 @@ HACK_NOTES = {
 def load():
     if not STATE.is_file():
         raise SystemExit("no pipeline yet; run: pipeline.py start \"<idea>\"")
-    return json.loads(STATE.read_text())
+    return json.loads(STATE.read_text(encoding="utf-8"))
 
 
 def save(s):
     STATE.parent.mkdir(parents=True, exist_ok=True)
-    STATE.write_text(json.dumps(s, indent=1))
+    STATE.write_text(json.dumps(s, indent=1), encoding="utf-8")
 
 
 def gate(check):
@@ -83,7 +83,7 @@ def gate(check):
         p = Path("reports/verify-test-swarm.json")
         if not p.is_file():
             return False, "run swarm.py first (reports/verify-test-swarm.json missing)"
-        return json.loads(p.read_text()).get("status") == "done", "swarm has no open S1 or S2"
+        return json.loads(p.read_text(encoding="utf-8")).get("status") == "done", "swarm has no open S1 or S2"
     return False, f"unknown gate {check}"
 
 
@@ -134,7 +134,7 @@ def main(argv):
         hours = float(rest[rest.index("--hours") + 1]) if "--hours" in rest else 48.0
         s = {"idea": idea, "mode": mode, "hours": hours, "started": dt.datetime.now().isoformat(timespec="minutes"), "stage": 0, "log": []}
         save(s)
-        Path(".ofa/idea.txt").write_text(idea + "\n")
+        Path(".ofa/idea.txt").write_text(idea + "\n", encoding="utf-8")
         show(s)
         return 0
     if cmd == "reset":

@@ -26,11 +26,11 @@ def main() -> int:
 
     args.counter_file.parent.mkdir(parents=True, exist_ok=True)
     try:
-        count = int(args.counter_file.read_text().strip()) if args.counter_file.exists() else 0
+        count = int(args.counter_file.read_text(encoding="utf-8").strip()) if args.counter_file.exists() else 0
     except ValueError:
         count = 0
     count += 1
-    args.counter_file.write_text(str(count))
+    args.counter_file.write_text(str(count), encoding="utf-8")
 
     # Every multiple of threshold, nudge once.
     if count > 0 and count % args.threshold == 0:

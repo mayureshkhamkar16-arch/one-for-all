@@ -36,6 +36,7 @@ jobs:
         run: |
           $h = $env:USERPROFILE
           foreach ($d in @(".codex", ".gemini", ".cursor", ".copilot", ".config\opencode", ".claude\skills\one-for-all.bak")) { New-Item -ItemType Directory -Force -Path "$h\$d" | Out-Null }
+          Set-Content "$h\.claude\settings.json" '{"env":{"MY_KEY":"keep-me"}}'
           $env:OFA_SRC = "$PWD"
           ./install.ps1
           foreach ($d in @(".claude\skills", ".agents\skills", ".cursor\skills", ".copilot\skills", ".config\opencode\skills")) {
@@ -49,3 +50,15 @@ jobs:
           if ($n -ne (Get-ChildItem "dist\codex-agents\*.toml").Count) { throw "codex agents: $n" }
           if (-not (Select-String -Path "$h\.claude\settings.json" -Pattern "speed.py" -Quiet)) { throw "hooks missing" }
           ./install.ps1
+          if ((Get-Content -Raw "$h\.claude\settings.json" | ConvertFrom-Json).env.MY_KEY -ne "keep-me") { throw "user env lost" }
+      - name: The same line works in Windows PowerShell 5.1
+        shell: powershell
+        env: { OFA_NO_RTK: "1" }
+        run: |
+          $env:OFA_SRC = "$PWD"
+          Get-Content -Raw ./install.ps1 | Invoke-Expression
+          foreach ($s in @("one-for-all", "ponytail", "caveman", "i-have-adhd")) {
+            if (-not (Test-Path "$env:USERPROFILE\.claude\skills\$s\SKILL.md")) { throw "missing $s" }
+          }
+      - name: Install, launcher and guard tests on Windows
+        run: python -m unittest gold/tests/test_install_safety.py gold/tests/test_companions.py gold/tests/test_home_isolation.py -v

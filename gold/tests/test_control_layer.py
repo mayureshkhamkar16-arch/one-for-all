@@ -139,10 +139,11 @@ class HooksWiringTests(unittest.TestCase):
         for name in ("hooks/hooks.json", ".codex-plugin/hooks.json"):
             for groups in json.loads((ROOT / name).read_text())["hooks"].values():
                 for cmd in (h["command"] for g in groups for h in g["hooks"]):
-                    paths = re.findall(r'"\$\{CLAUDE_PLUGIN_ROOT:-\$OFA_SKILL_DIR\}/([^"]+)"', cmd)
-                    self.assertTrue(paths, cmd)
-                    for path in paths:
-                        self.assertTrue((ROOT / path).is_file(), f"{name}: {path}")
+                    scripts = re.findall(r'sh "\$\{CLAUDE_PLUGIN_ROOT:-\$OFA_SKILL_DIR\}/hooks/py\.sh" (\S+\.py)', cmd)
+                    self.assertTrue(scripts, cmd)
+                    self.assertEqual(len(scripts), cmd.count(".py"), cmd)
+                    for script in scripts:
+                        self.assertTrue((ROOT / "scripts" / script).is_file(), f"{name}: {script}")
 
     def test_codex_gets_only_supported_events(self):
         codex = json.loads((ROOT / ".codex-plugin/hooks.json").read_text())["hooks"]

@@ -34,7 +34,7 @@ fi
 
 # Old copies go outside every skills folder; a backup inside one loads as a second skill with the same name.
 BACKUP="$HOME/.ofa-backup"
-count_files() { find "$1" -type f -not -path '*/.git/*' | wc -l | tr -d ' '; }
+count_files() { find "$1" -type f -not -path '*/.git/*' -not -name .git | wc -l | tr -d ' '; }
 WANT="$(count_files "$SRC")"
 # Every copy is checked file for file against the source; a short copy stops the install loudly.
 check_copy() {
@@ -102,27 +102,32 @@ OTHERS="$OTHERS$SHARED"
 
 # Hooks switch the output style on at session start and set OFA_SKILL_DIR for the scripts.
 PROFILE="${OFA_PROFILE:-standard}"
-HOOKS="skipped (python3 not found; run scripts/install_hooks.py later)"
+HOOKS="NOT INSTALLED: Python 3.8 or newer was not found. Install Python 3 (python.org), then run this installer again"
 [ "$PROFILE" = off ] && HOOKS="off (OFA_PROFILE=off)"
-if command -v python3 >/dev/null 2>&1; then
+# A python3 that only opens a store or an install dialog counts as missing.
+PY=""
+for p in python3 python py; do
+  if "$p" -c 'import sys; sys.exit(sys.version_info < (3, 8))' </dev/null >/dev/null 2>&1; then PY="$p"; break; fi
+done
+if [ -n "$PY" ]; then
   if [ "$PROFILE" != off ]; then
-    python3 "$DEST/skills/one-for-all/scripts/install_hooks.py" --profile "$PROFILE" && HOOKS="$PROFILE profile"
+    "$PY" "$DEST/skills/one-for-all/scripts/install_hooks.py" --profile "$PROFILE" && HOOKS="$PROFILE profile"
   fi
-  # Companion skills are optional; a failed download is reported, never fatal.
+  # ponytail, caveman, i-have-adhd and rtk; a failed download is retried at the next session start.
   if [ "${OFA_NO_COMPANIONS:-0}" != "1" ]; then
-    python3 "$DEST/skills/one-for-all/scripts/companions.py" install || true
+    "$PY" "$DEST/skills/one-for-all/scripts/companions.py" install || true
   fi
   # Chat app skills (Claude, ChatGPT, Gemini) can only be added by upload, so leave the ready file where the user looks.
   CHAT_DIR="$HOME/Downloads"; [ -d "$CHAT_DIR" ] || CHAT_DIR="$HOME"
-  if python3 "$DEST/skills/one-for-all/scripts/build_claude_ai.py" "$CHAT_DIR/one-for-all.zip" >/dev/null; then
+  if "$PY" "$DEST/skills/one-for-all/scripts/build_claude_ai.py" "$CHAT_DIR/one-for-all.zip" >/dev/null; then
     CHAT="upload $CHAT_DIR/one-for-all.zip once in Claude (Settings, Capabilities, Skills), ChatGPT or Gemini (Skills, Create, Upload); covers every chat on that account"
   fi
   # Gemini CLI reads its own command format (TOML), so /ofa-<verb> works there too.
-  [ -d "$HOME/.gemini" ] && python3 "$DEST/skills/one-for-all/scripts/install_commands.py" --gemini-only >/dev/null
+  [ -d "$HOME/.gemini" ] && "$PY" "$DEST/skills/one-for-all/scripts/install_commands.py" --gemini-only >/dev/null
   # OFA_AGENTS=core installs the agents most tasks need; the skill still runs every other agent from its spec.
-  [ "${OFA_AGENTS:-full}" = core ] && python3 "$DEST/skills/one-for-all/scripts/ofa_manage.py" profile core >/dev/null
+  [ "${OFA_AGENTS:-full}" = core ] && "$PY" "$DEST/skills/one-for-all/scripts/ofa_manage.py" profile core >/dev/null
   # The record lets list, repair and uninstall find every piece later.
-  python3 "$DEST/skills/one-for-all/scripts/ofa_manage.py" record >/dev/null && MANAGE="python3 $DEST/skills/one-for-all/scripts/ofa_manage.py list|repair|uninstall"
+  "$PY" "$DEST/skills/one-for-all/scripts/ofa_manage.py" record >/dev/null && MANAGE="$PY $DEST/skills/one-for-all/scripts/ofa_manage.py list|repair|uninstall"
 fi
 
 echo ""

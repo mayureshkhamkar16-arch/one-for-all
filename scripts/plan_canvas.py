@@ -54,7 +54,7 @@ progress: 0/0
 def _ensure():
     CANVAS.parent.mkdir(parents=True, exist_ok=True)
     if not CANVAS.exists():
-        CANVAS.write_text(TPL.format(now=dt.datetime.now().isoformat(timespec="seconds")))
+        CANVAS.write_text(TPL.format(now=dt.datetime.now().isoformat(timespec="seconds")), encoding="utf-8")
 
 
 def _parse_front(text: str) -> tuple[dict, str]:
@@ -89,7 +89,7 @@ def _save(front: dict, body: str):
     done, total = _progress(body)
     front["progress"] = f"{done}/{total}"
     front["updated"] = dt.datetime.now().isoformat(timespec="seconds")
-    CANVAS.write_text(_render_front(front) + body.lstrip("\n"))
+    CANVAS.write_text(_render_front(front) + body.lstrip("\n"), encoding="utf-8")
 
 
 def _show() -> int:

@@ -235,7 +235,7 @@ class HookWiringTests(unittest.TestCase):
             for e in entries:
                 for h in e["hooks"]:
                     self.assertTrue(h["command"].startswith('[ "$OFA_HOOK_PROFILE" = off ] ||'), h["command"])
-        self.assertIn("speed.py\\\" hook", json.dumps(hooks["PostToolUse"]))
+        self.assertIn("speed.py hook", json.dumps(hooks["PostToolUse"]))
 
     def test_guard_blocks_from_stdin_json(self):
         g = str(REPO / "scripts" / "guard_destructive.py")

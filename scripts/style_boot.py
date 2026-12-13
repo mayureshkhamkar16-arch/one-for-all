@@ -31,8 +31,8 @@ def pick(argv):
     if "--style" in argv and argv.index("--style") + 1 < len(argv):
         return argv[argv.index("--style") + 1]
     f = Path(".ofa/style")
-    if f.is_file() and f.read_text().strip():
-        return f.read_text().split()[0]
+    if f.is_file() and f.read_text(encoding="utf-8").strip():
+        return f.read_text(encoding="utf-8").split()[0]
     return os.environ.get("OFA_STYLE", "").strip() or "combo"
 
 
