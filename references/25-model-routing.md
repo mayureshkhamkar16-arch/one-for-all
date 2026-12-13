@@ -32,7 +32,7 @@ Current provider-to-class suggested bindings (verify against the serving provide
 
 | Task class | Class | Reason |
 |---|---|---|
-| AG1 clarify questions | L | Reads context, writes 7 questions |
+| AG1 grill message | L | Reads the brief and research, writes every open question once with a recommended answer |
 | AG2 plan + preview | **XL** | Shapes the next week |
 | AG3 design direction | L | Needs taste + brevity, not reasoning |
 | BUILD first slice | **XL** | Re-reads plan, confirms scope |

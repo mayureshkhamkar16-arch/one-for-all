@@ -16,8 +16,6 @@ one-for-all (OFA) ist eine einzige Skill, die ein Projekt von der rohen Idee bis
 install this skill https://github.com/mayureshkhamkar16-arch/one-for-all
 ```
 
-Einmal in Claude speichern (Settings, Capabilities, Skills), dann läuft der Skill in jedem Chat und in Claude Code mit demselben Konto. Der Installer legt dafür `one-for-all.zip` in deinen Downloads-Ordner. Jeder Befehl läuft so: `/one-for-all go <task>`. Dieselbe Datei funktioniert in ChatGPT und Gemini: einmal auf der Skills-Seite hochladen (Create, Upload).
-
 ```
 /plugin marketplace add mayureshkhamkar16-arch/one-for-all
 /plugin install one-for-all@one-for-all
@@ -41,9 +39,9 @@ Der Ausgabestil (ADHD + ponytail + caveman) ist ab jedem Sitzungsstart aktiv, un
 
 | Was | Anzahl |
 |---|---:|
-| Spezialisten-Agenten | 84 |
-| Slash-Befehle | 82 |
-| Referenzpakete (nur bei Bedarf geladen) | 89 |
+| Spezialisten-Agenten | 85 |
+| Slash-Befehle | 106 |
+| Referenzpakete (nur bei Bedarf geladen) | 90 |
 | Expertenjurys | 9 |
 | Release-Gates | 14 |
 | Test-Personas | 200 |
@@ -53,14 +51,21 @@ Der Ausgabestil (ADHD + ponytail + caveman) ist ab jedem Sitzungsstart aktiv, un
 ## Die Pipeline
 
 1. Aufnahme: jede Sprache; Sprache oder Video werden zu Text
-2. Schärfen: der holprige Prompt wird zu einem präzisen Briefing, das du bestätigst
-3. Recherche: Wettbewerber, Trends, Keyword-Lücke, rechtlicher Vorab-Check
+2. Schärfen: der holprige Prompt wird zu einem Briefing-Entwurf, noch ohne Fragen
+3. Recherche: Wettbewerber, Trends, Keyword-Lücke, rechtlicher Vorab-Check; danach eine einzige Nachricht mit allen offenen Fragen, jede mit empfohlener Antwort (antworten, "yes" oder überspringen)
 4. Plan: Architektur, UML, Dateiplan, von einem Kritiker geprüft
-5. Design: eine Richtung, echte Schriftpaare, gegen die KI-Merkmalsliste geprüft
+5. Design: eine Richtung, echte Schriftpaare, gegen die KI-Merkmalsliste geprüft; Kritiker 98/100, Jury 9,8/10
 6. Bau: Tests zuerst bei Zahlungen, Auth und Daten; slop-guard nach jedem Schreiben
-7. Prüfung: 14 Release-Gates und der 200-Personas-Schwarm, automatische Korrektur
+7. Prüfung: 14 Release-Gates, der 200-Personas-Schwarm und automatische Korrektur; vor dem Launch ein Sicherheitsaudit und ein Datenschutz- und Rechtscheck (`/ofa-prelaunch`)
 8. Auslieferung: Deployment, Umgebungsvariablen, Runbook, rechtliche Hinweise
 9. Lernen: Entscheidungen und Fehler im Projektgehirn
+
+## Neu in 3.6
+
+- Fragen nur einmal: nach der Recherche alle Fragen in einer Nachricht mit empfohlenen Antworten; du antwortest, sagst "yes" oder überspringst, und nichts wird erneut gefragt
+- Live-Übergabe: `.ofa/handoff.md` wird nach jeder Antwort ohne Modell-Tokens aktualisiert, sodass eine neue oder komprimierte Sitzung ohne erneutes Lesen des Chats weitermacht; in Chat-KIs `/ofa-handoff`
+- Prüfung vor dem Launch: Sicherheitsaudit in 4 Schritten plus Datenschutz-, Verbraucherrechts- und Klagerisiko-Check; das aktuelle Recht jedes Landes wird live in offiziellen Quellen geprüft (`/ofa-prelaunch`)
+- Höhere Design-Messlatte: Kritiker 98/100, Jury 9,8/10, dazu eine Bibliothek mit rund 150 Designquellen nach Ebene
 
 ## Neu in 3.0
 

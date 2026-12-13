@@ -570,7 +570,7 @@ footer .bot {
 
         <h1>
           One skill.<br>
-          <span class="peach">Thirty-three experts.</span><br>
+          <span class="peach">Eighty-five experts.</span><br>
           Any AI.
         </h1>
 
@@ -632,7 +632,7 @@ footer .bot {
           <!-- Core -->
           <circle cx="280" cy="280" r="34" fill="#f5c9b8"/>
           <circle cx="280" cy="280" r="34" fill="none" stroke="#fff" stroke-width="0.5" stroke-opacity="0.3"/>
-          <text x="280" y="290" text-anchor="middle" font-family="Bricolage Grotesque, sans-serif" font-size="22" font-weight="800" fill="#2a1810">84</text>
+          <text x="280" y="290" text-anchor="middle" font-family="Bricolage Grotesque, sans-serif" font-size="22" font-weight="800" fill="#2a1810">85</text>
 
           <!-- Connection lines from core to nodes -->
           <g stroke="#f5c9b8" stroke-opacity="0.35" stroke-width="0.8">
@@ -717,7 +717,7 @@ footer .bot {
   <div class="wrap">
     <div class="stats-grid">
       <div class="stat-item">
-        <div class="n">84</div>
+        <div class="n">85</div>
         <div class="l">Expert agents routed per task</div>
       </div>
       <div class="stat-item">
@@ -782,7 +782,7 @@ footer .bot {
       <div class="reveal">
         <div class="cat">Receipt ledger</div>
         <div class="h">The next session picks up the thread.</div>
-        <div class="p">Every stage drops a receipt with timestamp, exit code, evidence. OFA reads them next session - what failed, what you skipped, what to retry.</div>
+        <div class="p">After every turn a script rewrites a handoff document, with no model tokens: your requests, the last reply, open todos, files, commands. A new or compacted session reads it instead of the whole chat, and every stage receipt says what failed, what you skipped and what to retry.</div>
         <a class="link" href="https://github.com/mayureshkhamkar16-arch/one-for-all/blob/main/references/05-receipts.md">See receipts in practice &rarr;</a>
       </div>
 
@@ -795,6 +795,9 @@ footer .bot {
 <br><br>
 <span class="c"># every run drops a receipt</span>
 <span class="k">$</span> ls .ofa/receipts.jsonl
+<br><br>
+<span class="c"># where you stopped, rewritten after every turn</span>
+<span class="k">$</span> python3 scripts/handoff.py show
       </div>
 
     </div>
@@ -900,7 +903,7 @@ footer .bot {
     </div>
     <div class="bot">
       <div>Built by <a href="https://github.com/mayureshkhamkar16-arch" style="color:var(--fg);text-decoration:none;border-bottom:1px solid var(--border)">Mayuresh Khamkar</a>.</div>
-      <div>MIT License &middot; 2026 &middot; v3.6.0</div>
+      <div>MIT License &middot; 2026 &middot; v3.6.1</div>
     </div>
   </div>
 </footer>

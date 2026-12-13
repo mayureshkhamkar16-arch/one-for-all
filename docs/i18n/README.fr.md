@@ -16,8 +16,6 @@ one-for-all (OFA) est une seule skill qui mène un projet d'une idée brute à u
 install this skill https://github.com/mayureshkhamkar16-arch/one-for-all
 ```
 
-Enregistrez-la une fois dans Claude (Settings, Capabilities, Skills) : elle marche dans chaque chat et dans Claude Code avec le même compte. L'installateur dépose `one-for-all.zip` dans votre dossier Downloads. Toute commande se lance ainsi : `/one-for-all go <task>`. Le même fichier marche dans ChatGPT et Gemini : importez-le une fois depuis la page Skills (Create, Upload).
-
 ```
 /plugin marketplace add mayureshkhamkar16-arch/one-for-all
 /plugin install one-for-all@one-for-all
@@ -41,9 +39,9 @@ Le style de sortie (ADHD + ponytail + caveman) s'active au début de chaque sess
 
 | Quoi | Nombre |
 |---|---:|
-| Agents spécialistes | 84 |
-| Commandes slash | 82 |
-| Packs de référence (chargés seulement au besoin) | 89 |
+| Agents spécialistes | 85 |
+| Commandes slash | 106 |
+| Packs de référence (chargés seulement au besoin) | 90 |
 | Jurys d'experts | 9 |
 | Portes de mise en production | 14 |
 | Personas de test | 200 |
@@ -53,14 +51,21 @@ Le style de sortie (ADHD + ponytail + caveman) s'active au début de chaque sess
 ## Le pipeline
 
 1. Entrée : toute langue ; voix ou vidéo converties en texte
-2. Affiner : le prompt brouillon devient un brief précis que vous validez
-3. Recherche : concurrents, tendances, écart de mots-clés, vérification juridique
+2. Affiner : le prompt brouillon devient une ébauche de brief, sans questions pour l'instant
+3. Recherche : concurrents, tendances, écart de mots-clés, vérification juridique ; puis un seul message avec toutes les questions ouvertes, chacune avec une réponse recommandée (répondez, "yes" ou passez)
 4. Plan : architecture, UML, carte des fichiers, revu par un critique
-5. Design : une direction, de vraies polices, vérifié contre la liste des signes d'IA
+5. Design : une direction, de vraies paires de polices, vérifié contre la liste des signes d'IA ; critique 98/100, jury 9,8/10
 6. Construction : tests d'abord pour paiements, auth et données ; slop-guard après chaque écriture
-7. Vérification : 14 portes de release et l'essaim de 200 personas, correction automatique
+7. Vérification : 14 portes de release, l'essaim de 200 personas et correction automatique ; avant le lancement, un audit de sécurité et une vérification vie privée et juridique (`/ofa-prelaunch`)
 8. Livraison : déploiement, variables d'environnement, runbook, conseils juridiques
 9. Apprentissage : décisions et erreurs gardées dans le cerveau du projet
+
+## Nouveautés de la 3.6
+
+- Questions une seule fois : après la recherche, toutes les questions dans un message avec réponses recommandées ; vous répondez, dites "yes" ou passez, et rien n'est redemandé
+- Passation en direct : `.ofa/handoff.md` est mis à jour après chaque réponse sans jetons du modèle, pour qu'une session nouvelle ou compactée reprenne sans relire le chat ; dans les IA de chat, `/ofa-handoff`
+- Audit avant lancement : sécurité en 4 étapes plus vérification vie privée, droit de la consommation et risque de procès, avec le droit actuel de chaque pays vérifié en direct sur les sources officielles (`/ofa-prelaunch`)
+- Exigence de design relevée : critique 98/100, jury 9,8/10 et une bibliothèque d'environ 150 sources de design par couche
 
 ## Nouveautés de la 3.0
 

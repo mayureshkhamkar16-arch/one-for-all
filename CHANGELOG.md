@@ -6,6 +6,11 @@ This project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [3.6.1] - 2026-12-13
+
+### Changed
+- Docs brought up to date with 3.4 to 3.6: README (asking once after research, live handoff, pre-launch audit, live law checks, design bar and source library, chat installs by pasted line in "Runs on", proof numbers 769 tests, 492 checks, 45 routing prompts, SKILL.md 199 lines), all 8 translated READMEs (counts 85, 106, 90; the old zip paragraph removed; pipeline steps; a "new in 3.6" section), GETTING_STARTED, TROUBLESHOOTING, the landing page (85 experts, handoff), and the `/ofa-go`, `/ofa-start`, references 25 and 60 question flow.
+
 ## [3.6.0] - 2026-12-13
 
 ### Added

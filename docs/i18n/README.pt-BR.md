@@ -16,8 +16,6 @@ one-for-all (OFA) é uma única skill que leva um projeto de uma ideia crua até
 install this skill https://github.com/mayureshkhamkar16-arch/one-for-all
 ```
 
-Salve uma vez no Claude (Settings, Capabilities, Skills) e ela funciona em todo chat e no Claude Code com a mesma conta. O instalador deixa `one-for-all.zip` na sua pasta Downloads. Qualquer comando roda assim: `/one-for-all go <task>`. O mesmo arquivo funciona no ChatGPT e no Gemini: envie uma vez na página Skills (Create, Upload).
-
 ```
 /plugin marketplace add mayureshkhamkar16-arch/one-for-all
 /plugin install one-for-all@one-for-all
@@ -41,9 +39,9 @@ O estilo de saída (ADHD + ponytail + caveman) liga no início de cada sessão, 
 
 | O quê | Quantidade |
 |---|---:|
-| Agentes especialistas | 84 |
-| Comandos slash | 82 |
-| Pacotes de referência (carregados só quando necessário) | 89 |
+| Agentes especialistas | 85 |
+| Comandos slash | 106 |
+| Pacotes de referência (carregados só quando necessário) | 90 |
 | Júris de especialistas | 9 |
 | Portões de lançamento | 14 |
 | Personas de teste | 200 |
@@ -53,14 +51,21 @@ O estilo de saída (ADHD + ponytail + caveman) liga no início de cada sessão, 
 ## O pipeline
 
 1. Entrada: qualquer idioma; voz ou vídeo viram texto
-2. Refinar: o prompt confuso vira um briefing preciso que você confirma
-3. Pesquisar: concorrentes, tendências, lacuna de palavras-chave, checagem legal
+2. Refinar: o prompt confuso vira um rascunho de briefing, ainda sem perguntas
+3. Pesquisar: concorrentes, tendências, lacuna de palavras-chave, checagem legal; depois uma única mensagem com todas as perguntas em aberto, cada uma com resposta recomendada (responda, "yes" ou pule)
 4. Planejar: arquitetura, UML, mapa de arquivos, revisado por um crítico
-5. Design: uma direção, fontes reais, checado contra a lista de sinais de IA
+5. Design: uma direção, pares de fontes reais, checado contra a lista de sinais de IA; crítico 98/100, júri 9,8/10
 6. Construir: testes primeiro em pagamentos, auth e dados; slop-guard após cada escrita
-7. Verificar: 14 portões de release e o enxame de 200 personas, correção automática
+7. Verificar: 14 portões de release, o enxame de 200 personas e correção automática; antes do lançamento, uma auditoria de segurança e uma checagem de privacidade e jurídica (`/ofa-prelaunch`)
 8. Entregar: deploy, variáveis de ambiente, runbook, orientação legal
 9. Aprender: decisões e erros salvos no cérebro do projeto
+
+## Novidades na 3.6
+
+- Perguntas uma vez só: depois da pesquisa, todas as perguntas em uma mensagem com respostas recomendadas; você responde, diz "yes" ou pula, e nada é perguntado de novo
+- Passagem ao vivo: `.ofa/handoff.md` é atualizado após cada resposta sem tokens do modelo, para que uma sessão nova ou compactada continue sem reler o chat; em IAs de chat, `/ofa-handoff`
+- Auditoria antes do lançamento: segurança em 4 etapas mais checagem de privacidade, direito do consumidor e risco de processo, com a lei atual de cada país verificada ao vivo em fontes oficiais (`/ofa-prelaunch`)
+- Padrão de design mais alto: crítico 98/100, júri 9,8/10 e uma biblioteca de cerca de 150 fontes de design por camada
 
 ## Novidades na 3.0
 

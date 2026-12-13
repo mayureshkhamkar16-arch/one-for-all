@@ -13,10 +13,10 @@ From a broken prompt to deployed code, in any country and any language, with zer
 
 *One skill. Every specialist. Only the ones your task needs.*
 
-[![version](https://img.shields.io/badge/version-3.6.0-black)](CHANGELOG.md)
+[![version](https://img.shields.io/badge/version-3.6.1-black)](CHANGELOG.md)
 [![license](https://img.shields.io/badge/license-MIT-black)](LICENSE)
 [![deps](https://img.shields.io/badge/dependencies-0-black)](#proof-not-promises)
-[![tests](https://img.shields.io/badge/tests-767_passing-black)](gold/tests)
+[![tests](https://img.shields.io/badge/tests-769_passing-black)](gold/tests)
 [![gates](https://img.shields.io/badge/suite_checks-492%2F492-black)](scripts/check_suite.py)
 [![routing](https://img.shields.io/badge/routing_recall-1.0-black)](scripts/route_eval.py)
 
@@ -61,21 +61,21 @@ refine -> research -> plan -> design -> build -> verify -> deliver -> learn
 | Expert juries | 9 | design, code review, security, QA, legal, product, pricing, UX research, launch |
 | Release gates | 14 | checks a build must pass before it ships |
 | Test personas | 200 | simulated users who attack your app before real users do |
-| Legal coverage | 37+ | jurisdictions with privacy, terms and consent guidance |
+| Legal coverage | 37+ | jurisdictions with privacy, terms and consent guidance; any other country checked live against official sources |
 | Dependencies | 0 | Markdown plus the Python standard library |
 
 ## Before and after
 
 | | Plain AI assistant | With one-for-all |
 |---|---|---|
-| Your prompt | taken literally, gaps guessed | refined into a brief; you confirm it first |
-| Design | template look | one deliberate direction, checked by a deterministic AI-slop scanner |
+| Your prompt | taken literally, gaps guessed | researched first, then every open question in one message with a recommended answer; never asked twice |
+| Design | template look | one deliberate direction from about 150 real design sources, an AI-slop scanner, a critic at 98/100 and a jury at 9.8/10 |
 | Code | new code every time | reuse first; a duplicate-code detector forces it |
 | Testing | "it runs on my machine" | tests first for money, auth and data, then 200 simulated users |
 | Security | whatever the model remembers | threat model, OWASP checks, injection probes, rate limits |
 | Shipping | "deploy it somewhere" | deploy steps, env vars, runbook, rollback |
-| Legal | nothing | privacy policy, terms and consent guidance for your country |
-| Next session | starts from zero | the project brain remembers your decisions and preferences |
+| Legal | nothing | privacy policy, terms and consent guidance, checked against each country's current law; a pre-launch lawsuit-risk check |
+| Next session | starts from zero | a live handoff document and the project brain carry your requests, decisions and preferences over |
 
 ## Install in one line
 
@@ -187,6 +187,8 @@ Type what you want in plain words, in any language. Or use the command in the se
 | secure a site that was hacked | "my site got hacked" | `security-master` first, then DevOps and legal |
 | rank on Google and AI search | `/ofa-seo-gap` | `seo-gap`, `seo-playbook` |
 | get a privacy policy | `/ofa-legal` | `legal-compliance` |
+| check my app before launch: security, privacy, lawsuit risk | `/ofa-prelaunch` | `security-master`, `legal-compliance` |
+| carry this chat into a new session or another AI | `/ofa-handoff` | `scripts/handoff.py` |
 | ship it | `/ofa-ship` | `devops-master`, `ci-pipeline` |
 
 No coding knowledge is needed for `/ofa-go`. Write it messy, write it in your language, or paste a voice-note transcript.
@@ -195,7 +197,7 @@ No coding knowledge is needed for `/ofa-go`. Write it messy, write it in your la
 
 ```mermaid
 flowchart LR
-    A[Your request, any language] --> B[prompt-forge: clear brief]
+    A[Your request, any language] --> B[brief, research, one round of questions]
     B --> C{Router: whole product or one task?}
     C -- whole product --> D[PIPELINE: 9 gated stages]
     C -- one task --> E[PIECE: only the files that task needs]
@@ -204,7 +206,7 @@ flowchart LR
     F --> G[Report, fixes, docs]
 ```
 
-1. **Refine.** `prompt-forge` turns your words into a precise brief and asks only what it must, each question with a recommended answer.
+1. **Refine.** `prompt-forge` turns your words into a draft brief and research runs first. Then `grill-me` sends one message with every open question, each with a recommended answer: answer any, say "yes" to the rest, or skip one until the stage that needs it. Nothing settled is asked again.
 2. **Route.** `scripts/route.py` picks the scope and prints the exact files to load. It is deterministic Python, not a guess.
 3. **Run.** The chosen specialists work in waves. Each one writes a short JSON report.
 4. **Gate.** Reports are merged. Any open S1 or S2 finding (data loss, security hole, broken core flow) blocks the next step.
@@ -221,19 +223,19 @@ SCOPE: PIECE  (load only the files below, nothing else)
 LOAD: agents/legal-compliance.md, references/09-legal-compliance.md, agents/security-master.md
 ```
 
-The core `SKILL.md` is 177 lines. A single task usually loads 2 to 6 more files. Nothing else enters the context.
+The core `SKILL.md` is 199 lines. A single task usually loads 2 to 6 more files. Nothing else enters the context.
 
 ### The 9 stages
 
 | # | Stage | What happens | Gate to pass |
 |---|---|---|---|
 | 1 | Intake | any language, voice or video becomes text | |
-| 2 | Refine | a messy prompt becomes a precise brief; you confirm it | `.ofa/brief.md` |
-| 3 | Research | competitors, live trends, keyword gap, legal pre-check | dated sources |
+| 2 | Refine | a messy prompt becomes a draft brief, no questions yet | `.ofa/brief.md` |
+| 3 | Research | competitors, live trends, keyword gap, legal pre-check; then one message with every open question | dated sources, answers saved |
 | 4 | Plan | architecture, data model, UML and C4, file map; a critic attacks the plan | `.ofa/plan.md` approved |
-| 5 | Design | one direction, a real font pair and palette, design and color psychology, checked against the AI-look list | `DESIGN.md` approved |
+| 5 | Design | one direction, a real font pair and palette, design and color psychology, checked against the AI-look list | critic 98/100, jury 9.8/10 |
 | 6 | Build | tests first for money, auth and data; reuse before writing; slop scan after every write | zero slop errors |
-| 7 | Verify | 14 release gates plus the 200-persona swarm, auto-fix loop | no open S1 or S2 |
+| 7 | Verify | 14 release gates plus the 200-persona swarm, auto-fix loop; before a public launch, the security audit and the privacy and lawsuit-risk check | no open S1 or S2, no open Critical or High |
 | 8 | Deliver | deploy steps, env vars, runbook, handover docs, legal guidance | README and runbook |
 | 9 | Learn | decisions and mistakes saved to the project brain | retro note |
 
@@ -246,14 +248,14 @@ The core `SKILL.md` is 177 lines. A single task usually loads 2 to 6 more files.
 | Plan and spec | an interview that finds holes in your plan, a gated spec with success criteria, tracer-bullet tickets, a GAN-style plan critic, a multi-model council, UML, C4, ERD, DFD and BPMN diagrams | `/ofa-grill`, `/ofa-spec`, `/ofa-plan` |
 | Build | thin vertical slices, test-driven development, deep-module design, stable API contracts, a feedback-loop debugger, code checked against the official docs for your versions | `/ofa-build`, `/ofa-tdd`, `/ofa-debug` |
 | Review | a two-axis review (your standards, and "does it do what was asked"), a fresh-context doubt reviewer, a code review jury | `/ofa-review`, `/ofa-doubt` |
-| Design | one strong direction instead of a template, design and color psychology, font pairing, a deterministic AI-slop scanner, a 10-persona design jury, screenshot to scaffold, scroll and motion | `/ofa-design-3`, `/ofa-palette`, `/ofa-slop` |
-| Test and security | 200 simulated users: customers, screen-reader users, phones on 3G, RTL readers, pentesters, bug bounty hunters, load bots, chaos agents. Headers, XSS, SQLi, SSTI, CORS, rate limits, p95 latency, accessibility, SEO, i18n. Scored report, fix queue, auto-fix, re-run | `/ofa-swarm`, `/ofa-harden` |
+| Design | one strong direction instead of a template from a library of about 150 sources by layer (galleries, sections, components, motion, fonts, backgrounds, sound, logos), design and color psychology, font pairing, a deterministic AI-slop scanner, a critic that passes at 98/100 and a 10-persona jury at 9.8/10, screenshot to scaffold, scroll and motion | `/ofa-design-3`, `/ofa-palette`, `/ofa-slop` |
+| Test and security | 200 simulated users: customers, screen-reader users, phones on 3G, RTL readers, pentesters, bug bounty hunters, load bots, chaos agents. Headers, XSS, SQLi, SSTI, CORS, rate limits, p95 latency, accessibility, SEO, i18n. Scored report, fix queue, auto-fix, re-run. A four-step pre-launch security audit of your own app, read-only until you approve each fix | `/ofa-swarm`, `/ofa-harden`, `/ofa-prelaunch` |
 | Speed | profiles the real run to find the hot function, rewrites it, and passes only when every recorded case and fresh inputs give the same answers and the new code is measurably faster; a hook hands N+1 calls, blocking I/O and effects without deps back to the model after every write | `/ofa-speed` |
 | Ship and run | CI/CD with quality gates, deploy steps, runbooks, uptime watchdog, rollback, incident mode (containment first), safe database migrations | `/ofa-ship`, `/ofa-incident` |
 | Grow | technical and on-page SEO, schema, keyword and competitor gap from live pages, answers for AI search, launch copy, pricing and product juries | `/ofa-seo-gap`, `/ofa-brag` |
 | Research | last-30-days research with cited sources, competitor radar, reverse engineering of a public site's stack | `/ofa-live`, `/ofa-reverse` |
-| Legal | privacy policy, terms, cookie and consent guidance for 37+ jurisdictions, a legal jury, law-change alerts | `/ofa-legal` |
-| Memory and tokens | a project brain (Obsidian-ready vault plus code graph) that learns your preferences; tool output squeezed before the model reads it, with the full text saved to disk | `/ofa-brain`, `/ofa-squeeze` |
+| Legal | privacy policy, terms, cookie and consent guidance for 37+ jurisdictions, and any other country checked live against the regulator or official gazette with the source and date; a pre-launch privacy, consumer-law and lawsuit-risk check; a legal jury; law-change alerts | `/ofa-legal`, `/ofa-prelaunch` |
+| Memory and tokens | a project brain (Obsidian-ready vault plus code graph) that learns your preferences; a live handoff document rewritten after every turn with no model tokens, so a new or compacted session continues without rereading the chat; tool output squeezed before the model reads it, with the full text saved to disk | `/ofa-brain`, `/ofa-handoff`, `/ofa-squeeze` |
 | Agent teamwork | specialists talk to each other while they work: ask instead of guessing, answer, hand off, raise a blocker that stops the stage gate, record decisions; works in every tool, alongside native agent messaging | `/ofa-bus` |
 | Learns from you | the corrections you repeat across sessions become lessons with a confidence score; only trusted ones load at session start, ranked by project and stack, inside a 1200-character budget | `/ofa-lessons` |
 | Setup security | scans CLAUDE.md, AGENTS.md, skills, agents, hooks, MCP servers and permissions for secrets, prompt injection, hidden text, risky hooks and open permissions; runs in CI too ([security guide](docs/security-guide.md)) | `/ofa-agent-scan` |
@@ -435,16 +437,17 @@ Full specs: [`agents/`](agents). Dispatch rules: [`agents/README.md`](agents/REA
 - **Load less.** The router loads only what the task needs. Always-on guards bring only their checklist on single tasks.
 - **Read less.** `scripts/token_saver.py` squeezes logs, JSON and stack traces before the model reads them. Error and security lines stay verbatim, the output is never longer than the input, and the full text is saved to `.ofa/raw/` so nothing is hidden.
 - **Write less.** Bundled output styles (caveman, ponytail, ADHD-friendly) switch on at every session start and cut chatter; deliverables such as code, docs and legal text are never compressed.
-- **Remember instead of re-reading.** The project brain loads about 30 lines per session, not your whole history.
+- **Remember instead of re-reading.** The project brain loads about 30 lines per session, not your whole history, and the live handoff (`.ofa/handoff.md`, written by a script after every turn, zero model tokens) brings back where you stopped after a reset or compaction.
+- **Ask once.** Every open question goes out in one message after research; answers are saved and no agent asks them again.
 
 ## Proof, not promises
 
 Run these on your own checkout. Every number on this page comes from them.
 
 ```bash
-python3 -m unittest discover -s gold/tests   # 188 tests
-python3 scripts/check_suite.py               # 486/486 consistency checks
-python3 scripts/route_eval.py                # 42 prompts: routing recall 1.0, wrong loads 0
+python3 -m unittest discover -s gold/tests   # 769 tests
+python3 scripts/check_suite.py               # 492/492 consistency checks
+python3 scripts/route_eval.py                # 45 prompts: routing recall 1.0, wrong loads 0
 python3 scripts/slop_scan.py scripts         # OFA scans its own code: 0 errors
 python3 scripts/doctor.py                    # health check of your install
 ```
@@ -462,9 +465,9 @@ python3 scripts/doctor.py                    # health check of your install
 | Cursor, GitHub Copilot, OpenCode | the one-line installer puts the skill in `~/.cursor/skills/`, `~/.copilot/skills/` or `~/.config/opencode/skills/` |
 | Qwen Code, Hermes | the one-line installer puts the skill in `~/.qwen/skills/` (and the `/ofa-*` commands in `~/.qwen/commands/`) or `~/.hermes/skills/` |
 | Kimi Code, OpenClaw, CodeBuddy, Qoder | the one-line installer puts the skill in `~/.agents/skills/`, which each of them reads |
-| Claude web or desktop | upload [`one-for-all-claude-ai.zip`](https://github.com/mayureshkhamkar16-arch/one-for-all/releases/latest/download/one-for-all-claude-ai.zip) (claude.ai allows 200 files per skill; this build ships the rest as text packs; once saved it also loads in Claude Code on the same account) in Settings, Capabilities, Skills; for the style in every chat, paste the [always-on style line](INSTALL.md#3-claude-desktop--claude-web) into your preferences |
-| ChatGPT, Gemini | upload the same zip once in Skills (ChatGPT: under Plugins; Gemini: Skills page), Create, Upload; where your plan has no Skills page, attach the zip in a chat or Project and ask it to unzip and follow `one-for-all/SKILL.md` |
-| Other chat AIs | attach the same zip and ask it to unzip and follow `one-for-all/SKILL.md` |
+| Claude web or desktop | paste `install this skill https://github.com/mayureshkhamkar16-arch/one-for-all` in a chat; Claude builds the skill and hands it to you to save once in Settings, Capabilities, Skills (it then also loads in Claude Code on the same account); for the style in every chat, paste the [always-on style line](INSTALL.md#3-claude-desktop--claude-web) into your preferences |
+| ChatGPT, Gemini | paste the same line; the AI hands you the finished skill to save once on its Skills page |
+| Other chat AIs | paste the same line; offline, attach [`one-for-all-claude-ai.zip`](https://github.com/mayureshkhamkar16-arch/one-for-all/releases/latest/download/one-for-all-claude-ai.zip) and ask it to unzip and follow `one-for-all/SKILL.md` |
 | Zed, Trae, Kiro, local models | put "Read `SKILL.md` and follow it" in the system prompt; details in [INSTALL.md](INSTALL.md) |
 
 Requirements: Python 3.8 or newer for the scripts. Without Python, the Markdown skill still works; you lose the deterministic router and scanners.

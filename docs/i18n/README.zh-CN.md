@@ -16,8 +16,6 @@ one-for-all (OFA) 是一个 skill，把项目从粗略的想法一路带到上�
 install this skill https://github.com/mayureshkhamkar16-arch/one-for-all
 ```
 
-在 Claude 中保存一次（Settings, Capabilities, Skills），即可在每个聊天以及同一账号的 Claude Code 中使用。安装程序会把 `one-for-all.zip` 放到 Downloads 文件夹。任何命令都这样运行：`/one-for-all go <task>`。 同一个文件也适用于 ChatGPT 和 Gemini：在 Skills 页面上传一次（Create, Upload）。
-
 ```
 /plugin marketplace add mayureshkhamkar16-arch/one-for-all
 /plugin install one-for-all@one-for-all
@@ -41,9 +39,9 @@ iwr -useb https://raw.githubusercontent.com/mayureshkhamkar16-arch/one-for-all/m
 
 | 内容 | 数量 |
 |---|---:|
-| 专家智能体 | 84 |
-| 斜杠命令 | 82 |
-| 参考资料包 (只在需要时加载) | 89 |
+| 专家智能体 | 85 |
+| 斜杠命令 | 106 |
+| 参考资料包 (只在需要时加载) | 90 |
 | 专家评审团 | 9 |
 | 发布关卡 | 14 |
 | 测试角色 | 200 |
@@ -53,14 +51,21 @@ iwr -useb https://raw.githubusercontent.com/mayureshkhamkar16-arch/one-for-all/m
 ## 流水线
 
 1. 接收：任何语言，语音或视频先转成文字
-2. 提炼：把零散的提示词整理成精确的需求简报，由你确认
-3. 调研：竞品、趋势、关键词差距、法律预检
+2. 提炼：把零散的提示词整理成需求简报草稿，此时还不提问
+3. 调研：竞品、趋势、关键词差距、法律预检；然后用一条消息列出所有待定问题，每个附推荐答案（可逐条回答、回复 "yes" 或跳过）
 4. 规划：架构、UML、文件分工，由评审角色挑错
-5. 设计：一个方向、真实的字体搭配，对照 AI 痕迹清单检查
+5. 设计：一个方向、真实字体搭配，对照 AI 痕迹清单检查；评审 98/100，评审团 9.8/10
 6. 构建：支付、认证和数据先写测试；每次写入后运行 slop-guard
-7. 验证：14 道发布关卡加 200 人格测试群，自动修复
+7. 验证：14 道发布关卡、200 人格测试群和自动修复；上线前进行安全审计以及隐私与法律检查（`/ofa-prelaunch`）
 8. 交付：部署、环境变量、运维手册、法律建议
 9. 学习：决策和错误存入项目大脑
+
+## 3.6 新功能
+
+- 问题只问一次：调研之后，把所有问题连同推荐答案放进一条消息；你可以回答、回复 "yes" 或跳过，之后不会重复提问
+- 实时交接：每次回复后在不消耗模型 token 的情况下更新 `.ofa/handoff.md`，新会话或压缩后的会话无需重读聊天即可继续；聊天类 AI 使用 `/ofa-handoff`
+- 上线前审计：4 步安全审计，加上隐私、消费者法和诉讼风险检查；每个国家的现行法律都从官方来源实时核实（`/ofa-prelaunch`）
+- 更高的设计标准：评审 98/100，评审团 9.8/10，并按层级整理约 150 个设计参考来源
 
 ## 3.0 新功能
 
