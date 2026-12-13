@@ -81,6 +81,19 @@ jobs:
           grep -q '"OFA_PYTHON": ".*/.ofa-python/' ../../settings.json
           "$HOME/.ofa-python/bin/python3" scripts/route.py "build me a landing page" | grep -q LOAD
           env -i HOME="$HOME" PATH=/nothing /bin/sh hooks/py.sh style_boot.py | grep -q 'ofa-python/bin/python3.* instead'
+          # From here `python3` works only through the line the session start gives every Bash command, as in a real session.
+          if python3 --version; then echo "python3 was not hidden"; exit 1; fi
+          CLAUDE_ENV_FILE="$RUNNER_TEMP/session-env" OFA_NO_COMPANIONS=1 sh hooks/py.sh style_boot.py > /dev/null
+          . "$RUNNER_TEMP/session-env"
+          python3 -c 'import sys; assert ".ofa-python" in sys.executable, sys.executable'
+          cd "$GITHUB_WORKSPACE"
+          python3 scripts/check_suite.py | tail -1
+          for s in $(grep -l -- --selftest scripts/*.py); do echo "== $s"; python3 "$s" --selftest | tail -1; done
+      - name: Every test passes on the private Python
+        if: runner.os == 'Linux'
+        run: |
+          export PATH="$RUNNER_TEMP/new home/.ofa-python/shim:$PATH"
+          python3 -m unittest discover -s gold/tests
 
   no-python-windows:
     runs-on: windows-latest
@@ -105,3 +118,70 @@ jobs:
           if ($set.env.OFA_PYTHON -ne $py) { throw "hooks use $($set.env.OFA_PYTHON)" }
           if (-not ((& $py "$c\skills\one-for-all\scripts\route.py" "build me a landing page") -match "LOAD")) { throw "router failed" }
           if (-not ((& $py "$c\skills\one-for-all\scripts\style_boot.py") -match "ofa-python/python.exe.* instead")) { throw "session start does not name the Python" }
+
+  # The real rtk program, wired into a Claude Code settings file that already holds the user's own settings.
+  rtk:
+    strategy: { fail-fast: false, matrix: { os: [ubuntu-latest, macos-latest, windows-latest] } }
+    runs-on: ${{ matrix.os }}
+    defaults: { run: { shell: bash } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: rtk installs, runs and leaves every other setting alone
+        run: |
+          export PATH="$HOME/.local/bin:$PATH"
+          mkdir -p ~/.claude
+          echo '{"env":{"MY_KEY":"keep-me"}}' > ~/.claude/settings.json
+          for round in 1 2; do
+            if [ "$RUNNER_OS" = Windows ]; then
+              OFA_SRC="$(cygpath -w "$PWD")" pwsh -NoProfile -File install.ps1
+            else
+              OFA_SRC="$PWD" bash quick-install.sh
+            fi
+          done
+          rtk --version
+          rtk git status
+          python - <<'PY'
+          import json, subprocess
+          from pathlib import Path
+          s = json.loads((Path.home() / ".claude/settings.json").read_text(encoding="utf-8"))
+          hooks = [(e, h) for e, groups in s["hooks"].items() for g in groups for h in g["hooks"]]
+          rtk = [(e, h) for e, h in hooks if "rtk" in json.dumps(h)]
+          ofa = [h for _, h in hooks if "py.sh" in json.dumps(h)]
+          print("rtk hooks:", rtk, "| one-for-all hooks:", len(ofa))
+          want = sum(len(g["hooks"]) for gs in json.loads(Path("hooks/hooks.json").read_text(encoding="utf-8"))["hooks"].values() for g in gs)
+          assert s["env"]["MY_KEY"] == "keep-me" and len(ofa) == want and len(rtk) == 1, s
+          call = {"session_id": "t", "hook_event_name": "PreToolUse", "tool_name": "Bash", "tool_input": {"command": "git status"}}
+          r = subprocess.run(rtk[0][1]["command"], shell=True, input=json.dumps(call), capture_output=True, text=True, encoding="utf-8")
+          print("rtk hook:", r.returncode, r.stdout, r.stderr)
+          assert r.returncode == 0 and "rtk git status" in r.stdout
+          PY
+
+  # A real plugin install and a real session start. The key is a dummy: hooks run before the first model call.
+  plugin-no-python:
+    strategy: { fail-fast: false, matrix: { os: [ubuntu-latest, macos-latest, windows-latest] } }
+    runs-on: ${{ matrix.os }}
+    defaults: { run: { shell: bash } }
+    env: { OFA_NO_RTK: "1", ANTHROPIC_API_KEY: not-a-real-key }
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm install -g @anthropic-ai/claude-code
+      - name: The plugin fetches its own Python and then runs every hook
+        run: |
+          mkdir -p "$RUNNER_TEMP/stubs"
+          for p in python3 python py; do printf '#!/bin/sh\nexit 1\n' > "$RUNNER_TEMP/stubs/$p"; chmod +x "$RUNNER_TEMP/stubs/$p"; done
+          export PATH="$RUNNER_TEMP/stubs:$PATH"
+          claude --version
+          claude plugin marketplace add ./
+          claude plugin install one-for-all@one-for-all
+          mkdir -p "$RUNNER_TEMP/app" && cd "$RUNNER_TEMP/app"
+          session() { claude -p "hi" --debug-file "$RUNNER_TEMP/$1.log" < /dev/null || true; }
+          session first
+          for i in $(seq 60); do [ -x ~/.ofa-python/bin/python3 ] || [ -x ~/.ofa-python/python.exe ] && break; sleep 2; done
+          ls ~/.ofa-python
+          session second
+          grep -iE 'hook' "$RUNNER_TEMP/second.log" | cut -c1-300 | head -40
+          grep -q 'Output style: combo' "$RUNNER_TEMP/second.log"
+          for i in $(seq 60); do [ -f ~/.claude/skills/i-have-adhd/SKILL.md ] && break; sleep 2; done
+          for s in ponytail caveman i-have-adhd; do test -f ~/.claude/skills/$s/SKILL.md; done

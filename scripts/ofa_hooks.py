@@ -362,9 +362,11 @@ def run(hid, d):
     if hid == "agent-contract":
         # OFA's own agents already carry this in their exported brain block; every other subagent gets it here
         name = str(d.get("agent_type", "")).split(":")[-1]
-        if (HERE.parent / "agents" / f"{name}.md").is_file():
-            return 0
-        print(json.dumps({"hookSpecificOutput": {"hookEventName": "SubagentStart", "additionalContext": agent_contract()}}))
+        own = (HERE.parent / "agents" / f"{name}.md").is_file()
+        from style_boot import python3_note
+        text = " ".join(filter(None, ["" if own else agent_contract(), python3_note()]))
+        if text:
+            print(json.dumps({"hookSpecificOutput": {"hookEventName": "SubagentStart", "additionalContext": text}}))
         return 0
     if hid == "session-summary":
         rec = {"at": dt.datetime.now().isoformat(timespec="minutes"), "reason": d.get("reason", ""),
@@ -408,7 +410,7 @@ def selftest():
             assert "ship the cart" in call("compact-restore", {"source": "resume"})[1]
             out = json.loads(call("agent-contract", {"agent_type": "my-reviewer"})[1])
             assert "brain.py" in out["hookSpecificOutput"]["additionalContext"]
-            assert call("agent-contract", {"agent_type": "one-for-all:tdd-loop"})[1] == ""
+            assert "brain.py" not in call("agent-contract", {"agent_type": "one-for-all:tdd-loop"})[1]
             assert call("secret-write", {"tool_input": {"file_path": "src/a.ts", "content": f"const k='{key}'"}})[0] == 2
             assert call("secret-write", {"tool_input": {"file_path": ".env.local", "content": f"K={key}"}})[0] == 0
             assert "ask" in call("weaken-guard", {"tool_input": {"file_path": "a.ts", "old_string": "x", "new_string": "// @ts-ignore\nx"}})[1]

@@ -1,5 +1,6 @@
 """A machine without Python gets a private copy that is checked before it is used; nothing else on it changes."""
 import hashlib
+import json
 import os
 import re
 import shutil
@@ -94,9 +95,21 @@ class PrivatePythonTests(unittest.TestCase):
         self.assertEqual((r.returncode, r.stdout.strip()), (0, "private route"), r.stderr)
 
     def test_session_start_names_the_python_to_use(self):
-        env = fake_env(self.home, PATH=str(self.home), OFA_NO_COMPANIONS="1", OFA_STYLE="combo")
-        r = subprocess.run([sys.executable, str(ROOT / "scripts/style_boot.py")], env=env, cwd=self.home, capture_output=True, text=True, encoding="utf-8")
-        self.assertIn(f'run "{Path(sys.executable).as_posix()}" instead', r.stdout)
+        env_file = self.scripts / "session-env.sh"
+        env = fake_env(self.home, PATH=str(self.home), OFA_NO_COMPANIONS="1", OFA_STYLE="combo", CLAUDE_ENV_FILE=str(env_file), OFA_PREFS_HOME=str(self.home))
+        want = f'run "{Path(sys.executable).as_posix()}" instead'
+
+        def hook(script, *args, stdin=""):
+            return subprocess.run([sys.executable, str(ROOT / "scripts" / script), *args], input=stdin, env=env, cwd=self.home,
+                                  capture_output=True, text=True, encoding="utf-8").stdout
+        self.assertIn(want, hook("style_boot.py"))
+        # Subagents do not see the session start, so one-for-all's own and everyone else's are told too.
+        for agent in ("one-for-all:tdd-loop", "my-reviewer"):
+            out = json.loads(hook("ofa_hooks.py", "agent-contract", stdin=json.dumps({"agent_type": agent})))
+            self.assertIn(want, out["hookSpecificOutput"]["additionalContext"])
+        # Claude Code runs this file before every Bash command, so a plain `python3` in any agent or workflow works.
+        r = self.run_sh("-c", f'. "{env_file.as_posix()}"; python3 -c "import sys; print(sys.version_info[0], sys.argv[1])" "a b"')
+        self.assertEqual(r.stdout.strip(), "3 a b", r.stderr)
 
 
 if __name__ == "__main__":
