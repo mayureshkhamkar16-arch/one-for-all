@@ -6,6 +6,16 @@ This project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [3.6.3] - 2026-12-14
+
+### Fixed
+- Agents on machines without `python3`: subagents never saw which Python to use, so the scripts in their steps failed. The session start now gives every Bash command, subagents' included, a working `python3`, and every subagent is told where Python is.
+- Six tests that failed only on Windows (short folder names, spaces in paths, open files).
+
+### Changed
+- ponytail is pinned to its newest version.
+- CI installs the real rtk and the real plugin, hides Python on Linux, macOS and Windows, and runs the whole suite on the private Python.
+
 ## [3.6.2] - 2026-12-14
 
 Update from 3.6.1 or older: run the one-line installer again in a normal terminal. 3.6.1 could block every prompt and command.
@@ -21,7 +31,7 @@ Update from 3.6.1 or older: run the one-line installer again in a normal termina
 - Tests and self-tests no longer touch the developer's real home folder. On Windows the fake home set only `HOME`, so `ofa_manage.py --selftest` removed the real hooks and the installer tests rewrote the real `settings.json` and `~/.gemini/commands`; on every system a set `CLAUDE_CONFIG_DIR` sent the installer tests to the real config. Tests now share `gold/tests/fake_home.py`, and `test_home_isolation.py` fails when a test or self-test fakes only half of the home or writes outside it.
 
 ### Added
-- No Python needed. When a machine has none, both installers (and the session-start hook of plugin installs) download a private CPython 3.13 into `~/.ofa-python`, pinned and checked by SHA-256, with no admin rights and no change to PATH, so hooks, scripts, companions and workflows all run. `OFA_NO_PYTHON=1` skips it. Where `python3` does not run, the session start gives Claude's Bash commands a working one, and tells the main session and every subagent which Python to use.
+- No Python needed. When a machine has none, both installers (and the session-start hook of plugin installs) download a private CPython 3.13 into `~/.ofa-python`, pinned and checked by SHA-256, with no admin rights and no change to PATH, so hooks, scripts, companions and workflows all run. `OFA_NO_PYTHON=1` skips it. Where `python3` does not run, the session start tells the AI which Python to use.
 
 ### Changed
 - Companions (ponytail, caveman, i-have-adhd, rtk) install without git: pinned downloads checked by SHA-256, three tries plus curl, and another try at the next session start (at most once an hour) until all are there. On Windows rtk is the pinned release zip instead of winget. A skill already installed as a plugin is not added twice. rtk is wired in only when its folder is on PATH.
