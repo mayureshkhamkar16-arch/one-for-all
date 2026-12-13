@@ -88,10 +88,7 @@ class PrivatePythonTests(unittest.TestCase):
     def test_hooks_use_the_private_copy(self):
         exe = "python.exe" if os.name == "nt" else "bin/python3"
         self.script(self.home / ".ofa-python" / exe, 'echo "private $2"')
-        (self.bin / "python3").unlink()
-        env = fake_env(self.home, PATH=str(self.home), OFA_OFFLINE="1")
-        env.pop("OFA_PYTHON", None)
-        r = subprocess.run([SH, (ROOT / "hooks/py.sh").as_posix(), "ofa_hooks.py", "route"], env=env, capture_output=True, text=True)
+        r = self.run_sh((ROOT / "hooks/py.sh").as_posix(), "ofa_hooks.py", "route", OFA_OFFLINE="1")  # the broken python3 comes first on PATH
         self.assertEqual((r.returncode, r.stdout.strip()), (0, "private route"), r.stderr)
 
     def test_session_start_names_the_python_to_use(self):

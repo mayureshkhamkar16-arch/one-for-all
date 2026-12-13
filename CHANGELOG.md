@@ -10,6 +10,7 @@ This project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Fixed
 - Agents on machines without `python3`: subagents never saw which Python to use, so the scripts in their steps failed. The session start now gives every Bash command, subagents' included, a working `python3`, and every subagent is told where Python is.
+- Hooks skip a `python3` that exists but does not run (a version manager with no version set, for example) instead of failing on it.
 - Six tests that failed only on Windows (short folder names, spaces in paths, open files).
 
 ### Changed

@@ -176,6 +176,7 @@ jobs:
           claude plugin marketplace add ./
           claude plugin install one-for-all@one-for-all
           mkdir -p "$RUNNER_TEMP/app" && cd "$RUNNER_TEMP/app"
+          trap 'grep -iE "hook|plugin" "$RUNNER_TEMP"/*.log | cut -c1-300 | tail -40' ERR
           session() { claude -p "hi" --debug-file "$RUNNER_TEMP/$1.log" < /dev/null || true; }
           session first
           for i in $(seq 60); do [ -x ~/.ofa-python/bin/python3 ] || [ -x ~/.ofa-python/python.exe ] && break; sleep 2; done
