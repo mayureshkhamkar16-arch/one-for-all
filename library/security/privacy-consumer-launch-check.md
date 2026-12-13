@@ -14,9 +14,10 @@ Every item gets PASS, FAIL or NOT APPLICABLE with file and line, a risk level, a
 - Together with `prelaunch-security-audit` (area 12) and the `legal-compliance` agent for jurisdiction detail (references/09, references/legal/).
 
 ## Steps
-1. Read the whole codebase first (frontend, backend, config, email templates, analytics and third-party scripts) and resolve the markets the app serves. Change nothing yet.
-2. Check every item below; give a table: issue, file and line, risk (high, medium, low), fix.
-3. Fix what is safe in code; list what is not, marked "needs a lawyer".
+1. Read the whole codebase first (frontend, backend, config, email templates, analytics and third-party scripts). Change nothing yet.
+2. Resolve every country that applies: where the business is established, where users are, where data is stored, plus sector rules (references/09 section 1). Then run the live law check for each (references/09 section 1 step 4): search the regulator, official gazette or legislature for the current law and any pending change, and record source, date checked and VERIFIED, REPORTED or UNVERIFIED. The ages, deadlines and rules named below are common examples to verify, never the final word for a country.
+3. Check every item below against each country's current law; give a table: issue, country, file and line, risk (high, medium, low), source and tag, fix.
+4. Fix what is safe in code; list what is not, marked "needs a lawyer", with the country.
 
 ## Items
 Children and age
@@ -66,6 +67,7 @@ Accessibility and terms
 28. No dark patterns: no fake urgency or scarcity, hidden costs, forced continuity, confirm-shaming or pre-ticked add-ons (India's dark-pattern guidelines, EU and US consumer law).
 
 ## Checks (done when)
+- Every country that applies is listed with the date its law was checked and the source; nothing VERIFIED without an official source read today.
 - Every item has a status with evidence and a risk level.
 - Safe fixes are applied with a diff; product-changing fixes waited for approval.
 - A "needs a lawyer" list covers policy wording, registrations and anything jurisdiction-specific.

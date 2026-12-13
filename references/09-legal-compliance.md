@@ -6,6 +6,7 @@ Not a lawyer, not legal advice. This file turns legal knowledge into engineering
 1. Market: take it from the request, locale, currency, hosting region, company address, or ask once. If unknown, assume global baseline and say so.
 2. Applicable regimes = where the business is established + where users and customers are + where data is stored + sector rules (food, health, finance, kids, gambling, AI).
 3. Load packs: `legal/other-regions.md` (EU, UK, US, Canada, LatAm, APAC, Gulf, Africa), `legal/india.md` (IN). A region without a pack gets the global baseline below plus a primary-source search; list it under "needs counsel or local research".
+4. Live law check (mandatory before advice that ships, and before every launch): packs are a starting point, never the final word, because laws, rules and deadlines change. For every regime from step 2, search the regulator's site, the official gazette or the legislature for the current text and any change, pending rule or deadline since the pack was written. Record per rule: the source URL, the date checked, and a tag: VERIFIED (official source read today), REPORTED (secondary source only), UNVERIFIED (not found, or offline with `OFA_OFFLINE=1`; say so). Where sources disagree, follow the official one and note the conflict. Offer to watch those URLs for future changes with `.ofa/legal-alerts.yml` and `python3 scripts/legal_alerts.py --run` (references/53).
 
 ## 2. Advice format (every legal item)
 `[Risk High|Med|Low] Topic` then four short lines:

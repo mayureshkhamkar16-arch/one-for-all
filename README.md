@@ -497,6 +497,15 @@ The installers add ponytail, caveman, i-have-adhd and rtk for you, pinned and op
 
 Threat model: [SECURITY.md](SECURITY.md).
 
+## Disclaimer
+
+- one-for-all is provided "as is" under the MIT License, without warranty of any kind, and its authors are not liable for any claim or damage arising from its use. The license text governs.
+- Nothing it produces is legal, financial, medical, tax or security-certification advice, and no adviser or client relationship is created. Legal output is guidance checked against current sources where possible; have a qualified professional review anything you publish, sign or launch.
+- You are responsible for what you build, deploy and publish with it, for reviewing and testing its output, and for complying with the laws of every country you operate in.
+- Security tools are for systems you own or are authorized to test.
+- Sites, tools, fonts and trademarks it mentions belong to their owners; a mention is not an affiliation or endorsement. Follow each site's terms; OFA never bypasses a login, paywall or access control.
+- Third-party material inside OFA is used under its own license, listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). If you believe something here infringes your rights, open an issue or contact us through [SECURITY.md](SECURITY.md) and it will be reviewed and, where justified, removed.
+
 ## Contributing
 
 Specialist specs live in `agents/*.md`; run `python3 scripts/export_agents.py` after editing one. Before a pull request, run `python3 -I scripts/lint_text.py .` and `python3 scripts/check_suite.py`. See [CONTRIBUTING.md](CONTRIBUTING.md).
