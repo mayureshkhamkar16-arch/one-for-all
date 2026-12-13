@@ -86,10 +86,10 @@ jobs:
     runs-on: windows-latest
     env: { OFA_NO_RTK: "1" }
     strategy: { fail-fast: false, matrix: { shell: [powershell, pwsh] } }
+    defaults: { run: { shell: "${{ matrix.shell }}" } }
     steps:
       - uses: actions/checkout@v4
       - name: One-line installer works without Python
-        shell: ${{ matrix.shell }} -NoProfile -ExecutionPolicy Bypass -File {0}
         run: |
           $ErrorActionPreference = "Stop"
           $names = "python.exe", "python3.exe", "py.exe"
