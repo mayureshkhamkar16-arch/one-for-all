@@ -1,6 +1,6 @@
 # Skill library
 
-414 focused playbooks in 11 categories. None of them loads at session start: `python3 scripts/library.py search "<task>"` (or the skill picker hook) picks the ones a task needs. Chat AIs without a shell: find the row, then fetch `library/<category>/<id>.md`.
+416 focused playbooks in 11 categories. None of them loads at session start: `python3 scripts/library.py search "<task>"` (or the skill picker hook) picks the ones a task needs. Chat AIs without a shell: find the row, then fetch `library/<category>/<id>.md`.
 
 ## agents (47)
 
@@ -434,7 +434,7 @@
 | [two-reviewer-check](quality/two-reviewer-check.md) | Requires two independent reviewers for high-risk changes, splitting focus between correctness and security or operations, enforced by branch rules. |
 | [verification-loop](quality/verification-loop.md) | Runs build, typecheck, lint, tests and a real run of the change in a loop until all pass, before claiming any work is done. |
 
-## security (32)
+## security (34)
 
 | id | use it to |
 |---|---|
@@ -457,6 +457,8 @@
 | [owasp-web-audit](security/owasp-web-audit.md) | Audits a web application you own or are authorized to test against the OWASP Top 10:2025 categories and produces a prioritized remediation report. |
 | [payment-flow-security](security/payment-flow-security.md) | Secures checkout and payment flows with tokenized card capture, verified webhooks, idempotency and server-side amounts to stop fraud and double charges. |
 | [pre-action-fact-gate](security/pre-action-fact-gate.md) | Verifies the facts an action depends on, such as environment, identity, versions and current state, before running risky changes or making claims. |
+| [prelaunch-security-audit](security/prelaunch-security-audit.md) | Four-step pre-launch security audit for any web app, mobile app or API, safe for non-developers: intake, one code pass, approved fixes only, then a human checklist and a one-screen report. |
+| [privacy-consumer-launch-check](security/privacy-consumer-launch-check.md) | Pre-launch privacy, consumer-law and lawsuit-risk check for any app or site: age, consent, trackers, email, user rights, subscriptions, accessibility, licences, AI disclosure, terms. Fixes what code can, flags the rest. |
 | [prompt-injection-defense](security/prompt-injection-defense.md) | Designs layered defenses against direct and indirect prompt injection in LLM apps and agents, with enforcement in code and a regression test set. |
 | [rate-limiting-abuse](security/rate-limiting-abuse.md) | Designs rate limits and abuse controls for logins, APIs and costly flows, keyed on the right identity, to stop stuffing, scraping and spend attacks. |
 | [safety-guard-destructive-actions](security/safety-guard-destructive-actions.md) | Puts guardrails around destructive commands and operations, with dry runs, backups, confirmations and protections, for humans and AI agents alike. |

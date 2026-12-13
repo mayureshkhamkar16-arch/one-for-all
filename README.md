@@ -13,7 +13,7 @@ From a broken prompt to deployed code, in any country and any language, with zer
 
 *One skill. Every specialist. Only the ones your task needs.*
 
-[![version](https://img.shields.io/badge/version-3.5.0-black)](CHANGELOG.md)
+[![version](https://img.shields.io/badge/version-3.6.0-black)](CHANGELOG.md)
 [![license](https://img.shields.io/badge/license-MIT-black)](LICENSE)
 [![deps](https://img.shields.io/badge/dependencies-0-black)](#proof-not-promises)
 [![tests](https://img.shields.io/badge/tests-767_passing-black)](gold/tests)
@@ -56,7 +56,7 @@ refine -> research -> plan -> design -> build -> verify -> deliver -> learn
 | What is inside | Count | What it gives you |
 |---|---:|---|
 | Specialist agents | 85 | an expert playbook for each field: design, backend, mobile, security, testing, SEO, legal, DevOps and more |
-| Slash commands | 105 | one command per stage when you want a single step |
+| Slash commands | 106 | one command per stage when you want a single step |
 | Reference packs | 90 | 70 deep references plus 20 domain packs, loaded only on demand |
 | Expert juries | 9 | design, code review, security, QA, legal, product, pricing, UX research, launch |
 | Release gates | 14 | checks a build must pass before it ships |
@@ -259,13 +259,13 @@ The core `SKILL.md` is 177 lines. A single task usually loads 2 to 6 more files.
 | Setup security | scans CLAUDE.md, AGENTS.md, skills, agents, hooks, MCP servers and permissions for secrets, prompt injection, hidden text, risky hooks and open permissions; runs in CI too ([security guide](docs/security-guide.md)) | `/ofa-agent-scan` |
 | Your way | switch off hard gates, juries, approvals or the skill picker in plain words ("no gates", "just warn", "skip tests", "vibe mode", "team mode"); say nothing and the normal path runs; per project (a team commits `.ofa/prefs.json`) or for every project | `/ofa-prefs` |
 | Skill picker | each new task pops up the best agents, playbooks and commands; you pick, or it goes with option 1 | automatic, `suggest=show` or `off` |
-| Playbook library | 414 focused playbooks (Postgres tuning, Remotion and Manim video, Helm, dunning, Spring Security, prompt injection defense and more) that cost zero tokens until a task needs one | `python3 scripts/library.py search "<task>"` |
+| Playbook library | 416 focused playbooks (Postgres tuning, Remotion and Manim video, Helm, dunning, Spring Security, prompt injection defense and more) that cost zero tokens until a task needs one | `python3 scripts/library.py search "<task>"` |
 | Skill finder | the best skills for a need from this repo, your installed skills, Anthropic's official skills and GitHub by stars; scans any outside skill before install | `/ofa-find-skill` |
 | Guard hooks | 35 hooks: secret leaks in prompts and files, `--no-verify`, pushes to main, foreground dev servers, stray docs, debug leftovers, auto-format, test reminders, compaction save and restore, a live session handoff, MCP audit log; each one can be switched off by id | `OFA_DISABLED_HOOKS=id` |
 | Install care | list, repair, uninstall with a backup, core or full agent profile, "which command fits this task"; per-hook off switch and a session-context cap ([troubleshooting](TROUBLESHOOTING.md)) | `/ofa-manage` |
 | Self-improvement | flags stale references and outdated packages, then patches them on a branch after checking dated sources | `/ofa-update` |
 
-All 105 commands: [`commands/`](commands). 414 playbooks: [`library/INDEX.md`](library/INDEX.md). 34 language rule sets with security, testing, patterns and performance topics: [`rules/`](rules).
+All 106 commands: [`commands/`](commands). 416 playbooks: [`library/INDEX.md`](library/INDEX.md). 34 language rule sets with security, testing, patterns and performance topics: [`rules/`](rules).
 
 ## All 85 specialists
 
@@ -484,6 +484,8 @@ The installers add ponytail, caveman, i-have-adhd and rtk for you, pinned and op
 **Does it send my code anywhere?** No telemetry. The scripts run locally. Network calls happen only for steps that need them, such as research or checking a URL you give it, and `OFA_OFFLINE=1` blocks them all.
 
 **Is the legal output legal advice?** No. It is guidance with risk, do, avoid and escalate-when items. Have a lawyer review anything you publish.
+
+**Can someone sue me over an app I build with OFA?** OFA lowers that risk; no tool can rule it out. Before launch, `/ofa-prelaunch` audits security and then the most common legal grounds: children's data, consent and trackers, marketing email, account deletion, subscriptions and refunds, accessibility, asset and code licences, true marketing claims, AI disclosure, and terms. It fixes what code can and lists the rest for a lawyer. OFA itself is MIT licensed and provided as is, without warranty.
 
 **Something broke. Where do I look?** Run `python3 scripts/doctor.py`. It reports what is installed, missing or broken, with the fix.
 
