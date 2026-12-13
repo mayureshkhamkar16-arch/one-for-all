@@ -4,6 +4,7 @@ Every playbook and every rule file gets its own contract test, so a broken file 
 """
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -133,6 +134,16 @@ class HooksWiringTests(unittest.TestCase):
         for hid in ids + ["prefs", "suggest"]:
             self.assertIn(f"*,{hid},*", text, hid)
 
+    def test_every_hook_command_points_at_a_real_script(self):
+        # A missing script exits 2, which Claude Code reads as "block", so one bad quote stops every tool call.
+        for name in ("hooks/hooks.json", ".codex-plugin/hooks.json"):
+            for groups in json.loads((ROOT / name).read_text())["hooks"].values():
+                for cmd in (h["command"] for g in groups for h in g["hooks"]):
+                    paths = re.findall(r'"\$\{CLAUDE_PLUGIN_ROOT:-\$OFA_SKILL_DIR\}/([^"]+)"', cmd)
+                    self.assertTrue(paths, cmd)
+                    for path in paths:
+                        self.assertTrue((ROOT / path).is_file(), f"{name}: {path}")
+
     def test_codex_gets_only_supported_events(self):
         codex = json.loads((ROOT / ".codex-plugin/hooks.json").read_text())["hooks"]
         self.assertTrue(set(codex) <= {"SessionStart", "PreToolUse", "PostToolUse", "UserPromptSubmit", "Stop"})
@@ -148,6 +159,7 @@ class HooksWiringTests(unittest.TestCase):
         env.pop("OFA_DISABLED_HOOKS")
         r = subprocess.run(["sh", "-c", cmd], input=payload, env=env, capture_output=True, text=True, cwd=TEMP_HOME)
         self.assertEqual(r.returncode, 2)
+        self.assertIn("[OFA no-verify]", r.stderr)  # blocked by the hook itself, not by a script that failed to start
 
 
 class CompanionTests(unittest.TestCase):

@@ -8,6 +8,7 @@ This project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Fixed
 - Tests and self-tests no longer touch the developer's real home folder. On Windows the fake home set only `HOME`, so `ofa_manage.py --selftest` removed the real hooks and the installer tests rewrote the real `settings.json` and `~/.gemini/commands`; on every system a set `CLAUDE_CONFIG_DIR` sent the installer tests to the real config. Tests now share `gold/tests/fake_home.py`, and `test_home_isolation.py` fails when a test or self-test fakes only half of the home or writes outside it.
+- 26 of the 35 hook commands in `hooks/hooks.json` (22 in `.codex-plugin/hooks.json`) had the hook id inside the quoted script path, so `python3` could not find the file and exited 2, which Claude Code reads as a block on prompts and tool calls. The id is now a separate argument, and a test checks that every hook command points at a real script.
 
 ## [3.6.1] - 2026-12-13
 
