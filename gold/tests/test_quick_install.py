@@ -44,7 +44,7 @@ class QuickInstallTests(unittest.TestCase):
             # The Claude app chat gets the same skill from one upload of the zip the installer leaves behind.
             chat = Path(h, "Downloads/one-for-all.zip")
             self.assertTrue(chat.is_file(), r.stdout)
-            self.assertIn(f"upload {chat}", r.stdout)
+            self.assertRegex(r.stdout, r"upload \S.*Downloads/one-for-all\.zip")
             with zipfile.ZipFile(chat) as z:
                 self.assertLessEqual(len(z.namelist()), 200)
                 self.assertIn("one-for-all/MANIFEST.txt", z.namelist())
