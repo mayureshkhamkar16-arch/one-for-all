@@ -137,9 +137,9 @@ Format:
 
 ### Verdict
 
-- `ship`: average >= 7.5 and no persona below 5
-- `revise`: average 6-7.4, OR any persona below 5
-- `rethink`: average < 6, or three or more personas below 5
+- `ship`: average >= 9.8 and no persona below 9
+- `revise`: average 8-9.7, OR any persona below 9
+- `rethink`: average < 8, or three or more personas below 7
 
 ## Audience override
 

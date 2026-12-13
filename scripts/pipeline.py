@@ -29,8 +29,8 @@ STATE = Path(".ofa") / "pipeline.json"
 STAGES = [
     ("intake", "Understand the idea in any language; voice or video becomes text first (references/19).",
      ["prompt-forge", "project-brain"], ["python3 scripts/brain.py index"], [], 0.01),
-    ("refine", "Turn the idea into a precise brief; ask only what research cannot answer; user confirms the refined prompt.",
-     ["prompt-forge", "brief-diff"], ["write .ofa/brief.md (goal, users, market, stack, deadline, non-goals, success metric)"], ["file:.ofa/brief.md"], 0.02),
+    ("refine", "Grill first: settle every decision in rounds of questions with recommended answers (grill-me), then turn the settled tree into a precise brief; the user confirms; nothing settled is asked again.",
+     ["grill-me", "prompt-forge", "brief-diff"], ["/ofa-grill", "write .ofa/brief.md (goal, users, market, stack, deadline, non-goals, success metric)"], ["file:.ofa/brief.md"], 0.02),
     ("research", "Market, competitors, live trends, legal pre-check, design references, keyword gap.",
      ["research-streams", "competitor-radar", "legal-compliance", "seo-playbook"],
      ["python3 scripts/seo_gap.py <your-url-or-draft> <competitor urls>", "/ofa-live <topic>", "/ofa-legal <scope>"], [], 0.04),

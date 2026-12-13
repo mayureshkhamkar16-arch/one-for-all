@@ -122,9 +122,9 @@ Report the 10 axis scores AND a weighted total (see weights below).
 
 ## Verdict
 
-- `approve`: total >= 75, no axis below 6
-- `revise`: total between 60-74, or any axis at 4-5
-- `reject`: total < 60, or any axis at 1-3
+- `approve`: total >= 98, no axis below 9
+- `revise`: total between 80-97, or any axis at 6-8
+- `reject`: total < 80, or any axis at 1-5
 
 ## Required revision block
 

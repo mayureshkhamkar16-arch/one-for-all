@@ -6,6 +6,12 @@ This project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [3.5.0] - 2026-12-13
+
+### Changed
+- Grill first: every non-trivial task now starts with `grill-me` (loop step 2, pipeline stage `refine`). It asks in rounds, every answerable question at once, each with a recommended answer, looks facts up itself, and stops only when every decision is settled and the user confirms. Prompt refinement then turns the settled tree into `.ofa/brief.md`. Decisions are recorded in `.ofa/decisions.md` and the brain, and no later agent asks them again; after the grill, questions come only on a failure or a change of scope. Trivial work skips it; unattended runs take the recommended answers.
+- Design bar raised: `design-critic` approves at 98/100 with no axis below 9 (was 75 and 6); `design-jury` ships at an average of 9.8 with no persona below 9 (was 7.5 and 5). `design-master` allows up to 5 revision rounds, then shows the user the best draft, its scores and what is left instead of lowering the bar.
+
 ## [3.4.0] - 2026-12-13
 
 ### Added

@@ -68,10 +68,10 @@ Mixed requests: GUIDE explains, BUILD executes.
 ```
 0 LOAD profile + ledger + .ofa/brief.md + learned lessons (`scripts/session_learn.py inject` when no hook ran; only what exists)
 1 INTAKE detect language; convert voice or video to text (references/19); capture goal, market, audience, stack, hosting, deadline, assets
-2 REFINE prompt refinement into .ofa/brief.md (references/16); use prompt-forge when the target is another AI
+2 GRILL then REFINE: `grill-me` interviews the user in rounds (design tree, the whole answerable frontier each round, every question with a recommended answer, facts looked up never asked) until nothing is open and the user confirms; then prompt refinement turns the settled tree into .ofa/brief.md (references/16, prompt-forge when the target is another AI)
 3 BRAIN assumptions, risks, pre-mortem, what would a senior reviewer ask (references/03)
 4 RESEARCH parallel read-only research with sources and dates (references/07, references/20 for the market)
-5 CLARIFY AG1: one round, numbered questions with recommended answers (references/17)
+5 CLARIFY AG1: only new questions research raised that the grill did not settle, usually none (references/17)
 6 PLAN AG2: plan plus preview (storyboard, wireframe, diagram, BOM and wiring for hardware); no code before approval
 7 DESIGN AG3: PNS direction, tokens, motion language, signature moment (references/04, 05, 06)
 8 BUILD vertical slices; tests-first HARD RULE for money, auth, data mutations; dsa-coach runs before any loop over collections of unknown size; specialist agents by wave; minimal diffs
@@ -85,7 +85,7 @@ Track the loop with `python3 scripts/pipeline.py` (references/60): it prints the
 Skip steps only for trivial work (typo, one-line change). Never skip BRAIN and VERIFY on production work. A change that alters scope or cost after approval returns to AG2.
 
 ### Approval gates (AG1 to AG3)
-- AG1 Clarify: at most 7 questions in one round, each with a recommended answer so "yes" accepts it; facts come from research or the repo, never from the user. Unattended runs: take the recommended answers, state them, continue.
+- AG1 Grill and clarify: the grill (step 2) settles every decision up front, round by round, each question with a recommended answer so "yes" accepts it; facts come from research or the repo, never from the user. Settled decisions go to `.ofa/decisions.md` and the brain, and no later agent asks them again; after the grill, ask only on a failure ("When something fails") or a change in scope. Step 5 asks at most 7 new questions in one round. Unattended runs: take the recommended answers, state them, continue. Trivial work skips the grill.
 - AG2 Plan and preview: goal, scope, non-goals, architecture, data model, file map with one owner per file, tasks with a proving command, risks, rollout and rollback.
 - AG3 Design: palette, type, spacing, component list, motion and device tiers, shown before build.
 

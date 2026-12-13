@@ -6,7 +6,7 @@ Goal: the shortest prompt that keeps every constraint, shaped for the target AI.
 
 1. Detect the language. Keep names, error strings and code exact. Write the internal brief in English.
 2. Extract intent: outcome, audience, inputs, constraints, acceptance checks.
-3. Fill gaps from context (repo, files, earlier messages). Ask only if the answer changes the result.
+3. Fill gaps from the settled grill tree (`grill-me`, `.ofa/decisions.md`), then from context (repo, files, earlier messages). Ask only if the answer changes the result and the grill did not settle it.
 4. Pick the target format below.
 5. Compress: remove politeness, repeated context and vague adjectives. Keep numbers, limits and acceptance checks. Never drop a constraint.
 6. Emit. Show the refined prompt only when the user asks or when it is meant for another AI.

@@ -13,7 +13,7 @@ From a broken prompt to deployed code, in any country and any language, with zer
 
 *One skill. Every specialist. Only the ones your task needs.*
 
-[![version](https://img.shields.io/badge/version-3.4.0-black)](CHANGELOG.md)
+[![version](https://img.shields.io/badge/version-3.5.0-black)](CHANGELOG.md)
 [![license](https://img.shields.io/badge/license-MIT-black)](LICENSE)
 [![deps](https://img.shields.io/badge/dependencies-0-black)](#proof-not-promises)
 [![tests](https://img.shields.io/badge/tests-767_passing-black)](gold/tests)

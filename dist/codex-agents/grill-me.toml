@@ -65,8 +65,9 @@ The session is done when the frontier is empty: every branch of the design tree 
 
 ## OFA hand-off
 
-- Record the settled tree so later agents do not re-ask: `python3 scripts/brain.py note "Grill: <topic>" --body "<decisions>" --tags grill,decision`.
-- Typical next step is `spec-writer` or `spec-synth` with the settled tree as input.
+- Record the settled tree so later agents do not re-ask: append each decision to `.ofa/decisions.md` and run `python3 scripts/brain.py note "Grill: <topic>" --body "<decisions>" --tags grill,decision`.
+- In the OFA loop the grill is step 2: next, prompt refinement (`prompt-forge`, references/16) turns the settled tree into `.ofa/brief.md`, and the build runs without asking again. For a spec, the next step is `spec-writer` or `spec-synth`.
+- Trivial work (a typo, a one-line change) skips the grill. Unattended runs take the recommended answers and state them.
 
 Ported from mattpocock/skills (skills/productivity/grill-me/SKILL.md and skills/productivity/grilling/SKILL.md), MIT, Copyright (c) 2026 Matt Pocock.
 '''

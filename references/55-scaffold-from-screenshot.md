@@ -68,7 +68,7 @@ Before emit, the layout is run through `references/36-design-anti-patterns.md`:
 
 ## Design-critic pass
 
-An adversarial review with 10-axis scoring (`references/37-design-craft-canon.md`). A score under 7.5 on any axis triggers one revision loop; up to 3 loops; then ship.
+An adversarial review with 10-axis scoring (`references/37-design-craft-canon.md`). A score under 9 on any axis triggers one revision loop; up to 5 loops; if it still falls short, show the user the scores and what is left before shipping.
 
 ## Design-jury pass
 

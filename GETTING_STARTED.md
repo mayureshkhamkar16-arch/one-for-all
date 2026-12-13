@@ -82,7 +82,7 @@ Any design output routes through:
 6. design-critic adversarial score (10 axes, verdict approve/revise/reject)
 7. design-jury 10-persona vote (brutalist, maximalist, a11y, Gen Z, enterprise, Awwwards, dev-tool, 60-year-old, PM, designer-dev)
 
-If a draft scores below 75 on the critic or 7.5 on the jury, OFA revises automatically.
+If a draft scores below 98/100 on the critic or 9.8/10 on the jury, OFA revises automatically, up to 5 rounds, then shows you the best draft and what is left.
 
 ## Juries (6 full councils + 1 live-site tester)
 

@@ -2,11 +2,12 @@
 
 ## Questions (Gate AG1)
 
+- The grill comes first (`grill-me`, loop step 2): rounds of the whole answerable frontier until every decision is settled and the user confirms. After it, this gate asks only new questions research raised, usually none.
 - One round, at most seven questions, numbered.
 - Each question has a recommended answer, worded so "yes" accepts it. Offer "accept all defaults".
 - Ask only what changes the build: audience, platform, scale, budget and timeline, brand and tone, data sensitivity, integrations, hosting, locale, accessibility needs, success metric.
 - Facts come from research or the repo, never from the user.
-- Record answers in `.ofa/decisions.md`.
+- Record answers in `.ofa/decisions.md`. Never ask a recorded decision again.
 
 ## Plan contents (`.ofa/plan.md`)
 
