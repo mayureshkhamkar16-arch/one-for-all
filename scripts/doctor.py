@@ -109,7 +109,7 @@ def doctor():
                 scripts_referenced.add(token.strip("`"))
             elif token.startswith("scripts/") and token.endswith(".py"):
                 scripts_referenced.add(token)
-    existing = {str(p.relative_to(ROOT)) for p in (ROOT / "scripts").rglob("*.py")}
+    existing = {p.relative_to(ROOT).as_posix() for p in (ROOT / "scripts").rglob("*.py")}
     missing_scripts = sorted(scripts_referenced - existing)
     findings.append(check(
         f"all referenced scripts exist ({len(scripts_referenced)} referenced)",

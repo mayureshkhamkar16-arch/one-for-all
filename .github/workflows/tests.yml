@@ -61,4 +61,4 @@ jobs:
             if (-not (Test-Path "$env:USERPROFILE\.claude\skills\$s\SKILL.md")) { throw "missing $s" }
           }
       - name: Install, launcher and guard tests on Windows
-        run: python -m unittest gold/tests/test_install_safety.py gold/tests/test_companions.py gold/tests/test_home_isolation.py -v
+        run: python -m unittest gold/tests/test_install_safety.py gold/tests/test_companions.py gold/tests/test_home_isolation.py gold/tests/test_doctor.py -v

@@ -17,7 +17,7 @@ Update from 3.6.1 or older: run the one-line installer again in a normal termina
 - Windows without Git Bash: the installer writes all 35 hooks as direct Python calls instead of `sh` commands, which PowerShell could not run.
 - `install.ps1` works in Windows PowerShell 5.1 when a program writes to stderr, downloads much faster there, and no longer changes `$ErrorActionPreference` in the window it was pasted into.
 - Safety guards: recursive deletes of the home folder, a drive root, `C:\Windows` or a user folder are blocked in every flag order (`rm -fr`, `rm -r -f`, `Remove-Item -Recurse`, `rd /s`); the command guards also check the PowerShell tool; `.env`, secret and test-file rules understand backslash paths.
-- Scripts read and write text as UTF-8 on Windows, and `route.py` prints `/` paths there.
+- Scripts read and write text as UTF-8 on Windows, `route.py` prints `/` paths there, and `doctor.py` no longer reports 43 missing scripts on a healthy Windows install.
 - Tests and self-tests no longer touch the developer's real home folder. On Windows the fake home set only `HOME`, so `ofa_manage.py --selftest` removed the real hooks and the installer tests rewrote the real `settings.json` and `~/.gemini/commands`; on every system a set `CLAUDE_CONFIG_DIR` sent the installer tests to the real config. Tests now share `gold/tests/fake_home.py`, and `test_home_isolation.py` fails when a test or self-test fakes only half of the home or writes outside it.
 
 ### Changed
