@@ -218,7 +218,7 @@ def forget(args):
 def selftest():
     import io
     with tempfile.TemporaryDirectory() as d:
-        os.environ["HOME"] = d
+        os.environ["HOME"] = os.environ["USERPROFILE"] = d
         proj = Path(d, "app")
         proj.mkdir()
         (proj / "package.json").write_text("{}")

@@ -12,14 +12,15 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 SCRIPTS = ROOT / "scripts"
-sys.path.insert(0, str(SCRIPTS))
+sys.path[:0] = [str(SCRIPTS), str(Path(__file__).resolve().parent)]
 import library  # noqa: E402
+from fake_home import fake_env  # noqa: E402
 
 TEMP_HOME = tempfile.mkdtemp()
 
 
 def run(script, *args, cwd=None, stdin=None):
-    env = dict(os.environ, OFA_PREFS_HOME=TEMP_HOME, OFA_OFFLINE="1", HOME=TEMP_HOME)
+    env = fake_env(TEMP_HOME, OFA_PREFS_HOME=TEMP_HOME, OFA_OFFLINE="1")
     return subprocess.run([sys.executable, "-I", str(SCRIPTS / script), *args], cwd=cwd or TEMP_HOME, env=env,
                           input=stdin, capture_output=True, text=True, timeout=120)
 
@@ -154,7 +155,7 @@ class CompanionTests(unittest.TestCase):
         import companions
         self.assertRegex(companions.RTK["installer_sha256"], r"^[0-9a-f]{64}$")
         self.assertRegex(companions.RTK["installer_commit"], r"^[0-9a-f]{40}$")
-        env = dict(os.environ, OFA_NO_RTK="1", HOME=TEMP_HOME)
+        env = fake_env(TEMP_HOME, OFA_NO_RTK="1")
         code = "import sys; sys.path.insert(0, %r); import companions; print(companions.install_rtk(dry=True))" % str(SCRIPTS)
         r = subprocess.run([sys.executable, "-I", "-c", code], env=env, capture_output=True, text=True)
         self.assertEqual(r.returncode, 0, r.stderr)

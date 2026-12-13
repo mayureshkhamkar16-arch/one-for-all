@@ -270,7 +270,7 @@ def consult(args):
 
 def selftest():
     with tempfile.TemporaryDirectory() as h:
-        os.environ["HOME"] = h
+        os.environ["HOME"] = os.environ["USERPROFILE"] = h  # Windows reads USERPROFILE: without it this uninstalls the real hooks
         os.environ.pop("CLAUDE_CONFIG_DIR", None)
         for d in (".claude/commands", ".claude/agents", ".codex"):
             Path(h, d).mkdir(parents=True)

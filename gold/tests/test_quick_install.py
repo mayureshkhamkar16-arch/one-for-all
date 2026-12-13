@@ -1,11 +1,14 @@
 """The one-line installer puts the full skill in Claude Code and in every other AI tool it finds, and never leaves a backup inside a skills folder."""
-import os
 import shutil
 import subprocess
+import sys
 import tempfile
 import unittest
 import zipfile
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from fake_home import fake_env  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 SKILL_DIRS = (".claude/skills", ".agents/skills", ".cursor/skills", ".copilot/skills", ".config/opencode/skills",
@@ -15,10 +18,7 @@ SKILL_DIRS = (".claude/skills", ".agents/skills", ".cursor/skills", ".copilot/sk
 @unittest.skipUnless(shutil.which("bash"), "bash not available")
 class QuickInstallTests(unittest.TestCase):
     def run_install(self, home, **extra):
-        env = dict(os.environ, HOME=home, OFA_SRC=str(ROOT), OFA_NO_COMPANIONS="1", **extra)
-        env.setdefault("CLAUDE_CONFIG_DIR", "")
-        if not env["CLAUDE_CONFIG_DIR"]:
-            del env["CLAUDE_CONFIG_DIR"]
+        env = fake_env(home, OFA_SRC=str(ROOT), OFA_NO_COMPANIONS="1", **extra)
         return subprocess.run(["bash", str(ROOT / "quick-install.sh")], env=env, capture_output=True, text=True, timeout=300)
 
     def test_installs_for_every_tool_found(self):
@@ -61,7 +61,7 @@ class QuickInstallTests(unittest.TestCase):
             self.assertEqual(len(list((c / "agents").glob("*.md"))), len(list((ROOT / "dist/claude-agents").glob("*.md"))))
             self.assertIn("__ofa__", (c / "settings.json").read_text())
             self.assertFalse(Path(h, ".claude").exists())
-            env = dict(os.environ, HOME=h, CLAUDE_CONFIG_DIR=str(c))
+            env = fake_env(h, CLAUDE_CONFIG_DIR=str(c))
             out = subprocess.run(["python3", str(c / "skills/one-for-all/scripts/ofa_manage.py"), "list"], env=env,
                                  capture_output=True, text=True, timeout=120).stdout
             self.assertNotIn("missing", out)
@@ -93,7 +93,7 @@ class QuickInstallTests(unittest.TestCase):
             Path(h, ".codex").mkdir()
             clone = Path(h, ".claude/skills/one-for-all")
             shutil.copytree(ROOT, clone, ignore=shutil.ignore_patterns("__pycache__", ".ofa", "reports"))
-            env = dict(os.environ, HOME=h, OFA_NO_COMPANIONS="1")
+            env = fake_env(h, OFA_NO_COMPANIONS="1")
             r = subprocess.run(["bash", str(clone / "install.sh")], env=env, capture_output=True, text=True, timeout=300)
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
             self.assertTrue((clone / "SKILL.md").is_file())
@@ -106,7 +106,7 @@ class QuickInstallTests(unittest.TestCase):
 
     def test_profile_off_installs_no_hooks(self):
         with tempfile.TemporaryDirectory() as h:
-            env = dict(os.environ, HOME=h, OFA_SRC=str(ROOT), OFA_NO_COMPANIONS="1", OFA_PROFILE="off")
+            env = fake_env(h, OFA_SRC=str(ROOT), OFA_NO_COMPANIONS="1", OFA_PROFILE="off")
             r = subprocess.run(["bash", str(ROOT / "quick-install.sh")], env=env, capture_output=True, text=True, timeout=300)
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
             self.assertFalse(Path(h, ".claude/settings.json").exists())
