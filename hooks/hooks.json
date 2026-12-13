@@ -27,11 +27,11 @@
         "hooks": [
           {
             "type": "command",
-            "command": "[ \"$OFA_HOOK_PROFILE\" = off ] || case \",$OFA_DISABLED_HOOKS,\" in *,compact-restore,*) ;; *) python3 \"${CLAUDE_PLUGIN_ROOT:-$OFA_SKILL_DIR}/scripts/ofa_hooks.py compact-restore\" ;; esac"
+            "command": "[ \"$OFA_HOOK_PROFILE\" = off ] || case \",$OFA_DISABLED_HOOKS,\" in *,compact-restore,*) ;; *) python3 \"${CLAUDE_PLUGIN_ROOT:-$OFA_SKILL_DIR}/scripts/ofa_hooks.py\" compact-restore ;; esac"
           },
           {
             "type": "command",
-            "command": "[ \"$OFA_HOOK_PROFILE\" = off ] || case \",$OFA_DISABLED_HOOKS,\" in *,project-detect,*) ;; *) python3 \"${CLAUDE_PLUGIN_ROOT:-$OFA_SKILL_DIR}/scripts/ofa_hooks.py project-detect\" ;; esac"
+            "command": "[ \"$OFA_HOOK_PROFILE\" = off ] || case \",$OFA_DISABLED_HOOKS,\" in *,project-detect,*) ;; *) python3 \"${CLAUDE_PLUGIN_ROOT:-$OFA_SKILL_DIR}/scripts/ofa_hooks.py\" project-detect ;; esac"
           }
         ]
       }
@@ -60,11 +60,11 @@
         "hooks": [
           {
             "type": "command",
-            "command": "[ \"$OFA_HOOK_PROFILE\" = off ] || case \",$OFA_DISABLED_HOOKS,\" in *,secret-write,*) ;; *) python3 \"${CLAUDE_PLUGIN_ROOT:-$OFA_SKILL_DIR}/scripts/ofa_hooks.py secret-write\" ;; esac"
+            "command": "[ \"$OFA_HOOK_PROFILE\" = off ] || case \",$OFA_DISABLED_HOOKS,\" in *,secret-write,*) ;; *) python3 \"${CLAUDE_PLUGIN_ROOT:-$OFA_SKILL_DIR}/scripts/ofa_hooks.py\" secret-write ;; esac"
           },
           {
             "type": "command",
-            "command": "[ \"$OFA_HOOK_PROFILE\" = off ] || case \",$OFA_DISABLED_HOOKS,\" in *,weaken-guard,*) ;; *) python3 \"${CLAUDE_PLUGIN_ROOT:-$OFA_SKILL_DIR}/scripts/ofa_hooks.py weaken-guard\" ;; esac"
+            "command": "[ \"$OFA_HOOK_PROFILE\" = off ] || case \",$OFA_DISABLED_HOOKS,\" in *,weaken-guard,*) ;; *) python3 \"${CLAUDE_PLUGIN_ROOT:-$OFA_SKILL_DIR}/scripts/ofa_hooks.py\" weaken-guard ;; esac"
           }
         ]
       },
@@ -73,7 +73,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "[ \"$OFA_HOOK_PROFILE\" = off ] || case \",$OFA_DISABLED_HOOKS,\" in *,env-read,*) ;; *) python3 \"${CLAUDE_PLUGIN_ROOT:-$OFA_SKILL_DIR}/scripts/ofa_hooks.py env-read\" ;; esac"
+            "command": "[ \"$OFA_HOOK_PROFILE\" = off ] || case \",$OFA_DISABLED_HOOKS,\" in *,env-read,*) ;; *) python3 \"${CLAUDE_PLUGIN_ROOT:-$OFA_SKILL_DIR}/scripts/ofa_hooks.py\" env-read ;; esac"
           }
         ]
       },
@@ -82,15 +82,15 @@
         "hooks": [
           {
             "type": "command",
-            "command": "[ \"$OFA_HOOK_PROFILE\" = off ] || case \",$OFA_DISABLED_HOOKS,\" in *,no-verify,*) ;; *) python3 \"${CLAUDE_PLUGIN_ROOT:-$OFA_SKILL_DIR}/scripts/ofa_hooks.py no-verify\" ;; esac"
+            "command": "[ \"$OFA_HOOK_PROFILE\" = off ] || case \",$OFA_DISABLED_HOOKS,\" in *,no-verify,*) ;; *) python3 \"${CLAUDE_PLUGIN_ROOT:-$OFA_SKILL_DIR}/scripts/ofa_hooks.py\" no-verify ;; esac"
           },
           {
             "type": "command",
-            "command": "[ \"$OFA_HOOK_PROFILE\" = off ] || case \",$OFA_DISABLED_HOOKS,\" in *,push-main,*) ;; *) python3 \"${CLAUDE_PLUGIN_ROOT:-$OFA_SKILL_DIR}/scripts/ofa_hooks.py push-main\" ;; esac"
+            "command": "[ \"$OFA_HOOK_PROFILE\" = off ] || case \",$OFA_DISABLED_HOOKS,\" in *,push-main,*) ;; *) python3 \"${CLAUDE_PLUGIN_ROOT:-$OFA_SKILL_DIR}/scripts/ofa_hooks.py\" push-main ;; esac"
           },
           {
             "type": "command",
-            "command": "[ \"$OFA_HOOK_PROFILE\" = off ] || case \",$OFA_DISABLED_HOOKS,\" in *,dev-server,*) ;; *) python3 \"${CLAUDE_PLUGIN_ROOT:-$OFA_SKILL_DIR}/scripts/ofa_hooks.py dev-server\" ;; esac"
+            "command": "[ \"$OFA_HOOK_PROFILE\" = off ] || case \",$OFA_DISABLED_HOOKS,\" in *,dev-server,*) ;; *) python3 \"${CLAUDE_PLUGIN_ROOT:-$OFA_SKILL_DIR}/scripts/ofa_hooks.py\" dev-server ;; esac"
           }
         ]
       },
@@ -99,11 +99,11 @@
         "hooks": [
           {
             "type": "command",
-            "command": "[ \"$OFA_HOOK_PROFILE\" = off ] || case \",$OFA_DISABLED_HOOKS,\" in *,doc-sprawl,*) ;; *) python3 \"${CLAUDE_PLUGIN_ROOT:-$OFA_SKILL_DIR}/scripts/ofa_hooks.py doc-sprawl\" ;; esac"
+            "command": "[ \"$OFA_HOOK_PROFILE\" = off ] || case \",$OFA_DISABLED_HOOKS,\" in *,doc-sprawl,*) ;; *) python3 \"${CLAUDE_PLUGIN_ROOT:-$OFA_SKILL_DIR}/scripts/ofa_hooks.py\" doc-sprawl ;; esac"
           },
           {
             "type": "command",
-            "command": "[ \"$OFA_HOOK_PROFILE\" = off ] || case \",$OFA_DISABLED_HOOKS,\" in *,big-write,*) ;; *) python3 \"${CLAUDE_PLUGIN_ROOT:-$OFA_SKILL_DIR}/scripts/ofa_hooks.py big-write\" ;; esac"
+            "command": "[ \"$OFA_HOOK_PROFILE\" = off ] || case \",$OFA_DISABLED_HOOKS,\" in *,big-write,*) ;; *) python3 \"${CLAUDE_PLUGIN_ROOT:-$OFA_SKILL_DIR}/scripts/ofa_hooks.py\" big-write ;; esac"
           }
         ]
       },
@@ -112,7 +112,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "[ \"$OFA_HOOK_PROFILE\" = off ] || case \",$OFA_DISABLED_HOOKS,\" in *,mcp-log,*) ;; *) python3 \"${CLAUDE_PLUGIN_ROOT:-$OFA_SKILL_DIR}/scripts/ofa_hooks.py mcp-log\" ;; esac"
+            "command": "[ \"$OFA_HOOK_PROFILE\" = off ] || case \",$OFA_DISABLED_HOOKS,\" in *,mcp-log,*) ;; *) python3 \"${CLAUDE_PLUGIN_ROOT:-$OFA_SKILL_DIR}/scripts/ofa_hooks.py\" mcp-log ;; esac"
           }
         ]
       }
@@ -132,19 +132,19 @@
         "hooks": [
           {
             "type": "command",
-            "command": "[ \"$OFA_HOOK_PROFILE\" = off ] || case \",$OFA_DISABLED_HOOKS,\" in *,format,*) ;; *) python3 \"${CLAUDE_PLUGIN_ROOT:-$OFA_SKILL_DIR}/scripts/ofa_hooks.py format\" ;; esac"
+            "command": "[ \"$OFA_HOOK_PROFILE\" = off ] || case \",$OFA_DISABLED_HOOKS,\" in *,format,*) ;; *) python3 \"${CLAUDE_PLUGIN_ROOT:-$OFA_SKILL_DIR}/scripts/ofa_hooks.py\" format ;; esac"
           },
           {
             "type": "command",
-            "command": "[ \"$OFA_HOOK_PROFILE\" = off ] || case \",$OFA_DISABLED_HOOKS,\" in *,debug-scan,*) ;; *) python3 \"${CLAUDE_PLUGIN_ROOT:-$OFA_SKILL_DIR}/scripts/ofa_hooks.py debug-scan\" ;; esac"
+            "command": "[ \"$OFA_HOOK_PROFILE\" = off ] || case \",$OFA_DISABLED_HOOKS,\" in *,debug-scan,*) ;; *) python3 \"${CLAUDE_PLUGIN_ROOT:-$OFA_SKILL_DIR}/scripts/ofa_hooks.py\" debug-scan ;; esac"
           },
           {
             "type": "command",
-            "command": "[ \"$OFA_HOOK_PROFILE\" = off ] || case \",$OFA_DISABLED_HOOKS,\" in *,slop,*) ;; *) python3 \"${CLAUDE_PLUGIN_ROOT:-$OFA_SKILL_DIR}/scripts/ofa_hooks.py slop\" ;; esac"
+            "command": "[ \"$OFA_HOOK_PROFILE\" = off ] || case \",$OFA_DISABLED_HOOKS,\" in *,slop,*) ;; *) python3 \"${CLAUDE_PLUGIN_ROOT:-$OFA_SKILL_DIR}/scripts/ofa_hooks.py\" slop ;; esac"
           },
           {
             "type": "command",
-            "command": "[ \"$OFA_HOOK_PROFILE\" = off ] || case \",$OFA_DISABLED_HOOKS,\" in *,edit-track,*) ;; *) python3 \"${CLAUDE_PLUGIN_ROOT:-$OFA_SKILL_DIR}/scripts/ofa_hooks.py edit-track\" ;; esac"
+            "command": "[ \"$OFA_HOOK_PROFILE\" = off ] || case \",$OFA_DISABLED_HOOKS,\" in *,edit-track,*) ;; *) python3 \"${CLAUDE_PLUGIN_ROOT:-$OFA_SKILL_DIR}/scripts/ofa_hooks.py\" edit-track ;; esac"
           }
         ]
       }
@@ -168,19 +168,19 @@
         "hooks": [
           {
             "type": "command",
-            "command": "[ \"$OFA_HOOK_PROFILE\" = off ] || case \",$OFA_DISABLED_HOOKS,\" in *,test-reminder,*) ;; *) python3 \"${CLAUDE_PLUGIN_ROOT:-$OFA_SKILL_DIR}/scripts/ofa_hooks.py test-reminder\" ;; esac"
+            "command": "[ \"$OFA_HOOK_PROFILE\" = off ] || case \",$OFA_DISABLED_HOOKS,\" in *,test-reminder,*) ;; *) python3 \"${CLAUDE_PLUGIN_ROOT:-$OFA_SKILL_DIR}/scripts/ofa_hooks.py\" test-reminder ;; esac"
           },
           {
             "type": "command",
-            "command": "[ \"$OFA_HOOK_PROFILE\" = off ] || case \",$OFA_DISABLED_HOOKS,\" in *,leftover-check,*) ;; *) python3 \"${CLAUDE_PLUGIN_ROOT:-$OFA_SKILL_DIR}/scripts/ofa_hooks.py leftover-check\" ;; esac"
+            "command": "[ \"$OFA_HOOK_PROFILE\" = off ] || case \",$OFA_DISABLED_HOOKS,\" in *,leftover-check,*) ;; *) python3 \"${CLAUDE_PLUGIN_ROOT:-$OFA_SKILL_DIR}/scripts/ofa_hooks.py\" leftover-check ;; esac"
           },
           {
             "type": "command",
-            "command": "[ \"$OFA_HOOK_PROFILE\" = off ] || case \",$OFA_DISABLED_HOOKS,\" in *,handoff,*) ;; *) python3 \"${CLAUDE_PLUGIN_ROOT:-$OFA_SKILL_DIR}/scripts/ofa_hooks.py handoff\" ;; esac"
+            "command": "[ \"$OFA_HOOK_PROFILE\" = off ] || case \",$OFA_DISABLED_HOOKS,\" in *,handoff,*) ;; *) python3 \"${CLAUDE_PLUGIN_ROOT:-$OFA_SKILL_DIR}/scripts/ofa_hooks.py\" handoff ;; esac"
           },
           {
             "type": "command",
-            "command": "[ \"$OFA_HOOK_PROFILE\" = off ] || case \",$OFA_DISABLED_HOOKS,\" in *,notify,*) ;; *) python3 \"${CLAUDE_PLUGIN_ROOT:-$OFA_SKILL_DIR}/scripts/ofa_hooks.py notify\" ;; esac"
+            "command": "[ \"$OFA_HOOK_PROFILE\" = off ] || case \",$OFA_DISABLED_HOOKS,\" in *,notify,*) ;; *) python3 \"${CLAUDE_PLUGIN_ROOT:-$OFA_SKILL_DIR}/scripts/ofa_hooks.py\" notify ;; esac"
           }
         ]
       }
@@ -191,15 +191,15 @@
         "hooks": [
           {
             "type": "command",
-            "command": "[ \"$OFA_HOOK_PROFILE\" = off ] || case \",$OFA_DISABLED_HOOKS,\" in *,prefs,*) ;; *) python3 \"${CLAUDE_PLUGIN_ROOT:-$OFA_SKILL_DIR}/scripts/prefs.py hook\" ;; esac"
+            "command": "[ \"$OFA_HOOK_PROFILE\" = off ] || case \",$OFA_DISABLED_HOOKS,\" in *,prefs,*) ;; *) python3 \"${CLAUDE_PLUGIN_ROOT:-$OFA_SKILL_DIR}/scripts/prefs.py\" hook ;; esac"
           },
           {
             "type": "command",
-            "command": "[ \"$OFA_HOOK_PROFILE\" = off ] || case \",$OFA_DISABLED_HOOKS,\" in *,suggest,*) ;; *) python3 \"${CLAUDE_PLUGIN_ROOT:-$OFA_SKILL_DIR}/scripts/suggest.py hook\" ;; esac"
+            "command": "[ \"$OFA_HOOK_PROFILE\" = off ] || case \",$OFA_DISABLED_HOOKS,\" in *,suggest,*) ;; *) python3 \"${CLAUDE_PLUGIN_ROOT:-$OFA_SKILL_DIR}/scripts/suggest.py\" hook ;; esac"
           },
           {
             "type": "command",
-            "command": "[ \"$OFA_HOOK_PROFILE\" = off ] || case \",$OFA_DISABLED_HOOKS,\" in *,prompt-secret,*) ;; *) python3 \"${CLAUDE_PLUGIN_ROOT:-$OFA_SKILL_DIR}/scripts/ofa_hooks.py prompt-secret\" ;; esac"
+            "command": "[ \"$OFA_HOOK_PROFILE\" = off ] || case \",$OFA_DISABLED_HOOKS,\" in *,prompt-secret,*) ;; *) python3 \"${CLAUDE_PLUGIN_ROOT:-$OFA_SKILL_DIR}/scripts/ofa_hooks.py\" prompt-secret ;; esac"
           }
         ]
       }
@@ -210,7 +210,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "[ \"$OFA_HOOK_PROFILE\" = off ] || case \",$OFA_DISABLED_HOOKS,\" in *,failure-hint,*) ;; *) python3 \"${CLAUDE_PLUGIN_ROOT:-$OFA_SKILL_DIR}/scripts/ofa_hooks.py failure-hint\" ;; esac"
+            "command": "[ \"$OFA_HOOK_PROFILE\" = off ] || case \",$OFA_DISABLED_HOOKS,\" in *,failure-hint,*) ;; *) python3 \"${CLAUDE_PLUGIN_ROOT:-$OFA_SKILL_DIR}/scripts/ofa_hooks.py\" failure-hint ;; esac"
           }
         ]
       }
@@ -221,7 +221,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "[ \"$OFA_HOOK_PROFILE\" = off ] || case \",$OFA_DISABLED_HOOKS,\" in *,precompact-save,*) ;; *) python3 \"${CLAUDE_PLUGIN_ROOT:-$OFA_SKILL_DIR}/scripts/ofa_hooks.py precompact-save\" ;; esac"
+            "command": "[ \"$OFA_HOOK_PROFILE\" = off ] || case \",$OFA_DISABLED_HOOKS,\" in *,precompact-save,*) ;; *) python3 \"${CLAUDE_PLUGIN_ROOT:-$OFA_SKILL_DIR}/scripts/ofa_hooks.py\" precompact-save ;; esac"
           }
         ]
       }
@@ -232,7 +232,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "[ \"$OFA_HOOK_PROFILE\" = off ] || case \",$OFA_DISABLED_HOOKS,\" in *,session-summary,*) ;; *) python3 \"${CLAUDE_PLUGIN_ROOT:-$OFA_SKILL_DIR}/scripts/ofa_hooks.py session-summary\" ;; esac"
+            "command": "[ \"$OFA_HOOK_PROFILE\" = off ] || case \",$OFA_DISABLED_HOOKS,\" in *,session-summary,*) ;; *) python3 \"${CLAUDE_PLUGIN_ROOT:-$OFA_SKILL_DIR}/scripts/ofa_hooks.py\" session-summary ;; esac"
           }
         ]
       }
@@ -243,7 +243,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "[ \"$OFA_HOOK_PROFILE\" = off ] || case \",$OFA_DISABLED_HOOKS,\" in *,agent-contract,*) ;; *) python3 \"${CLAUDE_PLUGIN_ROOT:-$OFA_SKILL_DIR}/scripts/ofa_hooks.py agent-contract\" ;; esac"
+            "command": "[ \"$OFA_HOOK_PROFILE\" = off ] || case \",$OFA_DISABLED_HOOKS,\" in *,agent-contract,*) ;; *) python3 \"${CLAUDE_PLUGIN_ROOT:-$OFA_SKILL_DIR}/scripts/ofa_hooks.py\" agent-contract ;; esac"
           }
         ]
       }

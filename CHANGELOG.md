@@ -6,6 +6,9 @@ This project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Fixed
+- 26 of the 35 hook commands in `hooks/hooks.json` (22 in `.codex-plugin/hooks.json`) had the hook id inside the quoted script path, so `python3` could not find the file and exited 2, which Claude Code reads as a block on prompts and tool calls. The id is now a separate argument, and a test checks that every hook command points at a real script.
+
 ## [3.6.1] - 2026-12-13
 
 ### Changed
