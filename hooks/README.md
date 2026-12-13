@@ -12,7 +12,7 @@ python3 scripts/install_hooks.py --uninstall
 
 The installer:
 
-1. Resolves the skill folder absolute path and stores it as `OFA_SKILL_DIR`. Plugin installs use `CLAUDE_PLUGIN_ROOT` instead; `hooks.json` falls back between the two.
+1. Stores the skill folder as `OFA_SKILL_DIR` and the Python it runs with as `OFA_PYTHON` in the settings `env`; every other variable there stays yours. Plugin installs use `CLAUDE_PLUGIN_ROOT` instead; `hooks.json` falls back between the two.
 2. Reads the existing settings file (or creates one with `{}`).
 3. Merges the hook entries from `hooks/hooks.json`, tagged with
  `"ofa": true` so uninstall can find them again.
@@ -24,11 +24,10 @@ Hooks shipped (standard profile):
 | Event | Matcher | What it does | Blocks? |
 |---|---|---|---|
 | SessionStart | `.*` | Turns on the output style (reference 24) and token rules | no |
-| SessionStart | `.*` | Prints a one-line resume if `.ofa/brief.md` exists | no |
 | SessionStart | `.*` | `scripts/session_learn.py inject`: the trusted lessons learned from your past corrections, ranked by project and stack, inside 1200 characters | no |
 | SessionStart | `.*` | `scripts/agent_bus.py summary`: one line when the team channel has open blockers, questions or handoffs | no |
-| PreToolUse | `Bash` | Destructive-command guard (`rm -rf`, force push, etc.); reads the command from the hook JSON on stdin | yes, exit 2 |
-| PreToolUse | `Bash\|Edit\|Write\|MultiEdit` | Compact-check nudge every 50 tool calls | no |
+| PreToolUse | `Bash\|PowerShell` | Destructive-command guard (`rm -rf`, deletes of the home folder or a drive, force push, etc.); reads the command from the hook JSON on stdin | yes, exit 2 |
+| PreToolUse | `Bash\|PowerShell\|Edit\|Write\|MultiEdit` | Compact-check nudge every 50 tool calls | no |
 | PostToolUse | `Edit\|Write\|MultiEdit` | `scripts/speed.py hook`: on code files, sends N+1 calls, blocking I/O in handlers and effects without deps back to Claude to fix (other slow patterns as advice); on `.md`/`.txt` files, text-hygiene lint as advice (references/65) | code fix-level patterns: yes, via a decision reason |
 | Stop | `.*` | Appends a session-end receipt to `.ofa/receipts/<date>.md` | no |
 | Stop | `.*` | `scripts/session_learn.py capture`: keeps your correction sentences from this session as lessons with a confidence score (local, secrets dropped) | no |
@@ -43,9 +42,9 @@ Guard and quality hooks (`scripts/ofa_hooks.py <id>`; `python3 scripts/ofa_hooks
 | `secret-write` | PreToolUse Write\|Edit\|MultiEdit | block writing a secret into a tracked file |
 | `weaken-guard` | PreToolUse Write\|Edit\|MultiEdit | ask before code that switches off a check (ts-ignore, skip, noqa) |
 | `env-read` | PreToolUse Read | ask before reading .env files into the conversation |
-| `no-verify` | PreToolUse Bash | block git commit or push with --no-verify |
-| `push-main` | PreToolUse Bash | ask before pushing straight to main, master or production |
-| `dev-server` | PreToolUse Bash | stop a foreground dev server that would hang the session |
+| `no-verify` | PreToolUse Bash\|PowerShell | block git commit or push with --no-verify |
+| `push-main` | PreToolUse Bash\|PowerShell | ask before pushing straight to main, master or production |
+| `dev-server` | PreToolUse Bash\|PowerShell | stop a foreground dev server that would hang the session |
 | `doc-sprawl` | PreToolUse Write | ask before creating stray SUMMARY or NOTES markdown files |
 | `big-write` | PreToolUse Write | ask before writing a file over 500 KB |
 | `mcp-log` | PreToolUse mcp__ | audit log of every MCP tool call in .ofa/mcp-log.jsonl |
@@ -56,6 +55,7 @@ Guard and quality hooks (`scripts/ofa_hooks.py <id>`; `python3 scripts/ofa_hooks
 | `failure-hint` | PostToolUseFailure | after 3 failures in a row, switch to root-cause debugging |
 | `precompact-save` | PreCompact | save branch, changes and pipeline stage before compaction |
 | `compact-restore` | SessionStart | bring the saved state and the live handoff back on compact, resume or a new session (current state only; full history stays in `.ofa/handoff.md`) |
+| `resume` | SessionStart | one line each for the open brief and plan, and what past receipts suggest |
 | `project-detect` | SessionStart | detect the stack once per session |
 | `test-reminder` | Stop | source changed with no test changed: add or run tests (once per task) |
 | `leftover-check` | Stop | debug leftovers still in edited files: clean them (once per task) |
@@ -63,6 +63,11 @@ Guard and quality hooks (`scripts/ofa_hooks.py <id>`; `python3 scripts/ofa_hooks
 | `notify` | Stop | desktop notification when a task ends (OFA_NOTIFY=1) |
 | `session-summary` | SessionEnd | append a one-line session summary to .ofa/sessions.jsonl |
 | `agent-contract` | SubagentStart | give every subagent you or a plugin made (OFA's own agents already carry it) the memory, token and quality contract: recall project memory first, load the minimum, verify, review, report lean |
+
+Commands start through `hooks/py.sh`, which finds a working Python 3.8+ and exits 0 when Python or a script is missing, so a
+broken install can never block a tool call. With no Python on the machine, the session-start hook downloads a private copy to
+`~/.ofa-python` in the background (`OFA_NO_PYTHON=1` skips it). On Windows without Git Bash the installer writes the same hooks as direct Python
+calls through `hooks/run.py`.
 
 Codex gets the same hooks for the events it runs (`.codex-plugin/hooks.json`, generated by `scripts/export_agents.py`).
 
@@ -72,7 +77,7 @@ Env toggles:
 - `OFA_WORK_DIR=.ofa` - override the working folder (brief, receipts, counter).
 - `OFA_HOOK_PROFILE=off` - short-circuit all hooks; leaves the settings file alone.
 - `OFA_SPEED=off` (or a `.ofa/speed-off` file) - turn off the speed and text hook only.
-- `OFA_DISABLED_HOOKS=id,id` - turn off single hooks by id and keep the rest. Ids: `style`, `resume`, `lessons`, `channel`, `guard`, `compact`, `speed`, `receipt`, `learn`, `prefs`, `suggest`, and every id in the table above.
+- `OFA_DISABLED_HOOKS=id,id` - turn off single hooks by id and keep the rest. Ids: `style`, `lessons`, `channel`, `guard`, `compact`, `speed`, `receipt`, `learn`, `prefs`, `suggest`, and every id in the table above.
 - `OFA_NOTIFY=1` - desktop notification when a task ends.
 - `OFA_SESSION_CONTEXT_MAX=4000` - cap on the characters the style hook adds at session start.
 - `OFA_LESSONS_MIN`, `OFA_LESSONS_MAX`, `OFA_LESSONS_CHARS`, `OFA_RETENTION_DAYS` - lesson recall bar, count, budget and how long untrusted lessons are kept.

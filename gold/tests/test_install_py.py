@@ -7,12 +7,15 @@ import tempfile
 import unittest
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from fake_home import fake_env  # noqa: E402
+
 sys.dont_write_bytecode = True
 CLI = str(Path(__file__).resolve().parent.parent.parent / "scripts" / "install.py")
 
 
 def run(home, *a):
-    env = {**os.environ, "HOME": home, "USERPROFILE": home, "OFA_NO_COMPANIONS": "1"}
+    env = fake_env(home, OFA_NO_COMPANIONS="1")
     return subprocess.run([sys.executable, "-I", CLI, *a], capture_output=True, text=True, env=env)
 
 

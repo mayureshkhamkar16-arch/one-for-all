@@ -3,7 +3,8 @@
 #   iwr -useb https://raw.githubusercontent.com/mayureshkhamkar16-arch/one-for-all/main/install.ps1 | iex
 #   (CI) $env:OFA_SRC = <local checkout>   # install from a checkout instead of downloading
 #   (local) .\install.ps1 -NoHooks            # commands only
-#   (local) .\install.ps1 -NoCompanions       # skip ponytail, caveman, i-have-adhd
+#   (local) .\install.ps1 -NoCompanions       # skip ponytail, caveman, i-have-adhd, rtk
+#   $env:OFA_NO_PYTHON = "1"                  # no private Python in ~\.ofa-python when this PC has none
 #   (local) .\install.ps1 -HookProfile minimal
 #   (local) .\install.ps1 -HookProfile off
 
@@ -15,7 +16,11 @@ param(
   [string]$HookProfile = "standard"
 )
 
+# In a child scope: run through iex, this script must not change the preferences of the window it was pasted into.
+& {
 $ErrorActionPreference = "Stop"
+$ProgressPreference = "SilentlyContinue"   # Windows PowerShell downloads many times slower with the progress bar
+[Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
 $repo = "mayureshkhamkar16-arch/one-for-all"
 $branch = "main"
 # Claude Code reads CLAUDE_CONFIG_DIR when set; installing elsewhere loads nothing.
@@ -54,7 +59,7 @@ foreach ($d in @("skills", "commands", "agents")) {
 # Old copies go outside every skills folder; a backup inside one loads as a second skill with the same name.
 $backup = "$env:USERPROFILE\.ofa-backup"
 function Count-Files([string]$dir) {
-  (Get-ChildItem -Recurse -File -Force $dir | Where-Object { $_.FullName -notmatch '[\\/]\.git[\\/]' }).Count
+  (Get-ChildItem -Recurse -File -Force $dir | Where-Object { $_.FullName -notmatch '[\\/]\.git([\\/]|$)' }).Count
 }
 $want = Count-Files $src.FullName
 # Every copy is checked file for file against the source; a short copy stops the install loudly.
@@ -113,56 +118,85 @@ if (Test-Path "$h\.hermes") { Put-Skill "$h\.hermes\skills" "hermes"; $others +=
 $others += $shared
 Remove-Item -Recurse -Force $tmp
 
+# From here on a failing step is reported in the summary; it never stops the install.
+$ErrorActionPreference = "Continue"
+# Windows ships a python.exe that only opens the Store, so a candidate counts only when it runs.
+function Find-Python {
+  foreach ($name in @("python", "python3", "py", "$h\.ofa-python\python.exe")) {
+    foreach ($cmd in @(Get-Command $name -All -CommandType Application -ErrorAction SilentlyContinue)) {
+      $v = try { & $cmd.Source -c "import sys;print(sys.version_info[0]*100+sys.version_info[1])" 2>$null } catch { "" }
+      if ("$v" -match '^\d+$' -and [int]"$v" -ge 308) { return $cmd.Source }
+    }
+  }
+}
+$scripts = "$dest\skills\one-for-all\scripts"
+# No Python on this PC: a private copy (pinned, checked by SHA-256, no admin rights, PATH untouched) runs everything.
+function Install-PrivatePython {
+  if ($env:OFA_NO_PYTHON -eq "1" -or $env:OFA_OFFLINE -eq "1") { return }
+  $arch = if ("$env:PROCESSOR_ARCHITECTURE $env:PROCESSOR_ARCHITEW6432" -match "ARM64") { "aarch64" } else { "x86_64" }
+  $target, $sha, $url = (Select-String -Path "$scripts\python_pins.txt" -Pattern "^$arch-pc-windows-msvc ").Line -split " "
+  $new = "$h\.ofa-python-new"
+  Write-Host "[python] None found; downloading a private copy to $h\.ofa-python (about 22 MB)..." -ForegroundColor Yellow
+  try {
+    if (Test-Path $new) { Remove-Item -Recurse -Force $new }
+    New-Item -ItemType Directory -Force -Path $new | Out-Null
+    foreach ($try in 1..3) {
+      try { Invoke-WebRequest -UseBasicParsing -Uri $url -OutFile "$new\python.tar.gz" -ErrorAction Stop; break }
+      catch { if ($try -eq 3) { throw }; Start-Sleep -Seconds 2 }
+    }
+    if ((Get-FileHash -Algorithm SHA256 "$new\python.tar.gz").Hash -ne $sha) { throw "checksum mismatch, nothing installed" }
+    Push-Location $new
+    try { & "$env:SystemRoot\System32\tar.exe" -xzf python.tar.gz } finally { Pop-Location }
+    & "$new\python\python.exe" -c "import ssl, json"
+    if ($LASTEXITCODE -ne 0) { throw "the downloaded Python does not run on this PC" }
+    if (Test-Path "$h\.ofa-python") { Remove-Item -Recurse -Force "$h\.ofa-python" -ErrorAction Stop }
+    Move-Item "$new\python" "$h\.ofa-python" -ErrorAction Stop
+  } catch { Write-Host "[python] could not add it: $_" -ForegroundColor Red }
+  finally { if (Test-Path $new) { Remove-Item -Recurse -Force $new } }
+}
+$py = Find-Python
+if (-not $py) { Install-PrivatePython; $py = Find-Python }
+$noPython = "NOT INSTALLED: no Python 3.8 or newer, and the private copy could not be added (see the [python] line above). Run this installer again, or first run: winget install -e --id Python.Python.3.13   and open a new window"
+
 $hooksMsg = "skipped"
 if (-not $NoHooks -and $HookProfile -ne "off") {
-  $python = Get-Command python -ErrorAction SilentlyContinue
-  if (-not $python) { $python = Get-Command python3 -ErrorAction SilentlyContinue }
-  if ($python) {
-    $pyVer = & $python.Source -c "import sys;print(sys.version_info[0]*100+sys.version_info[1])" 2>$null
-    if ([int]$pyVer -ge 308) {
-      Write-Host "[hooks] Installing $HookProfile profile..." -ForegroundColor Yellow
-      & $python.Source "$dest\skills\one-for-all\scripts\install_hooks.py" --profile $HookProfile
-      if ($LASTEXITCODE -eq 0) { $hooksMsg = "$HookProfile profile" }
-      else { $hooksMsg = "install_hooks.py exited $LASTEXITCODE; run manually" }
-    } else {
-      $hooksMsg = "python < 3.8 found; run install_hooks.py manually after upgrading"
-    }
-  } else {
-    $hooksMsg = "python not on PATH; run scripts\install_hooks.py manually (3.8+)"
-  }
+  if ($py) {
+    Write-Host "[hooks] Installing $HookProfile profile..." -ForegroundColor Yellow
+    & $py "$scripts\install_hooks.py" --profile $HookProfile
+    if ($LASTEXITCODE -eq 0) { $hooksMsg = "$HookProfile profile" }
+    else { $hooksMsg = "NOT INSTALLED: see the install_hooks.py message above, fix it and run this installer again" }
+  } else { $hooksMsg = $noPython }
 }
 
 # Chat app skills (Claude, ChatGPT, Gemini) can only be added by upload, so leave the ready file where the user looks.
 $chatMsg = "run python scripts\build_claude_ai.py, then upload the zip once in Claude (Settings, Capabilities, Skills), ChatGPT or Gemini (Skills, Create, Upload)"
-$pyc = Get-Command python -ErrorAction SilentlyContinue
-if (-not $pyc) { $pyc = Get-Command python3 -ErrorAction SilentlyContinue }
-if ($pyc) {
+if ($py) {
   $chatDir = Join-Path $h "Downloads"
   if (-not (Test-Path $chatDir)) { $chatDir = $h }
-  & $pyc.Source "$dest\skills\one-for-all\scripts\build_claude_ai.py" "$chatDir\one-for-all.zip" | Out-Null
+  & $py "$scripts\build_claude_ai.py" "$chatDir\one-for-all.zip" | Out-Null
   if ($LASTEXITCODE -eq 0) { $chatMsg = "upload $chatDir\one-for-all.zip once in Claude (Settings, Capabilities, Skills), ChatGPT or Gemini (Skills, Create, Upload); covers every chat on that account" }
 }
 
 $manageMsg = "needs python"
-if ($pyc) {
+if ($py) {
   # Gemini CLI reads its own command format (TOML), so /ofa-<verb> works there too.
-  if (Test-Path (Join-Path $h ".gemini")) { & $pyc.Source "$dest\skills\one-for-all\scripts\install_commands.py" --gemini-only | Out-Null }
+  if (Test-Path (Join-Path $h ".gemini")) { & $py "$scripts\install_commands.py" --gemini-only | Out-Null }
   # OFA_AGENTS=core installs the agents most tasks need; the skill still runs every other agent from its spec.
-  if ($env:OFA_AGENTS -eq "core") { & $pyc.Source "$dest\skills\one-for-all\scripts\ofa_manage.py" profile core | Out-Null }
+  if ($env:OFA_AGENTS -eq "core") { & $py "$scripts\ofa_manage.py" profile core | Out-Null }
   # The record lets list, repair and uninstall find every piece later.
-  & $pyc.Source "$dest\skills\one-for-all\scripts\ofa_manage.py" record | Out-Null
-  if ($LASTEXITCODE -eq 0) { $manageMsg = "python $dest\skills\one-for-all\scripts\ofa_manage.py list|repair|uninstall" }
+  & $py "$scripts\ofa_manage.py" record | Out-Null
+  if ($LASTEXITCODE -eq 0) { $manageMsg = "$py $scripts\ofa_manage.py list|repair|uninstall" }
 }
 
 $compMsg = "skipped"
 if (-not $NoCompanions -and $env:OFA_NO_COMPANIONS -ne "1") {
-  $py = Get-Command python -ErrorAction SilentlyContinue
-  if (-not $py) { $py = Get-Command python3 -ErrorAction SilentlyContinue }
   if ($py) {
     Write-Host "[companions] Installing ponytail, caveman, i-have-adhd and the rtk token compressor (pinned)..." -ForegroundColor Yellow
-    & $py.Source "$dest\skills\one-for-all\scripts\companions.py" install
-    $compMsg = "see lines above; OFA bundled styles work either way"
-  }
+    & $py "$scripts\companions.py" install
+    $missing = @("ponytail", "caveman", "i-have-adhd") | Where-Object { -not (Test-Path "$dest\skills\$_\SKILL.md") }
+    $compMsg = if ($missing) { "$($missing -join ', ') not added as a skill folder (see the lines above); a missing one is retried at the next session start" }
+               else { "ponytail, caveman, i-have-adhd installed; rtk: see the line above" }
+  } else { $compMsg = $noPython }
 }
 
 Write-Host ""
@@ -182,3 +216,4 @@ Write-Host ""
 Write-Host "  Next: restart your AI tool, then try /ofa-go build me a landing page"
 Write-Host "        (tools without slash commands: ask it to use the one-for-all skill)"
 Write-Host ""
+}

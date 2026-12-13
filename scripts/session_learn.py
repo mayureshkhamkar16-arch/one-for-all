@@ -45,7 +45,7 @@ def store():
 
 def load():
     try:
-        return json.loads(store().read_text())
+        return json.loads(store().read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return []
 
@@ -53,7 +53,7 @@ def load():
 def save(items):
     store().parent.mkdir(parents=True, exist_ok=True)
     tmp = store().with_suffix(".tmp")
-    tmp.write_text(json.dumps(items, indent=1, ensure_ascii=False))
+    tmp.write_text(json.dumps(items, indent=1, ensure_ascii=False), encoding="utf-8")
     tmp.replace(store())
 
 
@@ -218,17 +218,17 @@ def forget(args):
 def selftest():
     import io
     with tempfile.TemporaryDirectory() as d:
-        os.environ["HOME"] = d
+        os.environ["HOME"] = os.environ["USERPROFILE"] = d
         proj = Path(d, "app")
         proj.mkdir()
-        (proj / "package.json").write_text("{}")
+        (proj / "package.json").write_text("{}", encoding="utf-8")
         def transcript(name, texts):
             p = Path(d, name)
             rows = [{"type": "user", "message": {"role": "user", "content": t}} for t in texts]
             rows.append({"type": "user", "message": {"role": "user", "content": [
                 {"type": "tool_result", "content": "never shown: tool output is not the user"}]}})
             rows.append({"type": "assistant", "message": {"role": "assistant", "content": "Always be careful."}})
-            p.write_text("\n".join(json.dumps(r) for r in rows))
+            p.write_text("\n".join(json.dumps(r) for r in rows), encoding="utf-8")
             return str(p)
         def run_capture(path, session):
             sys.stdin = io.StringIO(json.dumps({"transcript_path": path, "session_id": session, "cwd": str(proj)}))
@@ -270,4 +270,5 @@ def main(argv):
 
 
 if __name__ == "__main__":
+    sys.stdout.reconfigure(encoding="utf-8")  # Windows pipes default to cp1252
     sys.exit(main(sys.argv[1:]))

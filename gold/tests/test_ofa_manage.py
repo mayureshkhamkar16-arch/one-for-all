@@ -1,11 +1,13 @@
 """Every installed piece can be listed, repaired, trimmed to the core agent profile and uninstalled to a backup."""
-import os
 import shutil
 import subprocess
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from fake_home import fake_env  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 CLI = str(ROOT / "scripts" / "ofa_manage.py")
@@ -25,7 +27,7 @@ class OfaManageTests(unittest.TestCase):
     @unittest.skipUnless(shutil.which("bash"), "bash not available")
     def test_installer_records_and_core_profile(self):
         with tempfile.TemporaryDirectory() as h:
-            env = dict(os.environ, HOME=h, OFA_SRC=str(ROOT), OFA_NO_COMPANIONS="1", OFA_AGENTS="core")
+            env = fake_env(h, OFA_SRC=str(ROOT), OFA_NO_COMPANIONS="1", OFA_AGENTS="core")
             r = subprocess.run(["bash", str(ROOT / "quick-install.sh")], env=env, capture_output=True, text=True,
                                timeout=300)
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)

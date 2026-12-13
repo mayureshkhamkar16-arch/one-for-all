@@ -92,11 +92,11 @@ def post(sender, to, text, kind="note", topic="", reply_to="", severity=""):
         # A counter file, not the log, issues ids: pruned ids are never reused, so read marks and replies stay valid.
         counter = d / "last_id"
         try:
-            last = int(counter.read_text().strip() or 0)
+            last = int(counter.read_text(encoding="utf-8").strip() or 0)
         except (OSError, ValueError):
             last = max((num(m["id"]) for m in messages()), default=0)
         n = last + 1
-        counter.write_text(str(n))
+        counter.write_text(str(n), encoding="utf-8")
         msg = {"id": f"m{n:04d}", "ts": time.strftime("%Y-%m-%dT%H:%M:%S"), "from": sender, "to": to, "kind": kind,
                "topic": topic, "reply_to": reply_to, "severity": severity, "text": text.strip()}
         with open(d / "messages.jsonl", "a", encoding="utf-8") as f:
@@ -114,7 +114,7 @@ def num(mid):
 def read_mark(agent):
     f = bus_dir() / "read" / agent
     try:
-        return int(f.read_text().strip() or 0)
+        return int(f.read_text(encoding="utf-8").strip() or 0)
     except (OSError, ValueError):
         return 0
 
@@ -122,7 +122,7 @@ def read_mark(agent):
 def set_mark(agent, n):
     f = bus_dir() / "read" / agent
     f.parent.mkdir(parents=True, exist_ok=True)
-    f.write_text(str(n))
+    f.write_text(str(n), encoding="utf-8")
 
 
 def unread(agent):
@@ -327,4 +327,5 @@ def selftest():
 
 
 if __name__ == "__main__":
+    sys.stdout.reconfigure(encoding="utf-8")  # Windows pipes default to cp1252
     sys.exit(main(sys.argv[1:]))

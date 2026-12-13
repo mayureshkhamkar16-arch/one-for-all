@@ -76,24 +76,24 @@ def state_file():
 
 def load_state():
     try:
-        return json.loads(state_file().read_text())
+        return json.loads(state_file().read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return {}
 
 
 def core_agents():
-    return set(json.loads((SKILL / "agents/profiles.json").read_text())["core"])
+    return set(json.loads((SKILL / "agents/profiles.json").read_text(encoding="utf-8"))["core"])
 
 
 def record(_args):
     items = [{"kind": k, "path": str(d)} for k, _, d in shipped() if d.is_file()]
     skills = [{"tool": t, "path": str(d), "files": sum(1 for p in d.rglob("*") if p.is_file())}
               for t, d in skill_folders()]
-    version = json.loads((SKILL / ".claude-plugin/plugin.json").read_text()).get("version", "?")
+    version = json.loads((SKILL / ".claude-plugin/plugin.json").read_text(encoding="utf-8")).get("version", "?")
     data = {"version": version, "skill": str(SKILL), "recorded_at": time.strftime("%Y-%m-%dT%H:%M:%S"),
             "profile": load_state().get("profile", "full"), "skills": skills, "items": items}
     state_file().parent.mkdir(parents=True, exist_ok=True)
-    state_file().write_text(json.dumps(data, indent=1))
+    state_file().write_text(json.dumps(data, indent=1), encoding="utf-8")
     print(f"recorded {len(items)} files and {len(skills)} skill folders in {state_file()}")
     return 0
 
@@ -101,7 +101,7 @@ def record(_args):
 def hooks_installed():
     p = claude_home() / "settings.json"
     try:
-        hooks = json.loads(p.read_text()).get("hooks", {})
+        hooks = json.loads(p.read_text(encoding="utf-8")).get("hooks", {})
     except (OSError, ValueError):
         return False
     return any(isinstance(e, dict) and e.get("__ofa__") for v in hooks.values() for e in v)
@@ -212,6 +212,8 @@ def uninstall(args):
         state_file().unlink()
     print(f"uninstall: {moved} piece(s) {'would be moved' if dry else 'moved'} to {bdir}; hooks "
           f"{'would be removed' if dry else 'removed'}. Restore by moving them back.")
+    if (home() / ".ofa-python").is_dir():
+        print(f"The private Python the installer added stays in {home() / '.ofa-python'}; delete that folder if you no longer need it.")
     return 0
 
 
@@ -241,7 +243,7 @@ def profile(args):
         st = load_state()
         st["profile"] = want
         state_file().parent.mkdir(parents=True, exist_ok=True)
-        state_file().write_text(json.dumps(st, indent=1))
+        state_file().write_text(json.dumps(st, indent=1), encoding="utf-8")
     print(f"profile {want}: {changed} agent file(s) {'would change' if dry else 'changed'}. "
           "Every agent still runs from the skill's agents/ folder when a task needs it.")
     return 0
@@ -270,7 +272,7 @@ def consult(args):
 
 def selftest():
     with tempfile.TemporaryDirectory() as h:
-        os.environ["HOME"] = h
+        os.environ["HOME"] = os.environ["USERPROFILE"] = h  # Windows reads USERPROFILE: without it this uninstalls the real hooks
         os.environ.pop("CLAUDE_CONFIG_DIR", None)
         for d in (".claude/commands", ".claude/agents", ".codex"):
             Path(h, d).mkdir(parents=True)
@@ -279,16 +281,16 @@ def selftest():
             shutil.copy2(src, dest)
         Path(h, ".claude/skills/one-for-all").mkdir(parents=True)
         shutil.copy2(SKILL / "SKILL.md", Path(h, ".claude/skills/one-for-all/SKILL.md"))
-        Path(h, ".claude/commands/my-own.md").write_text("mine\n")
+        Path(h, ".claude/commands/my-own.md").write_text("mine\n", encoding="utf-8")
         assert record([]) == 0 and list_([]) == 0
         cmd = Path(h, ".claude/commands/ofa-go.md")
         cmd.unlink()
-        Path(h, ".claude/agents/speed-engineer.md").write_text("edited\n")
+        Path(h, ".claude/agents/speed-engineer.md").write_text("edited\n", encoding="utf-8")
         assert list_([]) == 1
         repair([])
-        assert cmd.is_file() and Path(h, ".claude/agents/speed-engineer.md").read_text() == "edited\n"
+        assert cmd.is_file() and Path(h, ".claude/agents/speed-engineer.md").read_text(encoding="utf-8") == "edited\n"
         repair(["--force"])
-        assert Path(h, ".claude/agents/speed-engineer.md").read_text() != "edited\n"
+        assert Path(h, ".claude/agents/speed-engineer.md").read_text(encoding="utf-8") != "edited\n"
         profile(["core"])
         names = {p.stem for p in Path(h, ".claude/agents").glob("*.md")}
         assert names == core_agents(), names - core_agents()

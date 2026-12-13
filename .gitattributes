@@ -7,3 +7,6 @@ references/** linguist-documentation
 dist/** linguist-documentation
 agents/** linguist-documentation
 commands/** linguist-documentation
+
+# Hooks run these with sh; a Windows checkout with CRLF endings would break them
+*.sh text eol=lf
