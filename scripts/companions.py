@@ -39,7 +39,7 @@ sys.dont_write_bytecode = True
 
 # name -> (repo, pinned commit, SHA-256 of the skill's files, see digest(), license). Bump a pin only after reading the diff.
 COMPANIONS = {
-    "ponytail": ("DietrichGebert/ponytail", "f8fbfb1044dcd7e59ca6c14c81a8e1e6667bf0b7", "56d72677aca02689ac89bd48734e8c19b40ab86716d1257eaf5f1238b43cda6b", "MIT"),
+    "ponytail": ("DietrichGebert/ponytail", "5cc61361772831d090f2f4c37129580d3be692ff", "56d72677aca02689ac89bd48734e8c19b40ab86716d1257eaf5f1238b43cda6b", "MIT"),
     "caveman": ("juliusbrussee/caveman", "c5fea1e0b4f1a619f1c92f0ca5faa78d746bff97", "b51af74aacdadbc3c2d6bb79f05db58dc521854b87f7ffabd48faf286a81ed31", "MIT or Apache-2.0"),
     "i-have-adhd": ("ayghri/i-have-adhd", "658a9d0ff51e087300d864d8fa3569426337f997", "ed8a5a24b2cdcb2097e582aea04729f82bef426401428f0a0bf5364606ca793d", "MIT"),
 }
