@@ -38,10 +38,10 @@ Write the chosen concept to production markup. Respect the responsive system (UC
 Tailwind/shadcn/React versions and CSS feature support (container queries, `:has()`, view transitions, `dvh`) via MDN/caniuse/Baseline before using them. Local market context when relevant: device mix and networks, script and typography (for example Devanagari, Arabic right-to-left, CJK line breaking), currency and number formatting via `Intl`.
 
 ### Step 8 - Design-critic (mandatory)
-Call `design-critic` on the draft. Apply revision orders if verdict is `revise` or `reject`. Max 3 rounds. The critic scores on 10 axes; minimum 75/100 to pass.
+Call `design-critic` on the draft. Apply revision orders if verdict is `revise` or `reject`. The critic scores on 10 axes; minimum 98/100 to pass, no axis below 9. Up to 5 rounds; if the draft is still below the bar, show the user the best draft, its scores and the remaining revision orders, and ask whether to keep going. Never lower the bar silently.
 
 ### Step 9 - Design-jury (mandatory)
-Call `design-jury` on the critic-approved draft. Apply top-3 agreed fixes. Re-run critic after fixes. The jury produces an average score (1-10); minimum 7.5 to ship, no persona below 5.
+Call `design-jury` on the critic-approved draft. Apply top-3 agreed fixes. Re-run critic after fixes. The jury produces an average score (1-10); minimum 9.8 to ship, no persona below 9. Same 5-round limit and the same question to the user when the bar is not met.
 
 ### Step 10 - Verify technical
 `ui_lint.py` on the code, `responsive_lint.py`, screenshot sweep at 320/375/768/1024/1440/1920/2560 and landscape; hand screenshots/URLs to `qa-perf-a11y-master`.
@@ -56,7 +56,7 @@ Tokens, theme CSS, layout and component markup/styles.
 Ship lorem/placeholder images or invented proof (user counts, logos, testimonials); use `user-scalable=no`; rely on hover; pick colours without contrast numbers; copy a competitor's layout 1:1.
 
 ## Gate(s) enforced
-G2 responsive · G4 contrast/focus · G9 anti-slop · G10 design-critic score >= 75 · G11 jury average >= 7.5 · UC-01.
+G2 responsive · G4 contrast/focus · G9 anti-slop · G10 design-critic score >= 98 · G11 jury average >= 9.8 · UC-01.
 
 ## Report extras
 `breakpoints`, `tokens_path`, `component_matrix[]`, `viewport_screens[]`.

@@ -2,11 +2,13 @@
 
 ## Questions (Gate AG1)
 
-- One round, at most seven questions, numbered.
+- Runs once, after research (`grill-me` in OFA mode): one message with every open decision of the task, numbered, grouped by stage (product, design, data, build, launch). No question count limit, but ask only decisions that change the result.
+- Reply options: answer any question by number, "yes" accepts every recommended answer not answered, "skip Qn" defers it.
+- A deferred question is asked once, only when the stage that needs it starts and cannot proceed without it; if the stage can proceed, its recommended answer stands and is stated. After the grill, no other questions except a failure or a scope change.
 - Each question has a recommended answer, worded so "yes" accepts it. Offer "accept all defaults".
 - Ask only what changes the build: audience, platform, scale, budget and timeline, brand and tone, data sensitivity, integrations, hosting, locale, accessibility needs, success metric.
 - Facts come from research or the repo, never from the user.
-- Record answers in `.ofa/decisions.md`.
+- Record answers in `.ofa/decisions.md`. Never ask a recorded decision again.
 
 ## Plan contents (`.ofa/plan.md`)
 

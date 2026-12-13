@@ -6,6 +6,12 @@ This project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [3.5.0] - 2026-12-13
+
+### Changed
+- Questions once, after research: the first prompt is drafted into a brief and researched with no questions; then `grill-me` sends one message with every open decision of the task, each with a recommended answer (loop step 5, AG1). The user answers any, says "yes" to accept the rest, or skips. Answers go to `.ofa/decisions.md` and the brain and are never asked again. A skipped question is asked once, only when the stage that needs it cannot proceed without it. After that, questions come only on a failure or a change of scope. Trivial work skips it; unattended runs take the recommended answers. A deliberate `/ofa-grill` keeps the round-by-round interview.
+- Design bar raised: `design-critic` approves at 98/100 with no axis below 9 (was 75 and 6); `design-jury` ships at an average of 9.8 with no persona below 9 (was 7.5 and 5). `design-master` allows up to 5 revision rounds, then shows the user the best draft, its scores and what is left instead of lowering the bar.
+
 ## [3.4.0] - 2026-12-13
 
 ### Added

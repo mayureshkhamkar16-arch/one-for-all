@@ -63,10 +63,20 @@ Finding facts is your job, never the user's. When a frontier question needs a fa
 
 The session is done when the frontier is empty: every branch of the design tree visited, every fact looked up, nothing left silently assumed. Do not act on it until the user confirms you have reached a shared understanding.
 
+## OFA mode (default inside the OFA loop)
+
+The rounds above are for a deliberate `/ofa-grill` session. Inside the OFA loop the grill runs once, after research, as a single message:
+1. Ask the whole tree at once, not only the frontier, numbered and grouped by stage (product, design, data, build, launch). For a question that depends on another, give the recommendation that follows from the recommended upstream answer and name the question it depends on.
+2. Tell the user the three ways to reply: answer any question by number, "yes" to accept every recommended answer not answered, or "skip Qn" to decide later.
+3. If an answer changes an upstream decision, update the dependent recommendations to match and state them; do not ask again.
+4. Record every answer, and every skipped question with the stage that needs it (`open: Qn <question> (needed at <stage>)`), in `.ofa/decisions.md`. A skipped question is asked once, when that stage starts and cannot proceed without it; otherwise its recommended answer stands and is stated.
+5. After this message, no more questions except a failure or a change of scope.
+
 ## OFA hand-off
 
-- Record the settled tree so later agents do not re-ask: `python3 scripts/brain.py note "Grill: <topic>" --body "<decisions>" --tags grill,decision`.
-- Typical next step is `spec-writer` or `spec-synth` with the settled tree as input.
+- Record the settled tree so later agents do not re-ask: append each decision to `.ofa/decisions.md` and run `python3 scripts/brain.py note "Grill: <topic>" --body "<decisions>" --tags grill,decision`.
+- In the OFA loop the grill is step 5, after research: prompt refinement (`prompt-forge`, references/16) then finalises `.ofa/brief.md` from the answers, and the build runs without asking again. For a spec, the next step is `spec-writer` or `spec-synth`.
+- Trivial work (a typo, a one-line change) skips the grill. Unattended runs take the recommended answers and state them.
 
 Ported from mattpocock/skills (skills/productivity/grill-me/SKILL.md and skills/productivity/grilling/SKILL.md), MIT, Copyright (c) 2026 Matt Pocock.
 '''
