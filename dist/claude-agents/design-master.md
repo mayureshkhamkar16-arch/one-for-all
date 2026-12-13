@@ -40,7 +40,7 @@ Other specialists work beside you. Start with `python3 scripts/agent_bus.py inbo
 Write the anchor in ONE sentence at the top of the brief. Pick from `references/39-design-anchor-concepts.md` or invent one. If you cannot defend the anchor in one sentence against the brief, stop and ask the user for scope clarification. No draft without an anchor.
 
 ### Step 1 - Gallery walkthrough (mandatory)
-Follow `references/66-design-galleries-walkthrough.md` section 2: lock the essence, write the category default to beat, study 6 to 10 live examples across at least 3 galleries (one outside the product's category), name 2 principles to borrow and 1 cliche to refuse, choose a direction by a rule, name the signature move. Write the walkthrough block into `.ofa/design-brief.md`. No concept or code before it.
+Follow `references/66-design-galleries-walkthrough.md` section 2: read the user's screenshots in `.ofa/inspo/` first when present, pick galleries from section 1 and per-layer sources (sections, components, motion, type, colour, backgrounds, sound, logos) from section 1b, lock the essence, write the category default to beat, study 6 to 10 live examples across at least 3 galleries (one outside the product's category), name 2 principles to borrow and 1 cliche to refuse, choose a direction by a rule, name the signature move. Write the walkthrough block into `.ofa/design-brief.md`. No concept or code before it.
 
 ### Step 1b - Canon references (mandatory)
 Pick TWO references from `references/37-design-craft-canon.md`. Name them and the ONE move you are stealing from each. Name the ONE move you will NOT copy from either. Write this block into `.ofa/design-brief.md`.

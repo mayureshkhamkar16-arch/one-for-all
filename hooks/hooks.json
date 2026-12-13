@@ -176,6 +176,10 @@
           },
           {
             "type": "command",
+            "command": "[ \"$OFA_HOOK_PROFILE\" = off ] || case \",$OFA_DISABLED_HOOKS,\" in *,handoff,*) ;; *) python3 \"${CLAUDE_PLUGIN_ROOT:-$OFA_SKILL_DIR}/scripts/ofa_hooks.py handoff\" ;; esac"
+          },
+          {
+            "type": "command",
             "command": "[ \"$OFA_HOOK_PROFILE\" = off ] || case \",$OFA_DISABLED_HOOKS,\" in *,notify,*) ;; *) python3 \"${CLAUDE_PLUGIN_ROOT:-$OFA_SKILL_DIR}/scripts/ofa_hooks.py notify\" ;; esac"
           }
         ]

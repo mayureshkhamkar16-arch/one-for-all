@@ -55,10 +55,11 @@ Guard and quality hooks (`scripts/ofa_hooks.py <id>`; `python3 scripts/ofa_hooks
 | `edit-track` | PostToolUse Edit\|Write\|MultiEdit | record edited files for the end-of-task checks |
 | `failure-hint` | PostToolUseFailure | after 3 failures in a row, switch to root-cause debugging |
 | `precompact-save` | PreCompact | save branch, changes and pipeline stage before compaction |
-| `compact-restore` | SessionStart | bring the saved state back after compaction |
+| `compact-restore` | SessionStart | bring the saved state and the live handoff back on compact, resume or a new session (current state only; full history stays in `.ofa/handoff.md`) |
 | `project-detect` | SessionStart | detect the stack once per session |
 | `test-reminder` | Stop | source changed with no test changed: add or run tests (once per task) |
 | `leftover-check` | Stop | debug leftovers still in edited files: clean them (once per task) |
+| `handoff` | Stop | rewrite `.ofa/handoff.md` after every turn from the transcript, with no model tokens: branch, last commit, uncommitted files, last request and reply, open todos, files edited, PR links, recent commands with failures, every request verbatim; secrets redacted, git-ignored, archived per session |
 | `notify` | Stop | desktop notification when a task ends (OFA_NOTIFY=1) |
 | `session-summary` | SessionEnd | append a one-line session summary to .ofa/sessions.jsonl |
 | `agent-contract` | SubagentStart | give every subagent you or a plugin made (OFA's own agents already carry it) the memory, token and quality contract: recall project memory first, load the minimum, verify, review, report lean |
