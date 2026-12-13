@@ -6,6 +6,13 @@ This project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [3.6.0] - 2026-12-13
+
+### Added
+- `/ofa-prelaunch` (106 commands) and two playbooks (416): `prelaunch-security-audit`, a four-step audit of the user's own app (intake in one message, one code pass written to a git-ignored `AUDIT.md`, approved fixes only with evidence, a human checklist and a one-screen launch verdict) across 13 areas from secrets to mobile builds, with masked secrets, no destructive tests, CAN'T VERIFY instead of guessing about live settings, and "do this on your live app" steps; and `privacy-consumer-launch-check`, 28 checks on children's data, consent, trackers, email, user rights, breach plans, subscriptions, licences, AI disclosure, accessibility, terms and dark patterns, fixing what code can and listing the rest for a lawyer. The verify stage runs both before a public launch; open Critical or High findings block it.
+- Live law check per country: references/09 now requires, before advice that ships and before every launch, a search of the regulator, official gazette or legislature for each country that applies, recording the source, date checked and a VERIFIED, REPORTED or UNVERIFIED tag; the legal packs are a starting point, never the final word. `privacy-consumer-launch-check` resolves every country and checks each against its current law.
+- A Disclaimer section in the README: provided as is under MIT, not professional advice, the user is responsible for what they build and for local law, trademarks belong to their owners, and a takedown path for rights holders. Reference 66 now requires respecting each site's terms and robots.txt.
+
 ## [3.5.0] - 2026-12-13
 
 ### Changed

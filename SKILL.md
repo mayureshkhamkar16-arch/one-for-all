@@ -75,7 +75,7 @@ Mixed requests: GUIDE explains, BUILD executes.
 6 PLAN AG2: plan plus preview (storyboard, wireframe, diagram, BOM and wiring for hardware); no code before approval
 7 DESIGN AG3: PNS direction, tokens, motion language, signature moment (references/04, 05, 06)
 8 BUILD vertical slices; tests-first HARD RULE for money, auth, data mutations; dsa-coach runs before any loop over collections of unknown size; specialist agents by wave; minimal diffs
-9 VERIFY release gates G1 to G14; run them, do not claim them
+9 VERIFY release gates G1 to G14; run them, do not claim them; before a public launch also `/ofa-prelaunch` (security audit, then privacy, consumer-law and lawsuit-risk check; open Critical or High findings block the launch)
 10 DELIVER files, how to run, evidence, risks, legal advice, next step
 11 LEARN ledger, design log, skill patches; stage receipt written to `.ofa/receipts/<date>.md`
 ```
