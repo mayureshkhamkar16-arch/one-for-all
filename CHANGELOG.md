@@ -6,8 +6,15 @@ This project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [3.6.5] - 2026-12-14
+
 ### Fixed
+- Updating by pasting the link on Mac or Linux: one-for-all's own safety guard blocks a download piped into a shell, which was the line the README gave the AI. The README and `self_update.py upgrade` now download the installer first and then run it, which the guard allows. The guard itself is unchanged.
+- Pasting the link in a Claude Code cloud session: the README now tells the AI to use the skill right away in that session and how to keep it for every cloud session. The short `/ofa-*` commands and hooks need a new session, which a cloud machine does not keep.
 - Release notes showed 490/491 suite checks on a clean release, because the tests ran first and left cache folders behind. The suite check now runs first. A later push to main keeps the release evidence in the notes instead of removing it.
+
+### Changed
+- CI uses 4 macOS machines per run instead of 8, because GitHub cancelled checks that waited 15 minutes for one. The same install routes still run on Linux, macOS and Windows, now checking every command and agent by name, plus one that installs as root on Ubuntu 24.04 like a cloud session.
 
 ## [3.6.4] - 2026-12-14
 
