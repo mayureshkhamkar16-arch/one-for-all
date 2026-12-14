@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Manage what the installers put on this machine: record, list, repair, uninstall, agent profile, consult.
 
-  ofa_manage.py record                    write ~/.one-for-all/install-state.json (the installers call this)
+  ofa_manage.py record                    write ~/.one-for-all/install-state.json (the installers call this last)
   ofa_manage.py list                      every installed piece: present, missing or changed since install
   ofa_manage.py repair [--force] [--dry-run]
                                           restore missing pieces; --force also restores changed ones (old copy backed up)
@@ -86,10 +86,12 @@ def core_agents():
 
 
 def record(_args):
+    # Claude Code also loads a skills folder with this manifest as a plugin: every command, agent and hook twice.
+    (claude_home() / "skills/one-for-all/.claude-plugin/plugin.json").unlink(missing_ok=True)
     items = [{"kind": k, "path": str(d)} for k, _, d in shipped() if d.is_file()]
     skills = [{"tool": t, "path": str(d), "files": sum(1 for p in d.rglob("*") if p.is_file())}
               for t, d in skill_folders()]
-    version = json.loads((SKILL / ".claude-plugin/plugin.json").read_text(encoding="utf-8")).get("version", "?")
+    version = json.loads((SKILL / ".codex-plugin/plugin.json").read_text(encoding="utf-8")).get("version", "?")
     data = {"version": version, "skill": str(SKILL), "recorded_at": time.strftime("%Y-%m-%dT%H:%M:%S"),
             "profile": load_state().get("profile", "full"), "skills": skills, "items": items}
     state_file().parent.mkdir(parents=True, exist_ok=True)
@@ -196,6 +198,11 @@ def repair(args):
 def uninstall(args):
     dry, keep = "--dry-run" in args, "--keep-skill" in args
     bdir, moved = backup_dir("uninstall"), 0
+    # Hooks first: the script that removes them can sit in a skill folder that is moved away below.
+    cmd = [sys.executable, str(SKILL / "scripts/install_hooks.py"), "--uninstall"] + (["--dry-run"] if dry else [])
+    if subprocess.run(cmd, check=False, stdout=subprocess.DEVNULL).returncode:
+        print("uninstall: the hooks could not be removed (see above), so nothing was moved", file=sys.stderr)
+        return 1
     # Gemini CLI copies are generated (TOML), so they are matched by the shipped command names, not by hash.
     gem = [home() / ".gemini/commands" / (f.stem + ".toml") for f in (SKILL / "commands").glob("ofa-*.md")]
     for dest in [d for _, _, d in shipped()] + gem:
@@ -206,8 +213,6 @@ def uninstall(args):
         for _, d in skill_folders():
             move(d, bdir, dry)
             moved += 1
-    cmd = [sys.executable, str(SKILL / "scripts/install_hooks.py"), "--uninstall"] + (["--dry-run"] if dry else [])
-    subprocess.run(cmd, check=False, stdout=subprocess.DEVNULL)
     if not dry and state_file().exists():
         state_file().unlink()
     print(f"uninstall: {moved} piece(s) {'would be moved' if dry else 'moved'} to {bdir}; hooks "

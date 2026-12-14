@@ -27,6 +27,9 @@ import prefs  # noqa: E402
 STATE = Path(".ofa") / "suggest.json"
 FOLLOW_UP = re.compile(r"^\s*(yes|no|ok|okay|sure|go|go ahead|continue|next|done|thanks|thank you|auto|\d+)\b[\s.!]*$", re.I)
 
+# The pasted install line names its own skill, and Claude Code passes its own notices through the same hook.
+NOT_A_TASK = re.compile(r"^\s*(install this skill\b|\[SYSTEM NOTIFICATION|<(task-notification|side-sessions-event|ci-monitor-event)\b)", re.I)
+
 
 def commands(text, top=2):
     ws = library.words(text)
@@ -96,7 +99,7 @@ def hook():
     except (ValueError, AttributeError):
         return 0
     mode = prefs.effective().get("suggest", "ask")
-    if mode == "off" or not prompt or prompt.lstrip().startswith("/") or FOLLOW_UP.match(prompt) \
+    if mode == "off" or not prompt or prompt.lstrip().startswith("/") or FOLLOW_UP.match(prompt) or NOT_A_TASK.match(prompt) \
             or len(prompt.split()) < 5:
         return 0
     opts = options(prompt)

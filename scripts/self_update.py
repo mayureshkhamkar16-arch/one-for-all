@@ -90,7 +90,7 @@ def drift(root):
 def release(root):
     try:
         remote = get_json(RAW_PKG).get("version")
-        local = json.loads((root / ".claude-plugin" / "plugin.json").read_text(encoding="utf-8")).get("version")
+        local = json.loads((root / ".codex-plugin" / "plugin.json").read_text(encoding="utf-8")).get("version")
     except (OSError, ValueError):
         return None
     key = lambda v: tuple(int(x) for x in re.findall(r"\d+", v or "0")[:3])

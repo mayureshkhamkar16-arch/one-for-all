@@ -4,6 +4,7 @@
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
+import { homedir } from "node:os";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const HELP = `one-for-all <command> [args]
@@ -22,7 +23,7 @@ const HELP = `one-for-all <command> [args]
   squeeze [file]  compress logs/JSON before an AI reads them (scripts/token_saver.py)
   instincts       rebuild the cross-domain instincts (scripts/instincts.py --rebuild)
 
-Requires python3 on PATH.`;
+Requires Python 3.8 or newer.`;
 const MAP = { eval: "route_eval.py", bench: "quality_bench.py",
              rules: "rules_pick.py", instincts: "instincts.py", squeeze: "token_saver.py",
              brain: "brain.py", "seo-gap": "seo_gap.py" };
@@ -30,8 +31,11 @@ const SUB = { go: ["pipeline.py", "start"], next: ["pipeline.py", "next"], done:
              slop: ["slop_scan.py"], update: ["self_update.py", "check"], squeeze: ["token_saver.py", "squeeze"] };
 
 function py(script, args) {
-  const r = spawnSync("python3", [join(ROOT, "scripts", script), ...args], { stdio: "inherit" });
-  if (r.error && r.error.code === "ENOENT") { console.error("error: python3 not found on PATH."); process.exit(127); }
+  // Windows often has only `python` or `py`, and its `python3` can be a stub that just opens the Store, so each one is tried.
+  const exe = ["python3", "python", "py", join(homedir(), ".ofa-python", "bin", "python3"), join(homedir(), ".ofa-python", "python.exe")]
+    .find((p) => spawnSync(p, ["-c", "import sys; sys.exit(sys.version_info < (3, 8))"], { stdio: "ignore" }).status === 0);
+  if (!exe) { console.error("error: Python 3.8 or newer not found. Install it from python.org, or use the one-line installer, which adds its own."); process.exit(127); }
+  const r = spawnSync(exe, [join(ROOT, "scripts", script), ...args], { stdio: "inherit" });
   process.exit(r.status === null ? 1 : r.status);
 }
 

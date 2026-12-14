@@ -37,7 +37,10 @@ def stable_copy(argv):
         shutil.move(str(SKILL_HOME), str(bak))
     shutil.copytree(ROOT, SKILL_HOME, ignore=shutil.ignore_patterns(".git", "node_modules", "__pycache__"))
     print(f"skill copied to {SKILL_HOME}")
-    return subprocess.run([sys.executable, "-I", str(SKILL_HOME / "scripts" / "install.py"), *rest]).returncode
+    code = subprocess.run([sys.executable, "-I", str(SKILL_HOME / "scripts" / "install.py"), *rest]).returncode
+    # `ofa_manage.py record` does this too, but a --project install does not call it.
+    (SKILL_HOME / ".claude-plugin" / "plugin.json").unlink(missing_ok=True)
+    return code
 
 
 def main(argv):

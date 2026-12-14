@@ -21,6 +21,7 @@ Start here: `python3 ~/.claude/skills/one-for-all/scripts/doctor.py` checks the 
 | Symptom | Cause | Fix |
 |---|---|---|
 | `/ofa-...` commands do not appear | the session started before the install | start a new session; check `ls ~/.claude/commands/ofa-*` |
+| Every command appears twice (`/ofa-plan` and `/one-for-all:ofa-plan`) | 3.6.3 and older on a newer Claude Code, or both the installer and the plugin are in use | run the one-line installer again and start a new session; if the installer warns about the plugin, also run `claude plugin uninstall one-for-all@one-for-all` |
 | install finished but nothing loads | `CLAUDE_CONFIG_DIR` points Claude Code at another folder and an older installer wrote to `~/.claude` | rerun the one-line installer; since 3.1.1 it installs into `CLAUDE_CONFIG_DIR` when set |
 | Every prompt or command is blocked with "can't open file" | versions up to 3.6.1 shipped hook commands with a broken path | in a normal terminal (not inside Claude Code), run the one-line installer again; plugin installs: `claude plugin marketplace update one-for-all`, then `claude plugin update one-for-all@one-for-all`; then start a new session |
 | Hooks do not run | hooks are not in settings, or turned off | `python3 ~/.claude/skills/one-for-all/scripts/install_hooks.py`; check that `OFA_HOOK_PROFILE` is not `off`; open `/hooks` in Claude Code to see them |

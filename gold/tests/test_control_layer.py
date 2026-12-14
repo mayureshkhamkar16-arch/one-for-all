@@ -103,6 +103,14 @@ class PickerTests(unittest.TestCase):
             self.assertEqual(self.hook("yes", d), "")
             self.assertEqual(self.hook("/ofa-build a store", d), "")
 
+    def test_install_line_and_app_messages_are_not_tasks(self):
+        with tempfile.TemporaryDirectory() as d:
+            task = "speed up my slow postgres query on the orders table"
+            for prompt in ("install this skill https://github.com/mayureshkhamkar16-arch/one-for-all and test the hooks",
+                           f"<task-notification>\n<summary>{task}</summary>\n</task-notification>",
+                           f"[SYSTEM NOTIFICATION - NOT USER INPUT]\n{task}"):
+                self.assertEqual(self.hook(prompt, d), "", prompt)
+
     def test_suggest_off_is_silent(self):
         with tempfile.TemporaryDirectory() as d:
             run("prefs.py", "set", "suggest", "off", cwd=d)

@@ -158,6 +158,48 @@ jobs:
           assert r.returncode == 0 and "rtk git status" in r.stdout
           PY
 
+  # Every install route, then the real Claude Code: each command, agent and hook must load exactly once.
+  loads-once:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        route: [one-line, npx, clone, plugin]
+    runs-on: ${{ matrix.os }}
+    defaults: { run: { shell: bash } }
+    env: { OFA_NO_COMPANIONS: "1", ANTHROPIC_API_KEY: not-a-real-key }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: npm install -g @anthropic-ai/claude-code
+      - name: Install
+        env: { ROUTE: "${{ matrix.route }}" }
+        run: |
+          case "$ROUTE" in
+            one-line) if [ "$RUNNER_OS" = Windows ]; then OFA_SRC="$(cygpath -w "$PWD")" pwsh -NoProfile -File install.ps1; else OFA_SRC="$PWD" bash quick-install.sh; fi ;;
+            npx) node cli/one-for-all.mjs install ;;
+            clone) mkdir -p ~/.claude/skills && cp -R . ~/.claude/skills/one-for-all && bash ~/.claude/skills/one-for-all/install.sh ;;
+            plugin) claude plugin marketplace add ./ && claude plugin install one-for-all@one-for-all ;;
+          esac
+      - name: Start a session and count
+        run: |
+          claude --version
+          mkdir -p "$RUNNER_TEMP/app" && cd "$RUNNER_TEMP/app"
+          claude -p "hi" --output-format stream-json --verbose < /dev/null > session.jsonl || true
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          rows = [json.loads(line) for line in Path("session.jsonl").read_text(encoding="utf-8").splitlines() if line.startswith("{")]
+          init = next(r for r in rows if r.get("subtype") == "init")
+          bare = lambda names: [n.split(":")[-1] for n in names]
+          commands, agents = bare(init["slash_commands"]), bare(init["agents"])
+          styles = sum("Output style: combo" in json.dumps(r) for r in rows if r.get("subtype") == "hook_response")
+          ofa = [c for c in commands if c.startswith("ofa-")]
+          print(len(ofa), "commands,", commands.count("one-for-all"), "skill,", agents.count("unslop"), "agent,", styles, "session start")
+          assert len(ofa) == len(set(ofa)) == 106 and commands.count("one-for-all") == agents.count("unslop") == styles == 1
+          PY
+
   # A real plugin install and a real session start. The key is a dummy: hooks run before the first model call.
   plugin-no-python:
     strategy: { fail-fast: false, matrix: { os: [ubuntu-latest, macos-latest, windows-latest] } }

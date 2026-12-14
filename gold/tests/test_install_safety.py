@@ -44,6 +44,16 @@ class SettingsTests(unittest.TestCase):
             self.assertEqual(json.loads(settings.read_text(encoding="utf-8")), mine)
 
 
+    def test_marketplace_plugin_next_to_the_installer_is_named(self):
+        with tempfile.TemporaryDirectory() as home:
+            plugins = Path(home, ".claude/plugins/installed_plugins.json")
+            plugins.parent.mkdir(parents=True)
+            for key, warned in (("other@one-for-all", False), ("one-for-all@one-for-all", True)):
+                plugins.write_text(json.dumps({"plugins": {key: []}}), encoding="utf-8")
+                out = subprocess.run([sys.executable, str(ROOT / "scripts/install_hooks.py")], env=fake_env(home), capture_output=True, text=True).stdout
+                self.assertEqual("claude plugin uninstall one-for-all@one-for-all" in out, warned, out)
+
+
 class HookLaunchTests(unittest.TestCase):
     @unittest.skipUnless(shutil.which("sh"), "sh not available")
     def test_sh_launcher_finds_python_and_never_blocks_on_a_missing_file(self):
