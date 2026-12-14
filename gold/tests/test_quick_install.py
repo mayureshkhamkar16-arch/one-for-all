@@ -22,6 +22,7 @@ class QuickInstallTests(unittest.TestCase):
         # Claude Code also loads a skills folder that holds this manifest as a plugin: every command, agent and hook twice.
         self.assertFalse((claude / "skills/one-for-all/.claude-plugin/plugin.json").exists())
         self.assertTrue((claude / "skills/one-for-all/.codex-plugin/plugin.json").is_file())  # the scripts read the version here
+        self.assertEqual(len(list((claude / "skills").rglob("SKILL.md"))), 1)
 
     def run_install(self, home, **extra):
         env = fake_env(home, OFA_SRC=str(ROOT), OFA_NO_COMPANIONS="1", **extra)
@@ -41,6 +42,9 @@ class QuickInstallTests(unittest.TestCase):
                 self.assertEqual(sorted(p.name for p in skills.iterdir()), ["one-for-all"], d)
                 self.assertTrue((skills / "one-for-all/scripts/speed.py").is_file(), d)
                 self.assertFalse((skills / "one-for-all/.git").exists(), d)
+                # OpenCode searches hidden folders too and then loads the short Codex plugin entry instead of the skill.
+                self.assertEqual([p.parent.name for p in skills.rglob("SKILL.md")], ["one-for-all"], d)
+                self.assertTrue((skills / "one-for-all/SKILL.md").is_file(), d)
             self.assertEqual(len(list(Path(h, ".codex/agents").glob("*.toml"))), len(list((ROOT / "dist/codex-agents").glob("*.toml"))))
             self.assertEqual(Path(h, ".ofa-backup/claude/one-for-all/SKILL.md").read_text(), "old\n")
             self.assertTrue(Path(h, ".ofa-backup/claude/one-for-all.bak").is_dir())

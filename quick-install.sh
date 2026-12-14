@@ -54,6 +54,9 @@ put_skill() {
   cp -R "$SRC" "$1/one-for-all"
   rm -rf "$1/one-for-all/.git"
   check_copy "$1/one-for-all"
+  # The Codex plugin's short entry skill; OpenCode would load it instead of the skill. The Claude copy, which the chat
+  # zip is built from, loses it at the end.
+  [ "$2" = claude ] || rm -rf "$1/one-for-all/.codex-plugin/skills"
 }
 
 echo "[3/4] Preparing .claude folders..."
@@ -131,6 +134,7 @@ fi
 # Claude Code also loads a skills folder with this manifest as a plugin: every command, agent and hook twice.
 # ofa_manage.py record removes it too; this line covers a machine without Python.
 rm -f "$DEST/skills/one-for-all/.claude-plugin/plugin.json"
+rm -rf "$DEST/skills/one-for-all/.codex-plugin/skills"
 
 echo ""
 echo "================================================"

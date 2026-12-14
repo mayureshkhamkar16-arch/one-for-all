@@ -209,6 +209,59 @@ jobs:
         if: runner.os == 'macOS'
         run: python3 -m unittest gold/tests/test_quick_install.py -v
 
+  # The other AI tools themselves, not only the folders they read: each one must find the full skill after an install.
+  other-ai-tools:
+    runs-on: ubuntu-latest
+    env: { OFA_NO_COMPANIONS: "1", NO_COLOR: "1" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "24" }
+      - run: npm install -g @openai/codex @google/gemini-cli @github/copilot opencode-ai @qwen-code/qwen-code
+      - name: Install, then ask every tool for its skills
+        run: |
+          mkdir -p ~/.codex ~/.gemini ~/.copilot ~/.config/opencode ~/.qwen "$RUNNER_TEMP/app"
+          OFA_SRC="$PWD" bash quick-install.sh
+          src="$PWD"; cd "$RUNNER_TEMP/app"; git init -q .
+          cat > "$RUNNER_TEMP/check.py" <<'PY'
+          import json, re, subprocess, sys, threading
+          from http.server import BaseHTTPRequestHandler, HTTPServer
+          seen = []
+          class Model(BaseHTTPRequestHandler):  # stands in for a model: keeps what the tool would send it
+              def do_POST(self):
+                  seen.append(self.rfile.read(int(self.headers.get("Content-Length") or 0)).decode("utf-8", "replace"))
+                  self.send_response(400); self.end_headers()
+              def log_message(self, *a): pass
+          server = HTTPServer(("127.0.0.1", 0), Model)
+          threading.Thread(target=server.serve_forever, daemon=True).start()
+          def ask(*cmd):
+              try:
+                  r = subprocess.run(cmd, stdin=subprocess.DEVNULL, capture_output=True, text=True, encoding="utf-8", timeout=120, shell=sys.platform == "win32")
+                  return r.stdout + r.stderr
+              except subprocess.TimeoutExpired as e:
+                  return (e.stdout or b"").decode("utf-8", "replace")
+          slash = lambda s: s.replace("\\\\", "/").replace("\\", "/")
+          full = "skills/one-for-all/SKILL.md"
+          found = {}
+          if "codex" not in sys.argv[1:]:
+              out = slash(ask("codex", "debug", "prompt-input", "hi"))
+              found["codex"] = len(re.findall(r"file: [^)]*/one-for-all/SKILL\.md\)", out)) == 1 and ".codex-plugin" not in out
+          found["gemini"] = full in slash(ask("gemini", "skills", "list"))
+          found["copilot"] = "one-for-all" in ask("copilot", "skill", "list")
+          out = slash(ask("opencode", "debug", "skill"))
+          found["opencode"] = full in out and ".codex-plugin" not in out
+          ask("qwen", "--auth-type", "openai", "--openai-api-key", "x", "--openai-base-url", f"http://127.0.0.1:{server.server_port}/v1", "--model", "x", "-p", "hi")
+          found["qwen"] = any("one-for-all" in s for s in seen)
+          print(found, "| requests kept:", len(seen))
+          sys.exit(not all(found.values()))
+          PY
+          python3 "$RUNNER_TEMP/check.py"
+          echo "== Codex plugin route"
+          export CODEX_HOME="$RUNNER_TEMP/codex-plugin" HOME="$RUNNER_TEMP/plugin-home"; mkdir -p "$CODEX_HOME" "$HOME"
+          codex plugin marketplace add "$src"
+          codex plugin add one-for-all@one-for-all
+          codex debug prompt-input hi | grep -o 'one-for-all[^,]\{0,120\}SKILL.md' | head -3 | grep .
+
   # A real plugin install and a real session start. The key is a dummy: hooks run before the first model call.
   plugin-no-python:
     strategy: { fail-fast: false, matrix: { os: [ubuntu-latest, macos-15-intel, windows-latest] } }

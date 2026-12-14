@@ -74,6 +74,9 @@ function Put-Skill([string]$skills, [string]$tag) {
   if (Test-Path "$skills\one-for-all\.git") { Remove-Item -Recurse -Force "$skills\one-for-all\.git" }
   $got = Count-Files "$skills\one-for-all"
   if ($got -ne $want) { throw "$skills\one-for-all has $got of $want files; rerun the installer" }
+  # The Codex plugin's short entry skill; OpenCode would load it instead of the skill. The Claude copy, which the chat
+  # zip is built from, loses it at the end.
+  if ($tag -ne "claude") { Remove-Item -Recurse -Force "$skills\one-for-all\.codex-plugin\skills" }
 }
 if (Test-Path "$dest\skills\one-for-all.bak") {
   New-Item -ItemType Directory -Force -Path "$backup\claude" | Out-Null
@@ -203,6 +206,8 @@ if (-not $NoCompanions -and $env:OFA_NO_COMPANIONS -ne "1") {
 # ofa_manage.py record removes it too; this line covers a PC without Python.
 $manifest = "$dest\skills\one-for-all\.claude-plugin\plugin.json"
 if (Test-Path $manifest) { Remove-Item -Force $manifest }
+$entry = "$dest\skills\one-for-all\.codex-plugin\skills"
+if (Test-Path $entry) { Remove-Item -Recurse -Force $entry }
 
 Write-Host ""
 Write-Host "================================================" -ForegroundColor Green

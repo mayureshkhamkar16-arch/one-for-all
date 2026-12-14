@@ -40,6 +40,7 @@ def stable_copy(argv):
     code = subprocess.run([sys.executable, "-I", str(SKILL_HOME / "scripts" / "install.py"), *rest]).returncode
     # `ofa_manage.py record` does this too, but a --project install does not call it.
     (SKILL_HOME / ".claude-plugin" / "plugin.json").unlink(missing_ok=True)
+    shutil.rmtree(SKILL_HOME / ".codex-plugin" / "skills", ignore_errors=True)
     return code
 
 

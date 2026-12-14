@@ -6,6 +6,15 @@ This project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [3.6.6] - 2026-12-14
+
+### Fixed
+- OpenCode loaded the short entry file made for the Codex plugin instead of the full skill, because it also searches hidden folders. The installers and `ofa_manage.py repair` now leave that file out of every skills folder. The Codex plugin is unchanged.
+- The README's chat zip link answered 404 for the first minutes of every release. A release is now published together with its zip.
+
+### Added
+- CI installs the real Codex, Gemini CLI, GitHub Copilot CLI, OpenCode and Qwen Code, runs the one-line installer and fails unless each tool finds the full skill. It also installs the Codex plugin.
+
 ## [3.6.5] - 2026-12-14
 
 ### Fixed

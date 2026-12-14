@@ -88,6 +88,9 @@ def core_agents():
 def record(_args):
     # Claude Code also loads a skills folder with this manifest as a plugin: every command, agent and hook twice.
     (claude_home() / "skills/one-for-all/.claude-plugin/plugin.json").unlink(missing_ok=True)
+    # The Codex plugin's short entry skill; OpenCode finds it in any of these folders and loads it instead of the skill.
+    for _, d in skill_folders():
+        shutil.rmtree(d / ".codex-plugin/skills", ignore_errors=True)
     items = [{"kind": k, "path": str(d)} for k, _, d in shipped() if d.is_file()]
     skills = [{"tool": t, "path": str(d), "files": sum(1 for p in d.rglob("*") if p.is_file())}
               for t, d in skill_folders()]
