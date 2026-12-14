@@ -14,7 +14,7 @@ This project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Release notes showed 490/491 suite checks on a clean release, because the tests ran first and left cache folders behind. The suite check now runs first. A later push to main keeps the release evidence in the notes instead of removing it.
 
 ### Changed
-- CI uses 4 macOS machines per run instead of 8, because GitHub cancelled checks that waited 15 minutes for one. The same install routes still run on Linux, macOS and Windows, now checking every command and agent by name, plus one that installs as root on Ubuntu 24.04 like a cloud session.
+- CI uses 4 macOS machines per run instead of 8, half of them Intel, and runs a check again by itself when GitHub had no machine for it. GitHub cancels checks that wait 15 minutes. The same install routes still run on Linux, macOS and Windows, now checking every command and agent by name, plus one that installs as root on Ubuntu 24.04 like a cloud session.
 
 ## [3.6.4] - 2026-12-14
 

@@ -58,8 +58,9 @@ jobs:
         run: python -m unittest gold/tests/test_install_safety.py gold/tests/test_companions.py gold/tests/test_home_isolation.py gold/tests/test_doctor.py -v
 
   # The real download on a machine whose own Pythons are hidden.
+  # Intel Macs here and in plugin-no-python, Apple silicon in rtk and loads-once: both kinds are tested, from two pools.
   no-python:
-    strategy: { fail-fast: false, matrix: { os: [ubuntu-latest, macos-latest] } }
+    strategy: { fail-fast: false, matrix: { os: [ubuntu-latest, macos-15-intel] } }
     runs-on: ${{ matrix.os }}
     env: { OFA_NO_RTK: "1" }
     steps:
@@ -210,7 +211,7 @@ jobs:
 
   # A real plugin install and a real session start. The key is a dummy: hooks run before the first model call.
   plugin-no-python:
-    strategy: { fail-fast: false, matrix: { os: [ubuntu-latest, macos-latest, windows-latest] } }
+    strategy: { fail-fast: false, matrix: { os: [ubuntu-latest, macos-15-intel, windows-latest] } }
     runs-on: ${{ matrix.os }}
     defaults: { run: { shell: bash } }
     env: { OFA_NO_RTK: "1", ANTHROPIC_API_KEY: not-a-real-key }
