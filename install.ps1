@@ -199,6 +199,11 @@ if (-not $NoCompanions -and $env:OFA_NO_COMPANIONS -ne "1") {
   } else { $compMsg = $noPython }
 }
 
+# Claude Code also loads a skills folder with this manifest as a plugin: every command, agent and hook twice.
+# ofa_manage.py record removes it too; this line covers a PC without Python.
+$manifest = "$dest\skills\one-for-all\.claude-plugin\plugin.json"
+if (Test-Path $manifest) { Remove-Item -Force $manifest }
+
 Write-Host ""
 Write-Host "================================================" -ForegroundColor Green
 Write-Host "  Install done" -ForegroundColor Green

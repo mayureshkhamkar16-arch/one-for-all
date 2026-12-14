@@ -1,4 +1,5 @@
 """The one-line installer puts the full skill in Claude Code and in every other AI tool it finds, and never leaves a backup inside a skills folder."""
+import os
 import shutil
 import subprocess
 import sys
@@ -17,6 +18,11 @@ SKILL_DIRS = (".claude/skills", ".agents/skills", ".cursor/skills", ".copilot/sk
 
 @unittest.skipUnless(shutil.which("bash"), "bash not available")
 class QuickInstallTests(unittest.TestCase):
+    def assert_loads_once(self, claude):
+        # Claude Code also loads a skills folder that holds this manifest as a plugin: every command, agent and hook twice.
+        self.assertFalse((claude / "skills/one-for-all/.claude-plugin/plugin.json").exists())
+        self.assertTrue((claude / "skills/one-for-all/.codex-plugin/plugin.json").is_file())  # the scripts read the version here
+
     def run_install(self, home, **extra):
         env = fake_env(home, OFA_SRC=str(ROOT), OFA_NO_COMPANIONS="1", **extra)
         return subprocess.run(["bash", str(ROOT / "quick-install.sh")], env=env, capture_output=True, text=True, timeout=300)
@@ -48,7 +54,10 @@ class QuickInstallTests(unittest.TestCase):
             with zipfile.ZipFile(chat) as z:
                 self.assertLessEqual(len(z.namelist()), 200)
                 self.assertIn("one-for-all/MANIFEST.txt", z.namelist())
+                self.assertIn("  .claude-plugin/plugin.json", z.read("one-for-all/MANIFEST.txt").decode())
+            self.assert_loads_once(Path(h, ".claude"))
             self.assertEqual(self.run_install(h).returncode, 0)
+            self.assert_loads_once(Path(h, ".claude"))
 
     def test_claude_config_dir_is_where_everything_goes(self):
         # Claude Code reads CLAUDE_CONFIG_DIR when set; an install to ~/.claude would then load nothing.
@@ -61,6 +70,7 @@ class QuickInstallTests(unittest.TestCase):
             self.assertEqual(len(list((c / "agents").glob("*.md"))), len(list((ROOT / "dist/claude-agents").glob("*.md"))))
             self.assertIn("__ofa__", (c / "settings.json").read_text())
             self.assertFalse(Path(h, ".claude").exists())
+            self.assert_loads_once(c)
             env = fake_env(h, CLAUDE_CONFIG_DIR=str(c))
             out = subprocess.run(["python3", str(c / "skills/one-for-all/scripts/ofa_manage.py"), "list"], env=env,
                                  capture_output=True, text=True, timeout=120).stdout
@@ -103,6 +113,30 @@ class QuickInstallTests(unittest.TestCase):
             self.assertIn("speed.py", Path(h, ".claude/settings.json").read_text())
             self.assertTrue(Path(h, ".agents/skills/one-for-all/scripts/speed.py").is_file())
             self.assertFalse(Path(h, ".agents/skills/one-for-all/.git").exists())
+            self.assert_loads_once(Path(h, ".claude"))
+
+    def test_npx_install_loads_once(self):
+        for extra in ([], ["--project"]):
+            with self.subTest(extra=extra), tempfile.TemporaryDirectory() as h:
+                app = Path(h, "app")
+                app.mkdir()
+                r = subprocess.run([sys.executable, str(ROOT / "scripts/install.py"), "--stable", "--claude", *extra, *([str(app)] if extra else [])],
+                                   env=fake_env(h, OFA_NO_COMPANIONS="1"), capture_output=True, text=True, timeout=300)
+                self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+                self.assertTrue(((app if extra else Path(h)) / ".claude/commands/ofa-go.md").is_file())
+                self.assert_loads_once(Path(h, ".claude"))
+
+    def test_no_python_install_loads_once(self):
+        with tempfile.TemporaryDirectory() as h:
+            stubs = Path(h, "stubs")
+            stubs.mkdir()
+            for name in ("python3", "python", "py"):
+                (stubs / name).write_bytes(b"#!/bin/sh\nexit 1\n")
+                (stubs / name).chmod(0o755)
+            r = self.run_install(h, OFA_NO_PYTHON="1", PATH=f"{stubs}{os.pathsep}{os.environ['PATH']}")
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            self.assertIn("NOT INSTALLED: no Python", r.stdout)
+            self.assert_loads_once(Path(h, ".claude"))
 
     def test_profile_off_installs_no_hooks(self):
         with tempfile.TemporaryDirectory() as h:

@@ -93,6 +93,8 @@ fi
 "$PY" "$HERE/scripts/install_commands.py" $PROJECT $DRY
 # Agents too, so a project install is as complete as a user install.
 if [ -n "$PROJECT" ]; then
+  # The project's own skill copy must not load as a plugin next to the commands, agents and hooks installed here.
+  [ -n "$DRY" ] || rm -f .claude/skills/one-for-all/.claude-plugin/plugin.json
   [ -n "$DRY" ] && echo "would copy $(ls "$HERE/dist/claude-agents" | wc -l | tr -d ' ') agents to ./.claude/agents" || { mkdir -p .claude/agents && cp "$HERE/dist/claude-agents/"*.md .claude/agents/; }
 fi
 if [ "$NO_HOOKS" -eq 0 ]; then

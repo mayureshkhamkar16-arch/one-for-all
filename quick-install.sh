@@ -128,6 +128,10 @@ if [ -n "$PY" ]; then
   "$PY" "$DEST/skills/one-for-all/scripts/ofa_manage.py" record >/dev/null && MANAGE="$PY $DEST/skills/one-for-all/scripts/ofa_manage.py list|repair|uninstall"
 fi
 
+# Claude Code also loads a skills folder with this manifest as a plugin: every command, agent and hook twice.
+# ofa_manage.py record removes it too; this line covers a machine without Python.
+rm -f "$DEST/skills/one-for-all/.claude-plugin/plugin.json"
+
 echo ""
 echo "================================================"
 echo "  Install done"

@@ -6,6 +6,21 @@ This project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [3.6.4] - 2026-12-14
+
+Update from 3.6.3 or older: run the one-line installer again, then start a new session.
+
+### Fixed
+- Claude Code loaded one-for-all twice after a one-line, npm or clone install: 106 commands as both `/ofa-*` and `/one-for-all:ofa-*`, every agent twice, every hook twice. Newer Claude Code versions also load a skills folder that holds `.claude-plugin/plugin.json` as a plugin. Every installer, and `ofa_manage.py repair`, now leaves that file out of the Claude Code skills folder. Plugin installs are unchanged.
+- `--no-hooks` and `OFA_PROFILE=off` had no effect on those versions, because the plugin copy still ran every hook.
+- The installer says so, with the command to run, when one-for-all is also installed as a plugin.
+- `npx one-for-all-suite` works where Python is named `python` or `py`, or where `python3` only opens the Windows Store.
+- `ofa_manage.py uninstall` left every hook in `settings.json` and still said they were removed. It now takes the hooks out first, and moves nothing when that fails.
+- The skill picker no longer answers the pasted `install this skill <link>` line or Claude Code's own background notices.
+
+### Changed
+- CI installs by every route on Linux, macOS and Windows, starts the real Claude Code and fails unless each command, agent and hook loads exactly once.
+
 ## [3.6.3] - 2026-12-14
 
 ### Fixed

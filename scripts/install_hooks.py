@@ -140,6 +140,13 @@ def _install(profile: str, project: bool, dry_run: bool = False) -> None:
     _save(settings_path, settings, dry_run=dry_run)
     verb = "would install" if dry_run else "installed"
     print(f"[OFA] {verb} profile={profile} at {settings_path}")
+    try:
+        plugins = json.loads((settings_path.parent / "plugins" / "installed_plugins.json").read_text(encoding="utf-8"))["plugins"]
+    except (OSError, ValueError, KeyError):
+        plugins = {}
+    if "one-for-all@one-for-all" in plugins:
+        print("[OFA] WARNING: one-for-all is also installed as a plugin, so everything loads twice. "
+              "Keep this install and run: claude plugin uninstall one-for-all@one-for-all")
 
 
 def _uninstall(project: bool, dry_run: bool = False) -> None:

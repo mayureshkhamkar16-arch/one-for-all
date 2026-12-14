@@ -29,7 +29,7 @@ def doctor():
     ))
     findings.append(check(
         "plugin.json present",
-        (ROOT / ".claude-plugin" / "plugin.json").exists(),
+        (ROOT / ".codex-plugin" / "plugin.json").exists(),
     ))
     findings.append(check(
         "agents/ folder",
@@ -73,7 +73,8 @@ def doctor():
         route_py.exists() and route_py.stat().st_size > 1000,
     ))
 
-    plugin_file = ROOT / ".claude-plugin" / "plugin.json"
+    # The installers take .claude-plugin/plugin.json out of the Claude Code skills folder; this one is in every copy.
+    plugin_file = ROOT / ".codex-plugin" / "plugin.json"
     if plugin_file.exists():
         try:
             plugin = json.loads(plugin_file.read_text(encoding="utf-8"))

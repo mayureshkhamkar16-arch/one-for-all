@@ -39,6 +39,12 @@ class OfaManageTests(unittest.TestCase):
             r = subprocess.run([sys.executable, "-I", str(Path(h, ".claude/skills/one-for-all/scripts/ofa_manage.py")),
                                 "list"], env=env, capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            # From the installed copy, which moves itself away.
+            r = subprocess.run([sys.executable, "-I", str(Path(h, ".claude/skills/one-for-all/scripts/ofa_manage.py")),
+                                "uninstall"], env=env, capture_output=True, text=True)
+            self.assertEqual((r.returncode, r.stderr), (0, ""))
+            self.assertFalse(Path(h, ".claude/skills/one-for-all").exists())
+            self.assertNotIn("OFA_", Path(h, ".claude/settings.json").read_text(encoding="utf-8"))
 
 
 if __name__ == "__main__":
