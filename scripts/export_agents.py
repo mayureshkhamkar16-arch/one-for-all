@@ -123,8 +123,8 @@ def main(argv):
                 plugin.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
                 wrote += 1
     # Codex reads .codex-plugin/plugin.json before .claude-plugin/ and refuses the skill path "./", so it gets its own
-    # manifest and a short entry skill. The entry sits in a hidden folder: Codex scans ~/.agents/skills recursively but
-    # skips hidden folders, so a plain copy of the skill never shows two one-for-all skills.
+    # manifest and a short entry skill. The entry sits in a hidden folder, which Codex skips when it scans ~/.agents/skills.
+    # OpenCode does not skip it, so the installers leave the entry out of every skills folder.
     if plugin.is_file():
         for path, text in codex_plugin_files(json.loads(plugin.read_text(encoding="utf-8"))):
             if check:
