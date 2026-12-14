@@ -18,12 +18,6 @@ jobs:
         with: { python-version: "${{ matrix.python }}" }
       - run: python3 -m unittest discover -s gold/tests -v
 
-  installer-macos:
-    runs-on: macos-latest
-    steps:
-      - uses: actions/checkout@v4
-      - run: python3 -m unittest gold/tests/test_quick_install.py -v
-
   installer-windows:
     runs-on: windows-latest
     defaults: { run: { shell: pwsh } }
@@ -64,8 +58,9 @@ jobs:
         run: python -m unittest gold/tests/test_install_safety.py gold/tests/test_companions.py gold/tests/test_home_isolation.py gold/tests/test_doctor.py -v
 
   # The real download on a machine whose own Pythons are hidden.
+  # Intel Macs here and in plugin-no-python, Apple silicon in rtk and loads-once: both kinds are tested, from two pools.
   no-python:
-    strategy: { fail-fast: false, matrix: { os: [ubuntu-latest, macos-latest] } }
+    strategy: { fail-fast: false, matrix: { os: [ubuntu-latest, macos-15-intel] } }
     runs-on: ${{ matrix.os }}
     env: { OFA_NO_RTK: "1" }
     steps:
@@ -158,13 +153,10 @@ jobs:
           assert r.returncode == 0 and "rtk git status" in r.stdout
           PY
 
-  # Every install route, then the real Claude Code: each command, agent and hook must load exactly once.
+  # Every install route in its own home, then the real Claude Code: each command, agent and hook must load exactly once.
+  # One job per system, because GitHub cancels macOS jobs that wait 15 minutes for a machine.
   loads-once:
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
-        route: [one-line, npx, clone, plugin]
+    strategy: { fail-fast: false, matrix: { os: [ubuntu-24.04, macos-latest, windows-latest] } }
     runs-on: ${{ matrix.os }}
     defaults: { run: { shell: bash } }
     env: { OFA_NO_COMPANIONS: "1", ANTHROPIC_API_KEY: not-a-real-key }
@@ -173,36 +165,53 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
       - run: npm install -g @anthropic-ai/claude-code
-      - name: Install
-        env: { ROUTE: "${{ matrix.route }}" }
-        run: |
-          case "$ROUTE" in
-            one-line) if [ "$RUNNER_OS" = Windows ]; then OFA_SRC="$(cygpath -w "$PWD")" pwsh -NoProfile -File install.ps1; else OFA_SRC="$PWD" bash quick-install.sh; fi ;;
-            npx) node cli/one-for-all.mjs install ;;
-            clone) mkdir -p ~/.claude/skills && cp -R . ~/.claude/skills/one-for-all && bash ~/.claude/skills/one-for-all/install.sh ;;
-            plugin) claude plugin marketplace add ./ && claude plugin install one-for-all@one-for-all ;;
-          esac
-      - name: Start a session and count
+      - name: Install by every route and count what a session loads
         run: |
           claude --version
-          mkdir -p "$RUNNER_TEMP/app" && cd "$RUNNER_TEMP/app"
-          claude -p "hi" --output-format stream-json --verbose < /dev/null > session.jsonl || true
-          python - <<'PY'
-          import json
+          tmp="$RUNNER_TEMP"; [ "$RUNNER_OS" != Windows ] || tmp="$(cygpath -u "$RUNNER_TEMP")"
+          cat > "$tmp/count.py" <<'PY'
+          import json, sys
           from pathlib import Path
-          rows = [json.loads(line) for line in Path("session.jsonl").read_text(encoding="utf-8").splitlines() if line.startswith("{")]
+          src = Path(sys.argv[1])
+          rows = [json.loads(line) for line in Path(sys.argv[2]).read_text(encoding="utf-8").splitlines() if line.startswith("{")]
           init = next(r for r in rows if r.get("subtype") == "init")
           bare = lambda names: [n.split(":")[-1] for n in names]
           commands, agents = bare(init["slash_commands"]), bare(init["agents"])
+          want = [(p.stem, commands) for p in src.glob("commands/ofa-*.md")] + [(p.stem, agents) for p in src.glob("dist/claude-agents/*.md")]
+          wrong = {name: got.count(name) for name, got in want + [("one-for-all", commands)] if got.count(name) != 1}
           styles = sum("Output style: combo" in json.dumps(r) for r in rows if r.get("subtype") == "hook_response")
-          ofa = [c for c in commands if c.startswith("ofa-")]
-          print(len(ofa), "commands,", commands.count("one-for-all"), "skill,", agents.count("unslop"), "agent,", styles, "session start")
-          assert len(ofa) == len(set(ofa)) == 106 and commands.count("one-for-all") == agents.count("unslop") == styles == 1
+          print(len(want), "commands and agents checked, wrong:", wrong, "| session start shown", styles, "time(s)")
+          sys.exit(bool(wrong) or len(want) < 150 or styles != 1)
           PY
+          # cloud: a Claude Code cloud session is Ubuntu 24.04, runs as root and sets CLAUDE_CODE_REMOTE.
+          run() {
+            if [ "$route" = cloud ]; then
+              sudo env "PATH=$PATH" "HOME=$home" CLAUDE_CODE_REMOTE=true OFA_NO_COMPANIONS=1 ANTHROPIC_API_KEY=not-a-real-key "$@"
+            elif [ "$RUNNER_OS" = Windows ]; then env "HOME=$home" "USERPROFILE=$(cygpath -w "$home")" "$@"
+            else env "HOME=$home" "$@"; fi
+          }
+          routes="one-line npx clone plugin"; [ "$RUNNER_OS" != Linux ] || routes="$routes cloud"
+          src="$PWD"
+          for route in $routes; do
+            echo "== $route"
+            home="$tmp/home-$route"; mkdir -p "$home/app" "$home/.claude/skills"; cd "$src"
+            case "$route" in
+              one-line|cloud) if [ "$RUNNER_OS" = Windows ]; then run env "OFA_SRC=$(cygpath -w "$src")" pwsh -NoProfile -File install.ps1; else run env "OFA_SRC=$src" bash quick-install.sh; fi ;;
+              npx) run node cli/one-for-all.mjs install ;;
+              clone) cp -R . "$home/.claude/skills/one-for-all" && run bash "$home/.claude/skills/one-for-all/install.sh" ;;
+              plugin) run claude plugin marketplace add ./ && run claude plugin install one-for-all@one-for-all ;;
+            esac > "$tmp/$route.log" 2>&1 || { tail -40 "$tmp/$route.log"; exit 1; }
+            cd "$home/app"
+            run claude -p "hi" --output-format stream-json --verbose < /dev/null > "$tmp/$route.jsonl" || true
+            python "$tmp/count.py" "$src" "$tmp/$route.jsonl"
+          done
+      - name: Installer tests on macOS
+        if: runner.os == 'macOS'
+        run: python3 -m unittest gold/tests/test_quick_install.py -v
 
   # A real plugin install and a real session start. The key is a dummy: hooks run before the first model call.
   plugin-no-python:
-    strategy: { fail-fast: false, matrix: { os: [ubuntu-latest, macos-latest, windows-latest] } }
+    strategy: { fail-fast: false, matrix: { os: [ubuntu-latest, macos-15-intel, windows-latest] } }
     runs-on: ${{ matrix.os }}
     defaults: { run: { shell: bash } }
     env: { OFA_NO_RTK: "1", ANTHROPIC_API_KEY: not-a-real-key }

@@ -2,6 +2,7 @@
 import contextlib
 import io
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -96,6 +97,16 @@ class GuardTests(unittest.TestCase):
                     "Remove-Item -Recurse -Force $env:USERPROFILE", "Remove-Item C:\\ -Recurse -Force", 'Remove-Item -Path "C:\\Users\\A B" -Recurse',
                     "rd /s /q C:\\Windows", "ri -r -fo ~\\Documents"):
             self.assertTrue(self.blocked(cmd), cmd)
+
+    def test_the_install_lines_an_ai_runs_pass_our_own_guard(self):
+        # A machine that already has one-for-all updates through these, with the guard active.
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        note = next(ln for ln in readme.splitlines() if ln.startswith("> 1. **You can run shell commands**"))
+        upgrade = subprocess.run([sys.executable, str(ROOT / "scripts/self_update.py"), "upgrade"], capture_output=True, text=True).stdout
+        lines = [c for c in re.findall(r"`([^`]+)`", note) if "install." in c] + upgrade.splitlines()[:1]
+        self.assertEqual(len(lines), 3, lines)
+        for cmd in lines:
+            self.assertFalse(self.blocked(cmd), cmd)
 
     def test_everyday_deletes_are_allowed(self):
         for cmd in ("rm -rf node_modules", "rm -rf ./dist build", "rm -rf /tmp/x", "rm -rf ~/code/app/node_modules", "rm -f ~/notes.txt",

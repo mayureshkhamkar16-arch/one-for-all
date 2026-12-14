@@ -102,7 +102,7 @@ def main(argv):
         print(__doc__)
         return 0 if argv else 2
     if argv[0] == "upgrade":
-        print("curl -fsSL https://raw.githubusercontent.com/mayureshkhamkar16-arch/one-for-all/main/quick-install.sh | bash")
+        print("curl -fsSL https://raw.githubusercontent.com/mayureshkhamkar16-arch/one-for-all/main/quick-install.sh -o /tmp/ofa-install.sh && bash /tmp/ofa-install.sh")
         print("or in Claude Code: /plugin marketplace update one-for-all")
         return 0
     if argv[0] != "check":
