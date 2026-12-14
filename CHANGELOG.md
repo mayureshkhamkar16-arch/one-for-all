@@ -6,6 +6,9 @@ This project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Fixed
+- Release notes showed 490/491 suite checks on a clean release, because the tests ran first and left cache folders behind. The suite check now runs first. A later push to main keeps the release evidence in the notes instead of removing it.
+
 ## [3.6.4] - 2026-12-14
 
 Update from 3.6.3 or older: run the one-line installer again, then start a new session.
