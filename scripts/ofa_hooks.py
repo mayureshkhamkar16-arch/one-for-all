@@ -48,9 +48,9 @@ HOOKS = {
     "secret-write": ("PreToolUse Write|Edit|MultiEdit", "block writing a secret into a tracked file"),
     "weaken-guard": ("PreToolUse Write|Edit|MultiEdit", "ask before code that switches off a check (ts-ignore, skip, noqa)"),
     "env-read": ("PreToolUse Read", "ask before reading .env files into the conversation"),
-    "no-verify": ("PreToolUse Bash", "block git commit or push with --no-verify"),
-    "push-main": ("PreToolUse Bash", "ask before pushing straight to main, master or production"),
-    "dev-server": ("PreToolUse Bash", "stop a foreground dev server that would hang the session"),
+    "no-verify": ("PreToolUse Bash|PowerShell", "block git commit or push with --no-verify"),
+    "push-main": ("PreToolUse Bash|PowerShell", "ask before pushing straight to main, master or production"),
+    "dev-server": ("PreToolUse Bash|PowerShell", "stop a foreground dev server that would hang the session"),
     "doc-sprawl": ("PreToolUse Write", "ask before creating stray SUMMARY or NOTES markdown files"),
     "big-write": ("PreToolUse Write", "ask before writing a file over 500 KB"),
     "mcp-log": ("PreToolUse mcp__", "audit log of every MCP tool call in .ofa/mcp-log.jsonl"),
@@ -61,6 +61,7 @@ HOOKS = {
     "failure-hint": ("PostToolUseFailure", "after 3 failures in a row, switch to root-cause debugging"),
     "precompact-save": ("PreCompact", "save branch, changes and pipeline stage before compaction"),
     "compact-restore": ("SessionStart", "bring the saved state and the live handoff back on compact, resume or a new session"),
+    "resume": ("SessionStart", "one line each for the open brief and plan, and what past receipts suggest"),
     "project-detect": ("SessionStart", "detect the stack once per session"),
     "test-reminder": ("Stop", "source changed with no test changed: add or run tests (once per task)"),
     "leftover-check": ("Stop", "debug leftovers still in edited files: clean them (once per task)"),
@@ -166,7 +167,7 @@ def run(hid, d):
     if (hid in SAFETY or hid in QUALITY) and mode(hid) == "off":
         return 0
     ti = d.get("tool_input") or {}
-    path = ti.get("file_path", "") or ""
+    path = (ti.get("file_path", "") or "").replace("\\", "/")  # Windows paths match the same rules
     cmd = ti.get("command", "") or ""
     if hid == "prompt-secret":
         name = find_secret(d.get("prompt", ""))
@@ -288,6 +289,15 @@ def run(hid, d):
         import handoff
         handoff.write(d.get("transcript_path"), d.get("session_id"))
         return 0
+    if hid == "resume":
+        brief = OFA / "brief.md"
+        if brief.is_file():
+            print("[OFA] Resuming: " + (brief.read_text(encoding="utf-8", errors="replace").splitlines() or [""])[0])
+        for marker, script, arg in (("plan-canvas.md", "plan_canvas.py", "banner"), ("receipts.jsonl", "learn.py", "suggest")):
+            if (OFA / marker).is_file():
+                r = subprocess.run([sys.executable, str(HERE / script), arg], stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=10, check=False)
+                print("\n".join(r.stdout.splitlines()[:5]))
+        return 0
     if hid == "compact-restore":
         snap = OFA / "compact-snapshot.md"
         if d.get("source") == "compact" and snap.is_file():
@@ -352,9 +362,11 @@ def run(hid, d):
     if hid == "agent-contract":
         # OFA's own agents already carry this in their exported brain block; every other subagent gets it here
         name = str(d.get("agent_type", "")).split(":")[-1]
-        if (HERE.parent / "agents" / f"{name}.md").is_file():
-            return 0
-        print(json.dumps({"hookSpecificOutput": {"hookEventName": "SubagentStart", "additionalContext": agent_contract()}}))
+        own = (HERE.parent / "agents" / f"{name}.md").is_file()
+        from style_boot import python3_note
+        text = " ".join(filter(None, ["" if own else agent_contract(), python3_note()]))
+        if text:
+            print(json.dumps({"hookSpecificOutput": {"hookEventName": "SubagentStart", "additionalContext": text}}))
         return 0
     if hid == "session-summary":
         rec = {"at": dt.datetime.now().isoformat(timespec="minutes"), "reason": d.get("reason", ""),
@@ -393,12 +405,12 @@ def selftest():
         os.chdir(d)
         try:
             assert "rotate" in call("prompt-secret", {"prompt": f"my key is {key}"})[1]
-            Path("t.jsonl").write_text(json.dumps({"type": "user", "message": {"content": "ship the cart"}}) + "\n")
+            Path("t.jsonl").write_text(json.dumps({"type": "user", "message": {"content": "ship the cart"}}) + "\n", encoding="utf-8")
             call("handoff", {"transcript_path": "t.jsonl", "session_id": "s1"})
             assert "ship the cart" in call("compact-restore", {"source": "resume"})[1]
             out = json.loads(call("agent-contract", {"agent_type": "my-reviewer"})[1])
             assert "brain.py" in out["hookSpecificOutput"]["additionalContext"]
-            assert call("agent-contract", {"agent_type": "one-for-all:tdd-loop"})[1] == ""
+            assert "brain.py" not in call("agent-contract", {"agent_type": "one-for-all:tdd-loop"})[1]
             assert call("secret-write", {"tool_input": {"file_path": "src/a.ts", "content": f"const k='{key}'"}})[0] == 2
             assert call("secret-write", {"tool_input": {"file_path": ".env.local", "content": f"K={key}"}})[0] == 0
             assert "ask" in call("weaken-guard", {"tool_input": {"file_path": "a.ts", "old_string": "x", "new_string": "// @ts-ignore\nx"}})[1]
@@ -415,7 +427,7 @@ def selftest():
             assert call("debug-scan", {"tool_input": {"file_path": "src/a.ts", "new_string": "console.log(x)"}})[0] == 2
             assert call("debug-scan", {"tool_input": {"file_path": "src/a.test.ts", "new_string": "console.log(x)"}})[0] == 0
             Path("src").mkdir()
-            Path("src/a.py").write_text("x = 1\n")
+            Path("src/a.py").write_text("x = 1\n", encoding="utf-8")
             call("edit-track", {"tool_input": {"file_path": "src/a.py"}})
             code, out, _ = call("test-reminder", {})
             assert '"decision": "block"' in out, out

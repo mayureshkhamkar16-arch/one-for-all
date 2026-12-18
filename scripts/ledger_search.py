@@ -54,14 +54,14 @@ def _build() -> dict:
                 "file": str(md.relative_to(HERE)),
             })
     INDEX.parent.mkdir(parents=True, exist_ok=True)
-    INDEX.write_text(json.dumps(out, indent=2))
+    INDEX.write_text(json.dumps(out, indent=2), encoding="utf-8")
     return out
 
 
 def _load() -> dict:
     if not INDEX.exists():
         return _build()
-    return json.loads(INDEX.read_text())
+    return json.loads(INDEX.read_text(encoding="utf-8"))
 
 
 def _rank(entries, q: str, domain: str | None):
@@ -121,4 +121,5 @@ def main() -> int:
 
 
 if __name__ == "__main__":
+    sys.stdout.reconfigure(encoding="utf-8")  # Windows pipes default to cp1252
     sys.exit(main())

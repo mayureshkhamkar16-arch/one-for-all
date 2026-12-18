@@ -90,7 +90,7 @@ def drift(root):
 def release(root):
     try:
         remote = get_json(RAW_PKG).get("version")
-        local = json.loads((root / ".claude-plugin" / "plugin.json").read_text()).get("version")
+        local = json.loads((root / ".codex-plugin" / "plugin.json").read_text(encoding="utf-8")).get("version")
     except (OSError, ValueError):
         return None
     key = lambda v: tuple(int(x) for x in re.findall(r"\d+", v or "0")[:3])
@@ -102,7 +102,7 @@ def main(argv):
         print(__doc__)
         return 0 if argv else 2
     if argv[0] == "upgrade":
-        print("curl -fsSL https://raw.githubusercontent.com/mayureshkhamkar16-arch/one-for-all/main/quick-install.sh | bash")
+        print("curl -fsSL https://raw.githubusercontent.com/mayureshkhamkar16-arch/one-for-all/main/quick-install.sh -o /tmp/ofa-install.sh && bash /tmp/ofa-install.sh")
         print("or in Claude Code: /plugin marketplace update one-for-all")
         return 0
     if argv[0] != "check":
@@ -122,7 +122,7 @@ def main(argv):
     lines += [f"- Re-verify `{r['file']}`: unchanged for {r['age_days']} days (limit {r['limit_days']})." for r in rep["stale_files"]]
     lines += [f"- `as_of {r['as_of']}` is {r['age_days']} days old in references/{r['file']}." for r in rep["stale_as_of"]]
     lines += [f"- {d['package']} is at {d['latest']}; references still mention major {d['references_mention_majors']}." for d in rep["drift"]]
-    (out / "self-update.md").write_text("\n".join(lines) + ("\n- nothing stale\n" if not n else "\n"))
+    (out / "self-update.md").write_text("\n".join(lines) + ("\n- nothing stale\n" if not n else "\n"), encoding="utf-8")
     print(json.dumps(rep, indent=1, default=str) if "--json" in argv else "\n".join(lines[4:]) or "nothing stale")
     return 1 if n else 0
 

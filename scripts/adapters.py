@@ -150,18 +150,21 @@ def sha(b):
     return hashlib.sha256(b).hexdigest()
 
 
-def skipped(name):
-    # Never ship VCS data, bytecode or local settings backups into another tool's skills folder.
-    return name in (".git", "__pycache__") or ".bak-" in name
+def skipped(rel):
+    """Never ship VCS data, bytecode or local settings backups into a skills folder. Nor the Codex plugin's short entry
+    skill (OpenCode loads it instead of the skill) or the Claude plugin manifest (Claude Code then loads it all twice)."""
+    parts = Path(rel).parts
+    return (any(x in (".git", "__pycache__") or ".bak-" in x for x in parts)
+            or parts[:2] == (".codex-plugin", "skills") or parts[:2] == (".claude-plugin", "plugin.json"))
 
 
 def count_files(d):
     d = Path(d)
-    return sum(1 for p in d.rglob("*") if p.is_file() and not any(skipped(x) for x in p.relative_to(d).parts))
+    return sum(1 for p in d.rglob("*") if p.is_file() and not skipped(p.relative_to(d)))
 
 
-def ignore(dirpath, names):
-    return {n for n in names if skipped(n)}
+def ignorer(src):
+    return lambda dirpath, names: {n for n in names if skipped(Path(dirpath).relative_to(src) / n)}
 
 
 def mkdirs(d, st):
@@ -192,7 +195,7 @@ def put_skill(src, dest, dry, ours=False, st=None):
     mkdirs(dest.parent, st if st is not None else {})
     tmp = Path(tempfile.mkdtemp(prefix=".ofa-", dir=dest.parent))
     try:
-        shutil.copytree(src, tmp / NAME, ignore=ignore)
+        shutil.copytree(src, tmp / NAME, ignore=ignorer(src))
         if count_files(tmp / NAME) != count_files(src):
             raise SystemExit(f"error: short copy into {dest}; rerun the installer")
         (tmp / NAME).replace(dest)  # a copy is never half visible in the skills folder

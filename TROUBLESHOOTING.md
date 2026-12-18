@@ -8,7 +8,10 @@ Start here: `python3 ~/.claude/skills/one-for-all/scripts/doctor.py` checks the 
 |---|---|---|
 | `curl: command not found` or a proxy error | no curl, or a network that blocks raw.githubusercontent.com | download the repository zip from GitHub, unzip it, run `bash install.sh` (Mac, Linux) or `.\install.ps1` (Windows) inside it |
 | Windows refuses to run the script | PowerShell execution policy | run `powershell -ExecutionPolicy Bypass -File .\install.ps1` once |
-| "python3 not found" in the summary | Python is not installed or not on PATH | install Python 3.8 or newer, then rerun the installer; the skill files are already in place, only hooks, the chat zip and the manage record need Python |
+| "no Python 3.8 or newer, and the private copy could not be added" in the summary | the machine has no Python and the download from GitHub failed (the `[python]` line says why) | rerun the installer, or install Python 3 from python.org first; the skill, agents and commands already work |
+| `python3` is not found when a command runs | the machine uses the private copy, or Windows names it `python` | the session start tells Claude which one to use; by hand: `~/.ofa-python/bin/python3` (Windows: `~/.ofa-python/python.exe`) |
+| A companion (ponytail, caveman, i-have-adhd, rtk) is missing | the download failed | the next session start tries again by itself; now: `python3 ~/.claude/skills/one-for-all/scripts/companions.py install`; the reason is in the lines it prints and in `~/.claude/.ofa-companions.log` |
+| "rtk: ... is not on PATH" | rtk works by full path, but its hook calls `rtk` by name, so the hook stays off | add that folder to PATH, open a new terminal, run `python3 ~/.claude/skills/one-for-all/scripts/companions.py rtk-hook on` |
 | Some files changed after an update or an edit | local edits or a partial copy | `ofa_manage.py repair` restores missing files; `repair --force` also restores changed ones; add `--dry-run` to preview |
 | You want fewer agents in the agent menu | the full roster is installed | `ofa_manage.py profile core` keeps 22 everyday agents; `profile full` brings all back; the skill still runs any agent from its spec |
 | Remove everything | | `ofa_manage.py uninstall --dry-run`, then `uninstall`; files move to `~/.ofa-backup/uninstall-<time>/`, only OFA hook entries leave settings.json |
@@ -18,13 +21,15 @@ Start here: `python3 ~/.claude/skills/one-for-all/scripts/doctor.py` checks the 
 | Symptom | Cause | Fix |
 |---|---|---|
 | `/ofa-...` commands do not appear | the session started before the install | start a new session; check `ls ~/.claude/commands/ofa-*` |
+| Every command appears twice (`/ofa-plan` and `/one-for-all:ofa-plan`) | 3.6.3 and older on a newer Claude Code, or both the installer and the plugin are in use | run the one-line installer again and start a new session; if the installer warns about the plugin, also run `claude plugin uninstall one-for-all@one-for-all` |
 | install finished but nothing loads | `CLAUDE_CONFIG_DIR` points Claude Code at another folder and an older installer wrote to `~/.claude` | rerun the one-line installer; since 3.1.1 it installs into `CLAUDE_CONFIG_DIR` when set |
+| Every prompt or command is blocked with "can't open file" | versions up to 3.6.1 shipped hook commands with a broken path | in a normal terminal (not inside Claude Code), run the one-line installer again; plugin installs: `claude plugin marketplace update one-for-all`, then `claude plugin update one-for-all@one-for-all`; then start a new session |
 | Hooks do not run | hooks are not in settings, or turned off | `python3 ~/.claude/skills/one-for-all/scripts/install_hooks.py`; check that `OFA_HOOK_PROFILE` is not `off`; open `/hooks` in Claude Code to see them |
 | One hook is unwanted | | `OFA_DISABLED_HOOKS=speed,compact` turns off those ids only (ids in `hooks/README.md`) |
 | Session start text feels long | style and lessons text | lower `OFA_SESSION_CONTEXT_MAX` (style) and `OFA_LESSONS_CHARS` (lessons) |
 | A new or compacted session forgot where you stopped | no `.ofa/handoff.md` yet (hooks not installed, or a chat AI without hooks) | Claude Code: `python3 scripts/install_hooks.py`, or `python3 scripts/handoff.py write` once; chat AIs: type `/ofa-handoff` before the session ends and paste the block into the next chat |
 | The handoff is empty in Codex | the handoff script reads the Claude Code transcript format; other tools write a different one | use `/ofa-handoff` to write it once from the chat |
-| Cloud session (claude.ai/code) has no skill | cloud sessions load skills from your claude.ai account | upload the chat zip once in claude.ai (Settings, Capabilities, Skills); do not run install scripts in a cloud session |
+| Cloud session (claude.ai/code) has no skill | a cloud session does not see your computer's `~/.claude`; it loads the skills of your claude.ai account | upload the chat zip once in claude.ai (Settings, Capabilities, Skills), then use `/one-for-all <verb> <task>`; pasting the install link inside a cloud session works for that session only |
 
 ## Chat apps (Claude, ChatGPT, Gemini)
 

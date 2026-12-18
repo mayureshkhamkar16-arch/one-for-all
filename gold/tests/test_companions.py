@@ -1,7 +1,10 @@
-import os, subprocess, sys, tempfile, unittest
+import hashlib, io, json, os, subprocess, sys, tarfile, tempfile, unittest, zipfile
 from pathlib import Path
+from unittest import mock
 
 SCRIPT = Path(__file__).resolve().parents[2] / "scripts" / "companions.py"
+sys.path.insert(0, str(SCRIPT.parent))
+import companions  # noqa: E402
 
 
 class CompanionsTest(unittest.TestCase):
@@ -29,10 +32,50 @@ class CompanionsTest(unittest.TestCase):
             for name in ("ponytail", "caveman", "i-have-adhd"):
                 (skills / name).mkdir(parents=True)
                 (skills / name / "SKILL.md").write_text("x")
-            self.assertEqual(self.run_cmd("auto", "--dest", str(skills)).stdout, "")
+            self.assertEqual(self.run_cmd("auto", "--dest", str(skills), OFA_NO_RTK="1").stdout, "")
             (skills / "caveman" / "SKILL.md").unlink()
             (Path(d) / ".ofa-companions-tried").touch()
             self.assertEqual(self.run_cmd("auto", "--dest", str(skills)).stdout, "")
+
+    def test_skills_install_whole_without_git_and_reject_changed_files(self):
+        def tarball(body):
+            buf = io.BytesIO()
+            with tarfile.open(fileobj=buf, mode="w:gz") as tar:
+                for name, data in {"skills/ponytail/SKILL.md": body, "skills/ponytail/agents/a.toml": b"a", "LICENSE": b"MIT", "README.md": b"no"}.items():
+                    info = tarfile.TarInfo("ponytail-abc/" + name)
+                    info.size = len(data)
+                    tar.addfile(info, io.BytesIO(data))
+            return buf.getvalue()
+        pin = ("o/ponytail", "abc", companions.digest({"SKILL.md": b"skill", "agents/a.toml": b"a"}), "MIT")
+        with tempfile.TemporaryDirectory() as d, mock.patch.dict(companions.COMPANIONS, ponytail=pin):
+            target = Path(d, "skills", "ponytail")
+            with mock.patch.object(companions, "download", return_value=tarball(b"changed")):
+                self.assertIn("checksum", companions.fetch("ponytail", target))
+            self.assertFalse(target.exists())
+            with mock.patch.object(companions, "download", return_value=tarball(b"skill")):
+                self.assertEqual(companions.fetch("ponytail", target), "")
+            self.assertEqual(sorted(p.relative_to(target).as_posix() for p in target.rglob("*") if p.is_file()), ["LICENSE", "SKILL.md", "agents/a.toml"])
+
+    def test_download_retries_before_it_gives_up(self):
+        answer = mock.MagicMock()
+        answer.__enter__.return_value.read.return_value = b"ok"
+        with mock.patch.object(companions.time, "sleep"), mock.patch.object(companions.urllib.request, "urlopen", side_effect=[OSError("reset"), answer]):
+            self.assertEqual(companions.download("https://example.invalid/x"), b"ok")
+
+    def test_skill_already_there_as_a_plugin_is_not_added_twice(self):
+        with tempfile.TemporaryDirectory() as d:
+            record = Path(d, "plugins", "installed_plugins.json")
+            record.parent.mkdir()
+            record.write_text(json.dumps({"version": 2, "plugins": {"caveman@caveman": []}}))
+            self.assertTrue(companions.installed(Path(d, "skills"), "caveman"))
+            self.assertFalse(companions.installed(Path(d, "skills"), "ponytail"))
+
+    def test_rtk_outside_path_is_not_wired_in(self):
+        with tempfile.TemporaryDirectory() as d, mock.patch.dict(os.environ, HOME=d, USERPROFILE=d, OFA_BIN_DIR=d), \
+                mock.patch.object(companions, "rtk_path", return_value=str(Path(d, "rtk"))), mock.patch.object(companions, "rtk_ok", return_value=True), \
+                mock.patch.object(companions.shutil, "which", return_value=None), mock.patch.object(companions.subprocess, "run") as run:
+            self.assertIn("not on PATH", companions.rtk_hook(True))
+            run.assert_not_called()
 
 
 class RtkTest(unittest.TestCase):
@@ -43,8 +86,8 @@ class RtkTest(unittest.TestCase):
         _s.path.insert(0, str(SCRIPT.parent))
         self.c = importlib.import_module("companions")
         self.home = tempfile.TemporaryDirectory()
-        self.env = {k: os.environ.get(k) for k in ("HOME", "PATH", "OFA_NO_RTK", "OFA_OFFLINE", "OFA_BIN_DIR")}
-        os.environ.update(HOME=self.home.name, PATH="/nonexistent")
+        self.env = {k: os.environ.get(k) for k in ("HOME", "USERPROFILE", "PATH", "OFA_NO_RTK", "OFA_OFFLINE", "OFA_BIN_DIR")}
+        os.environ.update(HOME=self.home.name, USERPROFILE=self.home.name, PATH="/nonexistent")
         for k in ("OFA_NO_RTK", "OFA_OFFLINE", "OFA_BIN_DIR"):
             os.environ.pop(k, None)
 
@@ -104,7 +147,7 @@ class RtkTest(unittest.TestCase):
 
     def test_session_line_without_rtk(self):
         r = subprocess.run([sys.executable, str(SCRIPT), "rtk-line"], capture_output=True, text=True,
-                           env={**os.environ, "HOME": self.home.name, "PATH": "/nonexistent"})
+                           env={**os.environ, "HOME": self.home.name, "USERPROFILE": self.home.name, "PATH": "/nonexistent"})
         self.assertEqual((r.returncode, r.stdout.strip()), (0, "[OFA] rtk missing (fallback: token_saver)"))
 
 

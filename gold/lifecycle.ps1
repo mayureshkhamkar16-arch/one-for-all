@@ -11,7 +11,8 @@ Remove-Item Env:CLAUDE_CONFIG_DIR -ErrorAction SilentlyContinue
 foreach ($d in @(".gemini", ".qwen", ".codex", "Downloads", ".claude")) { New-Item -ItemType Directory -Force -Path (Join-Path $t $d) | Out-Null }
 $settings = Join-Path $t ".claude\settings.json"
 [IO.File]::WriteAllText($settings, '{"theme":"mine"}')
-function Snap { (Get-ChildItem -Recurse -Force $t | ForEach-Object { $_.FullName.Substring($t.Length) } | Sort-Object) -join "`n"; [IO.File]::ReadAllText($settings) }
+# One string, not two: -ne between arrays filters elements instead of comparing them.
+function Snap { ((Get-ChildItem -Recurse -Force $t | ForEach-Object { $_.FullName.Substring($t.Length) } | Sort-Object) -join "`n") + "`n--- settings.json`n" + [IO.File]::ReadAllText($settings) }
 function State { (Get-ChildItem -Recurse -Force -File $t | Where-Object { $_.FullName -notmatch '[\\/]\.one-for-all[\\/]' -and $_.Name -ne 'one-for-all.zip' } |
   ForEach-Object { $_.FullName.Substring($t.Length) + " " + (Get-FileHash $_.FullName).Hash } | Sort-Object) -join "`n" }
 $py = (Get-Command python -ErrorAction SilentlyContinue).Source; if (-not $py) { $py = (Get-Command python3).Source }

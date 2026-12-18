@@ -18,12 +18,6 @@ jobs:
         with: { python-version: "${{ matrix.python }}" }
       - run: python3 -m unittest discover -s gold/tests -v
 
-  installer-macos:
-    runs-on: macos-latest
-    steps:
-      - uses: actions/checkout@v4
-      - run: python3 -m unittest gold/tests/test_quick_install.py -v
-
   installer-windows:
     runs-on: windows-latest
     defaults: { run: { shell: pwsh } }
@@ -36,6 +30,7 @@ jobs:
         run: |
           $h = $env:USERPROFILE
           foreach ($d in @(".codex", ".gemini", ".cursor", ".copilot", ".config\opencode", ".claude\skills\one-for-all.bak")) { New-Item -ItemType Directory -Force -Path "$h\$d" | Out-Null }
+          Set-Content "$h\.claude\settings.json" '{"env":{"MY_KEY":"keep-me"}}'
           $env:OFA_SRC = "$PWD"
           ./install.ps1
           foreach ($d in @(".claude\skills", ".agents\skills", ".cursor\skills", ".copilot\skills", ".config\opencode\skills")) {
@@ -49,3 +44,251 @@ jobs:
           if ($n -ne (Get-ChildItem "dist\codex-agents\*.toml").Count) { throw "codex agents: $n" }
           if (-not (Select-String -Path "$h\.claude\settings.json" -Pattern "speed.py" -Quiet)) { throw "hooks missing" }
           ./install.ps1
+          if ((Get-Content -Raw "$h\.claude\settings.json" | ConvertFrom-Json).env.MY_KEY -ne "keep-me") { throw "user env lost" }
+      - name: The same line works in Windows PowerShell 5.1
+        shell: powershell
+        env: { OFA_NO_RTK: "1" }
+        run: |
+          $env:OFA_SRC = "$PWD"
+          Get-Content -Raw ./install.ps1 | Invoke-Expression
+          foreach ($s in @("one-for-all", "ponytail", "caveman", "i-have-adhd")) {
+            if (-not (Test-Path "$env:USERPROFILE\.claude\skills\$s\SKILL.md")) { throw "missing $s" }
+          }
+      - name: Install, launcher and guard tests on Windows
+        run: python -m unittest gold/tests/test_install_safety.py gold/tests/test_companions.py gold/tests/test_home_isolation.py gold/tests/test_doctor.py -v
+
+  # The real download on a machine whose own Pythons are hidden.
+  # Intel Macs here and in plugin-no-python, Apple silicon in rtk and loads-once: both kinds are tested, from two pools.
+  no-python:
+    strategy: { fail-fast: false, matrix: { os: [ubuntu-latest, macos-15-intel] } }
+    runs-on: ${{ matrix.os }}
+    env: { OFA_NO_RTK: "1" }
+    steps:
+      - uses: actions/checkout@v4
+      - name: One-line installer works without Python
+        run: |
+          mkdir -p "$RUNNER_TEMP/stubs" "$RUNNER_TEMP/new home/.claude"
+          for p in python3 python py; do printf '#!/bin/sh\nexit 1\n' > "$RUNNER_TEMP/stubs/$p"; chmod +x "$RUNNER_TEMP/stubs/$p"; done
+          export PATH="$RUNNER_TEMP/stubs:$PATH" HOME="$RUNNER_TEMP/new home"
+          OFA_SRC="$PWD" bash quick-install.sh
+          for s in one-for-all ponytail caveman i-have-adhd; do test -f "$HOME/.claude/skills/$s/SKILL.md"; done
+          cd "$HOME/.claude/skills/one-for-all"
+          grep -q '"OFA_PYTHON": ".*/.ofa-python/' ../../settings.json
+          "$HOME/.ofa-python/bin/python3" scripts/route.py "build me a landing page" | grep -q LOAD
+          env -i HOME="$HOME" PATH=/nothing /bin/sh hooks/py.sh style_boot.py | grep -q 'ofa-python/bin/python3.* instead'
+          # From here `python3` works only through the line the session start gives every Bash command, as in a real session.
+          if python3 --version; then echo "python3 was not hidden"; exit 1; fi
+          CLAUDE_ENV_FILE="$RUNNER_TEMP/session-env" OFA_NO_COMPANIONS=1 sh hooks/py.sh style_boot.py > /dev/null
+          . "$RUNNER_TEMP/session-env"
+          python3 -c 'import sys; assert ".ofa-python" in sys.executable, sys.executable'
+          cd "$GITHUB_WORKSPACE"
+          python3 scripts/check_suite.py | tail -1
+          for s in $(grep -l -- --selftest scripts/*.py); do echo "== $s"; python3 "$s" --selftest | tail -1; done
+      - name: Every test passes on the private Python
+        if: runner.os == 'Linux'
+        run: |
+          export PATH="$RUNNER_TEMP/new home/.ofa-python/shim:$PATH"
+          python3 -m unittest discover -s gold/tests
+
+  no-python-windows:
+    runs-on: windows-latest
+    env: { OFA_NO_RTK: "1" }
+    strategy: { fail-fast: false, matrix: { shell: [powershell, pwsh] } }
+    defaults: { run: { shell: "${{ matrix.shell }}" } }
+    steps:
+      - uses: actions/checkout@v4
+      - name: One-line installer works without Python
+        run: |
+          $ErrorActionPreference = "Stop"
+          $names = "python.exe", "python3.exe", "py.exe"
+          $env:PATH = ($env:PATH -split ";" | Where-Object { $d = $_; $d -and -not ($names | Where-Object { Test-Path (Join-Path $d $_) }) }) -join ";"
+          if (Get-Command python, python3, py -CommandType Application -ErrorAction SilentlyContinue) { throw "a Python is still on PATH" }
+          $env:USERPROFILE = "$env:RUNNER_TEMP\new home"; $env:HOME = $env:USERPROFILE
+          New-Item -ItemType Directory -Force "$env:USERPROFILE\.claude" | Out-Null
+          $env:OFA_SRC = "$PWD"
+          Get-Content -Raw ./install.ps1 | Invoke-Expression
+          $c = "$env:USERPROFILE\.claude"; $py = "$env:USERPROFILE\.ofa-python\python.exe"
+          foreach ($s in "one-for-all", "ponytail", "caveman", "i-have-adhd") { if (-not (Test-Path "$c\skills\$s\SKILL.md")) { throw "missing $s" } }
+          $set = Get-Content -Raw "$c\settings.json" | ConvertFrom-Json
+          if ($set.env.OFA_PYTHON -ne $py) { throw "hooks use $($set.env.OFA_PYTHON)" }
+          if (-not ((& $py "$c\skills\one-for-all\scripts\route.py" "build me a landing page") -match "LOAD")) { throw "router failed" }
+          if (-not ((& $py "$c\skills\one-for-all\scripts\style_boot.py") -match "ofa-python/python.exe.* instead")) { throw "session start does not name the Python" }
+
+  # The real rtk program, wired into a Claude Code settings file that already holds the user's own settings.
+  rtk:
+    strategy: { fail-fast: false, matrix: { os: [ubuntu-latest, macos-latest, windows-latest] } }
+    runs-on: ${{ matrix.os }}
+    defaults: { run: { shell: bash } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: rtk installs, runs and leaves every other setting alone
+        # The hook edits global settings, so it is wired only with consent (OFA_RTK_HOOK=1, --rtk-hook or -RtkHook).
+        env: { OFA_RTK_HOOK: "1" }
+        run: |
+          export PATH="$HOME/.local/bin:$PATH"
+          mkdir -p ~/.claude
+          echo '{"env":{"MY_KEY":"keep-me"}}' > ~/.claude/settings.json
+          for round in 1 2; do
+            if [ "$RUNNER_OS" = Windows ]; then
+              OFA_SRC="$(cygpath -w "$PWD")" pwsh -NoProfile -File install.ps1
+            else
+              OFA_SRC="$PWD" bash quick-install.sh
+            fi
+          done
+          rtk --version
+          rtk git status
+          python - <<'PY'
+          import json, subprocess
+          from pathlib import Path
+          s = json.loads((Path.home() / ".claude/settings.json").read_text(encoding="utf-8"))
+          hooks = [(e, h) for e, groups in s["hooks"].items() for g in groups for h in g["hooks"]]
+          rtk = [(e, h) for e, h in hooks if "rtk" in json.dumps(h)]
+          ofa = [h for _, h in hooks if "py.sh" in json.dumps(h)]
+          print("rtk hooks:", rtk, "| one-for-all hooks:", len(ofa))
+          want = sum(len(g["hooks"]) for gs in json.loads(Path("hooks/hooks.json").read_text(encoding="utf-8"))["hooks"].values() for g in gs)
+          assert s["env"]["MY_KEY"] == "keep-me" and len(ofa) == want and len(rtk) == 1, s
+          call = {"session_id": "t", "hook_event_name": "PreToolUse", "tool_name": "Bash", "tool_input": {"command": "git status"}}
+          r = subprocess.run(rtk[0][1]["command"], shell=True, input=json.dumps(call), capture_output=True, text=True, encoding="utf-8")
+          print("rtk hook:", r.returncode, r.stdout, r.stderr)
+          assert r.returncode == 0 and "rtk git status" in r.stdout
+          PY
+
+  # Every install route in its own home, then the real Claude Code: each command, agent and hook must load exactly once.
+  # One job per system, because GitHub cancels macOS jobs that wait 15 minutes for a machine.
+  loads-once:
+    strategy: { fail-fast: false, matrix: { os: [ubuntu-24.04, macos-latest, windows-latest] } }
+    runs-on: ${{ matrix.os }}
+    defaults: { run: { shell: bash } }
+    env: { OFA_NO_COMPANIONS: "1", ANTHROPIC_API_KEY: not-a-real-key }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: npm install -g @anthropic-ai/claude-code
+      - name: Install by every route and count what a session loads
+        run: |
+          claude --version
+          tmp="$RUNNER_TEMP"; [ "$RUNNER_OS" != Windows ] || tmp="$(cygpath -u "$RUNNER_TEMP")"
+          cat > "$tmp/count.py" <<'PY'
+          import json, sys
+          from pathlib import Path
+          src = Path(sys.argv[1])
+          rows = [json.loads(line) for line in Path(sys.argv[2]).read_text(encoding="utf-8").splitlines() if line.startswith("{")]
+          init = next(r for r in rows if r.get("subtype") == "init")
+          bare = lambda names: [n.split(":")[-1] for n in names]
+          commands, agents = bare(init["slash_commands"]), bare(init["agents"])
+          want = [(p.stem, commands) for p in src.glob("commands/ofa-*.md")] + [(p.stem, agents) for p in src.glob("dist/claude-agents/*.md")]
+          wrong = {name: got.count(name) for name, got in want + [("one-for-all", commands)] if got.count(name) != 1}
+          styles = sum("Output style: combo" in json.dumps(r) for r in rows if r.get("subtype") == "hook_response")
+          print(len(want), "commands and agents checked, wrong:", wrong, "| session start shown", styles, "time(s)")
+          sys.exit(bool(wrong) or len(want) < 150 or styles != 1)
+          PY
+          # cloud: a Claude Code cloud session is Ubuntu 24.04, runs as root and sets CLAUDE_CODE_REMOTE.
+          run() {
+            if [ "$route" = cloud ]; then
+              sudo env "PATH=$PATH" "HOME=$home" CLAUDE_CODE_REMOTE=true OFA_NO_COMPANIONS=1 ANTHROPIC_API_KEY=not-a-real-key "$@"
+            elif [ "$RUNNER_OS" = Windows ]; then env "HOME=$home" "USERPROFILE=$(cygpath -w "$home")" "$@"
+            else env "HOME=$home" "$@"; fi
+          }
+          routes="one-line npx clone plugin"; [ "$RUNNER_OS" != Linux ] || routes="$routes cloud"
+          src="$PWD"
+          for route in $routes; do
+            echo "== $route"
+            home="$tmp/home-$route"; mkdir -p "$home/app" "$home/.claude/skills"; cd "$src"
+            case "$route" in
+              one-line|cloud) if [ "$RUNNER_OS" = Windows ]; then run env "OFA_SRC=$(cygpath -w "$src")" pwsh -NoProfile -File install.ps1; else run env "OFA_SRC=$src" bash quick-install.sh; fi ;;
+              npx) run node cli/one-for-all.mjs install ;;
+              clone) cp -R . "$home/.claude/skills/one-for-all" && run bash "$home/.claude/skills/one-for-all/install.sh" ;;
+              plugin) run claude plugin marketplace add ./ && run claude plugin install one-for-all@one-for-all ;;
+            esac > "$tmp/$route.log" 2>&1 || { tail -40 "$tmp/$route.log"; exit 1; }
+            cd "$home/app"
+            run claude -p "hi" --output-format stream-json --verbose < /dev/null > "$tmp/$route.jsonl" || true
+            python "$tmp/count.py" "$src" "$tmp/$route.jsonl"
+          done
+      - name: Installer tests on macOS
+        if: runner.os == 'macOS'
+        run: python3 -m unittest gold/tests/test_quick_install.py -v
+
+  # The other AI tools themselves, not only the folders they read: each one must find the full skill after an install.
+  other-ai-tools:
+    runs-on: ubuntu-latest
+    env: { OFA_NO_COMPANIONS: "1", NO_COLOR: "1" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "24" }
+      - run: npm install -g @openai/codex @google/gemini-cli @github/copilot opencode-ai @qwen-code/qwen-code
+      - name: Install, then ask every tool for its skills
+        run: |
+          mkdir -p ~/.codex ~/.gemini ~/.copilot ~/.config/opencode ~/.qwen "$RUNNER_TEMP/app"
+          OFA_SRC="$PWD" bash quick-install.sh
+          src="$PWD"; cd "$RUNNER_TEMP/app"; git init -q .
+          cat > "$RUNNER_TEMP/check.py" <<'PY'
+          import json, re, subprocess, sys, threading
+          from http.server import BaseHTTPRequestHandler, HTTPServer
+          seen = []
+          class Model(BaseHTTPRequestHandler):  # stands in for a model: keeps what the tool would send it
+              def do_POST(self):
+                  seen.append(self.rfile.read(int(self.headers.get("Content-Length") or 0)).decode("utf-8", "replace"))
+                  self.send_response(400); self.end_headers()
+              def log_message(self, *a): pass
+          server = HTTPServer(("127.0.0.1", 0), Model)
+          threading.Thread(target=server.serve_forever, daemon=True).start()
+          def ask(*cmd):
+              try:
+                  r = subprocess.run(cmd, stdin=subprocess.DEVNULL, capture_output=True, text=True, encoding="utf-8", timeout=120, shell=sys.platform == "win32")
+                  return r.stdout + r.stderr
+              except subprocess.TimeoutExpired as e:
+                  return (e.stdout or b"").decode("utf-8", "replace")
+          slash = lambda s: s.replace("\\\\", "/").replace("\\", "/")
+          full = "skills/one-for-all/SKILL.md"
+          found = {}
+          if "codex" not in sys.argv[1:]:
+              out = slash(ask("codex", "debug", "prompt-input", "hi"))
+              found["codex"] = len(re.findall(r"file: [^)]*/one-for-all/SKILL\.md\)", out)) == 1 and ".codex-plugin" not in out
+          found["gemini"] = full in slash(ask("gemini", "skills", "list"))
+          found["copilot"] = "one-for-all" in ask("copilot", "skill", "list")
+          out = slash(ask("opencode", "debug", "skill"))
+          found["opencode"] = full in out and ".codex-plugin" not in out
+          ask("qwen", "--auth-type", "openai", "--openai-api-key", "x", "--openai-base-url", f"http://127.0.0.1:{server.server_port}/v1", "--model", "x", "-p", "hi")
+          found["qwen"] = any("one-for-all" in s for s in seen)
+          print(found, "| requests kept:", len(seen))
+          sys.exit(not all(found.values()))
+          PY
+          python3 "$RUNNER_TEMP/check.py"
+          echo "== Codex plugin route"
+          export CODEX_HOME="$RUNNER_TEMP/codex-plugin" HOME="$RUNNER_TEMP/plugin-home"; mkdir -p "$CODEX_HOME" "$HOME"
+          codex plugin marketplace add "$src"
+          codex plugin add one-for-all@one-for-all
+          codex debug prompt-input hi | grep -o 'one-for-all[^,]\{0,120\}SKILL.md' | head -3 | grep .
+
+  # A real plugin install and a real session start. The key is a dummy: hooks run before the first model call.
+  plugin-no-python:
+    strategy: { fail-fast: false, matrix: { os: [ubuntu-latest, macos-15-intel, windows-latest] } }
+    runs-on: ${{ matrix.os }}
+    defaults: { run: { shell: bash } }
+    env: { OFA_NO_RTK: "1", ANTHROPIC_API_KEY: not-a-real-key }
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm install -g @anthropic-ai/claude-code
+      - name: The plugin fetches its own Python and then runs every hook
+        run: |
+          mkdir -p "$RUNNER_TEMP/stubs"
+          for p in python3 python py; do printf '#!/bin/sh\nexit 1\n' > "$RUNNER_TEMP/stubs/$p"; chmod +x "$RUNNER_TEMP/stubs/$p"; done
+          export PATH="$RUNNER_TEMP/stubs:$PATH"
+          claude --version
+          claude plugin marketplace add ./
+          claude plugin install one-for-all@one-for-all
+          mkdir -p "$RUNNER_TEMP/app" && cd "$RUNNER_TEMP/app"
+          trap 'grep -iE "hook|plugin" "$RUNNER_TEMP"/*.log | cut -c1-300 | tail -40' ERR
+          session() { claude -p "hi" --debug-file "$RUNNER_TEMP/$1.log" < /dev/null || true; }
+          session first
+          for i in $(seq 60); do [ -x ~/.ofa-python/bin/python3 ] || [ -x ~/.ofa-python/python.exe ] && break; sleep 2; done
+          ls ~/.ofa-python
+          session second
+          grep -iE 'hook' "$RUNNER_TEMP/second.log" | cut -c1-300 | head -40
+          grep -q 'Output style: combo' "$RUNNER_TEMP/second.log"
+          for i in $(seq 60); do [ -f ~/.claude/skills/i-have-adhd/SKILL.md ] && break; sleep 2; done
+          for s in ponytail caveman i-have-adhd; do test -f ~/.claude/skills/$s/SKILL.md; done

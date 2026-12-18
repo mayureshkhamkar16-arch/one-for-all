@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Manage what the installers put on this machine: record, list, repair, uninstall, agent profile, consult.
 
-  ofa_manage.py record                    write ~/.one-for-all/install-state.json (the installers call this)
+  ofa_manage.py record                    write ~/.one-for-all/install-state.json (the installers call this last)
   ofa_manage.py list                      every installed piece: present, missing or changed since install
   ofa_manage.py repair [--force] [--dry-run]
                                           restore missing pieces; --force also restores changed ones (old copy backed up)
@@ -78,27 +78,32 @@ def state_file():
 
 def load_state():
     try:
-        return json.loads(state_file().read_text())
+        return json.loads(state_file().read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return {}
 
 
 def core_agents():
-    return set(json.loads((SKILL / "agents/profiles.json").read_text())["core"])
+    return set(json.loads((SKILL / "agents/profiles.json").read_text(encoding="utf-8"))["core"])
 
 
 def record(args):
     # --created lists folders that did not exist before this install, so --purge can remove them when empty.
     created = args[args.index("--created") + 1].split() if "--created" in args else load_state().get("created", [])
+    # Claude Code also loads a skills folder with this manifest as a plugin: every command, agent and hook twice.
+    (claude_home() / "skills/one-for-all/.claude-plugin/plugin.json").unlink(missing_ok=True)
+    # The Codex plugin's short entry skill; OpenCode finds it in any of these folders and loads it instead of the skill.
+    for _, d in skill_folders():
+        shutil.rmtree(d / ".codex-plugin/skills", ignore_errors=True)
     items = [{"kind": k, "path": str(d)} for k, _, d in shipped() if d.is_file()]
     skills = [{"tool": t, "path": str(d), "files": sum(1 for p in d.rglob("*") if p.is_file())}
               for t, d in skill_folders()]
-    version = json.loads((SKILL / ".claude-plugin/plugin.json").read_text()).get("version", "?")
+    version = json.loads((SKILL / ".codex-plugin/plugin.json").read_text(encoding="utf-8")).get("version", "?")
     data = {"version": version, "skill": str(SKILL), "recorded_at": time.strftime("%Y-%m-%dT%H:%M:%S"),
             "profile": load_state().get("profile", "full"), "skills": skills, "items": items,
             "created": sorted(set(created) | set(load_state().get("created", [])))}
     state_file().parent.mkdir(parents=True, exist_ok=True)
-    state_file().write_text(json.dumps(data, indent=1))
+    state_file().write_text(json.dumps(data, indent=1), encoding="utf-8")
     print(f"recorded {len(items)} files and {len(skills)} skill folders in {state_file()}")
     return 0
 
@@ -106,7 +111,7 @@ def record(args):
 def hooks_installed():
     p = claude_home() / "settings.json"
     try:
-        hooks = json.loads(p.read_text()).get("hooks", {})
+        hooks = json.loads(p.read_text(encoding="utf-8")).get("hooks", {})
     except (OSError, ValueError):
         return False
     return any(isinstance(e, dict) and e.get("__ofa__") for v in hooks.values() for e in v)
@@ -216,6 +221,10 @@ def purge(dry):
     """Delete every OFA piece; only files OFA wrote and folders it created (when empty) go."""
     st = load_state()
     run = lambda *a: subprocess.run([sys.executable, *map(str, a)] + (["--dry-run"] if dry else []), check=False)
+    # Hooks first: the script that removes them can sit in a skill folder that is deleted below.
+    if run(SKILL / "scripts/install_hooks.py", "--uninstall").returncode:
+        print("purge: the hooks could not be removed (see above), so nothing was deleted", file=sys.stderr)
+        return 1
     run(SKILL / "scripts/companions.py", "uninstall")
     sys.path.insert(0, str(SKILL / "scripts"))
     import adapters
@@ -230,14 +239,14 @@ def purge(dry):
         if dest.is_file():
             n += 1
             None if dry else dest.unlink()
-    run(SKILL / "scripts/install_hooks.py", "--uninstall")
     for z in chat_zips():
         n += 1
         None if dry else z.unlink()
     for _, d in skill_folders():
         n += 1
         None if dry else shutil.rmtree(d, ignore_errors=True)
-    for d in (home() / ".ofa-backup", home() / ".one-for-all"):
+    # The private Python goes only when this install fetched it (recorded as created), never one the user had.
+    for d in [home() / ".ofa-backup", home() / ".one-for-all"] + ([home() / ".ofa-python"] if ".ofa-python" in st.get("created", []) else []):
         if d.is_dir() and not d.is_symlink():
             print(f"{'would delete' if dry else 'delete'} {d}")
             None if dry else shutil.rmtree(d, ignore_errors=True)
@@ -259,6 +268,11 @@ def uninstall(args):
     import adapters
     adapters.uninstall(None, dry, remove_skills=False)  # skill folders are moved to the backup below
     bdir, moved = backup_dir("uninstall"), 0
+    # Hooks first: the script that removes them can sit in a skill folder that is moved away below.
+    cmd = [sys.executable, str(SKILL / "scripts/install_hooks.py"), "--uninstall"] + (["--dry-run"] if dry else [])
+    if subprocess.run(cmd, check=False, stdout=subprocess.DEVNULL).returncode:
+        print("uninstall: the hooks could not be removed (see above), so nothing was moved", file=sys.stderr)
+        return 1
     # Gemini CLI copies are generated (TOML), so they are matched by the shipped command names, not by hash.
     gem = [home() / ".gemini/commands" / (f.stem + ".toml") for f in (SKILL / "commands").glob("ofa-*.md")]
     for dest in [d for _, _, d in shipped()] + gem:
@@ -269,12 +283,12 @@ def uninstall(args):
         for _, d in skill_folders():
             move(d, bdir, dry)
             moved += 1
-    cmd = [sys.executable, str(SKILL / "scripts/install_hooks.py"), "--uninstall"] + (["--dry-run"] if dry else [])
-    subprocess.run(cmd, check=False, stdout=subprocess.DEVNULL)
     if not dry and state_file().exists():
         state_file().unlink()
     print(f"uninstall: {moved} piece(s) {'would be moved' if dry else 'moved'} to {bdir}; hooks "
           f"{'would be removed' if dry else 'removed'}. Restore by moving them back.")
+    if (home() / ".ofa-python").is_dir():
+        print(f"The private Python (or `python3` launcher) that one-for-all added stays in {home() / '.ofa-python'}; delete that folder if you no longer need it.")
     return 0
 
 
@@ -304,7 +318,7 @@ def profile(args):
         st = load_state()
         st["profile"] = want
         state_file().parent.mkdir(parents=True, exist_ok=True)
-        state_file().write_text(json.dumps(st, indent=1))
+        state_file().write_text(json.dumps(st, indent=1), encoding="utf-8")
     print(f"profile {want}: {changed} agent file(s) {'would change' if dry else 'changed'}. "
           "Every agent still runs from the skill's agents/ folder when a task needs it.")
     return 0
@@ -333,7 +347,7 @@ def consult(args):
 
 def selftest():
     with tempfile.TemporaryDirectory() as h:
-        os.environ["HOME"] = h
+        os.environ["HOME"] = os.environ["USERPROFILE"] = h  # Windows reads USERPROFILE: without it this uninstalls the real hooks
         os.environ.pop("CLAUDE_CONFIG_DIR", None)
         for d in (".claude/commands", ".claude/agents", ".codex"):
             Path(h, d).mkdir(parents=True)
@@ -342,16 +356,16 @@ def selftest():
             shutil.copy2(src, dest)
         Path(h, ".claude/skills/one-for-all").mkdir(parents=True)
         shutil.copy2(SKILL / "SKILL.md", Path(h, ".claude/skills/one-for-all/SKILL.md"))
-        Path(h, ".claude/commands/my-own.md").write_text("mine\n")
+        Path(h, ".claude/commands/my-own.md").write_text("mine\n", encoding="utf-8")
         assert record([]) == 0 and list_([]) == 0
         cmd = Path(h, ".claude/commands/ofa-go.md")
         cmd.unlink()
-        Path(h, ".claude/agents/speed-engineer.md").write_text("edited\n")
+        Path(h, ".claude/agents/speed-engineer.md").write_text("edited\n", encoding="utf-8")
         assert list_([]) == 1
         repair([])
-        assert cmd.is_file() and Path(h, ".claude/agents/speed-engineer.md").read_text() == "edited\n"
+        assert cmd.is_file() and Path(h, ".claude/agents/speed-engineer.md").read_text(encoding="utf-8") == "edited\n"
         repair(["--force"])
-        assert Path(h, ".claude/agents/speed-engineer.md").read_text() != "edited\n"
+        assert Path(h, ".claude/agents/speed-engineer.md").read_text(encoding="utf-8") != "edited\n"
         profile(["core"])
         names = {p.stem for p in Path(h, ".claude/agents").glob("*.md")}
         assert names == core_agents(), names - core_agents()

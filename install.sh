@@ -12,7 +12,7 @@
 #   ./install.sh --project                 # install into ./.claude/ instead of ~/.claude/
 #   ./install.sh --minimal                 # minimal hook profile (guard + session resume)
 #   ./install.sh --no-hooks                # commands only, no hooks
-#   ./install.sh --no-companions           # skip ponytail, caveman, i-have-adhd
+#   ./install.sh --no-companions           # skip ponytail, caveman, i-have-adhd, rtk
 #   ./install.sh --dry-run                 # show every planned write, touch nothing
 #   ./install.sh --set-author NAME         # set author in plugin.json and marketplace.json
 #   ./install.sh --doctor                  # diagnose Python, paths, permissions
@@ -51,39 +51,35 @@ while [ $# -gt 0 ]; do
   shift
 done
 
-if ! command -v python3 >/dev/null 2>&1; then
-  die "python3 is required (3.8+). Use the LITE profile from INSTALL.md section 0 if you cannot install Python."
-fi
-
-PY_VER="$(python3 -c 'import sys; print(sys.version_info[0]*100+sys.version_info[1])' 2>/dev/null || echo 0)"
-if [ "$PY_VER" -lt 308 ]; then
-  die "python3 >= 3.8 required, found $(python3 --version 2>&1)"
-fi
+# Only a real install may download the private Python.
+FIND=""
+if [ -n "$DRY" ] || [ "$DOCTOR" -eq 1 ] || [ "$UNINSTALL" -eq 1 ]; then FIND="--find"; fi
+PY="$(sh "$HERE/scripts/get_python.sh" $FIND)" || die "Python 3.8 or newer was not found. Use the LITE profile from INSTALL.md section 0 if you cannot install it."
 
 if [ "$DOCTOR" -eq 1 ]; then
   echo "one-for-all doctor"
   echo "  skill dir:    $HERE"
-  echo "  python:       $(python3 --version 2>&1) at $(command -v python3)"
+  echo "  python:       $("$PY" --version 2>&1) at $(command -v "$PY")"
   echo "  shell:        ${SHELL:-unknown} ($(echo "$BASH_VERSION" 2>/dev/null || true))"
   echo "  user:         $(id -un 2>/dev/null || echo unknown) (uid $(id -u 2>/dev/null || echo ?))"
   CDIR="${CLAUDE_CONFIG_DIR:-$HOME/.claude}"
   echo "  claude dir:   $CDIR $( [ -d "$CDIR" ] && echo exists || echo missing )"
   echo "  settings:     $CDIR/settings.json $( [ -f "$CDIR/settings.json" ] && echo exists || echo missing )"
   echo "  commands:     $(ls "$CDIR/commands" 2>/dev/null | grep -c '^ofa-' || echo 0) ofa-* command(s) present"
-  echo "  text linter:  $(python3 -I "$HERE/scripts/lint_text.py" "$HERE" >/dev/null 2>&1 && echo clean || echo dirty)"
+  echo "  text linter:  $("$PY" -I "$HERE/scripts/lint_text.py" "$HERE" >/dev/null 2>&1 && echo clean || echo dirty)"
   exit 0
 fi
 
 if [ -n "$AUTHOR" ]; then
-  python3 "$HERE/scripts/set_identity.py" --author "$AUTHOR" $DRY
+  "$PY" "$HERE/scripts/set_identity.py" --author "$AUTHOR" $DRY
   if [ $# -eq 0 ] && [ "$UNINSTALL" -eq 0 ]; then
     exit 0
   fi
 fi
 
 if [ "$UNINSTALL" -eq 1 ]; then
-  python3 "$HERE/scripts/install_hooks.py" --uninstall $PROJECT $DRY
-  python3 "$HERE/scripts/install_commands.py" --uninstall $PROJECT $DRY
+  "$PY" "$HERE/scripts/install_hooks.py" --uninstall $PROJECT $DRY
+  "$PY" "$HERE/scripts/install_commands.py" --uninstall $PROJECT $DRY
   [ -z "$DRY" ] && echo "one-for-all: uninstalled" || echo "one-for-all: dry-run complete"
   exit 0
 fi
@@ -94,16 +90,18 @@ if [ -z "$PROJECT" ] && [ -z "$DRY" ]; then
   OFA_SRC="$HERE" OFA_PROFILE="$PROFILE" exec bash "$HERE/quick-install.sh"
 fi
 
-python3 "$HERE/scripts/install_commands.py" $PROJECT $DRY
+"$PY" "$HERE/scripts/install_commands.py" $PROJECT $DRY
 # Agents too, so a project install is as complete as a user install.
 if [ -n "$PROJECT" ]; then
+  # The project's own skill copy must not load as a plugin next to the commands, agents and hooks installed here.
+  [ -n "$DRY" ] || rm -rf .claude/skills/one-for-all/.claude-plugin/plugin.json .claude/skills/one-for-all/.codex-plugin/skills
   [ -n "$DRY" ] && echo "would copy $(ls "$HERE/dist/claude-agents" | wc -l | tr -d ' ') agents to ./.claude/agents" || { mkdir -p .claude/agents && cp "$HERE/dist/claude-agents/"*.md .claude/agents/; }
 fi
 if [ "$NO_HOOKS" -eq 0 ]; then
-  python3 "$HERE/scripts/install_hooks.py" --profile "$PROFILE" $PROJECT $DRY
+  "$PY" "$HERE/scripts/install_hooks.py" --profile "$PROFILE" $PROJECT $DRY
 fi
 if [ "${NO_COMPANIONS:-0}" -eq 0 ] && [ "${OFA_NO_COMPANIONS:-0}" != "1" ]; then
-  python3 "$HERE/scripts/companions.py" install $DRY || true
+  "$PY" "$HERE/scripts/companions.py" install $DRY || true
 fi
 
 if [ -n "$DRY" ]; then

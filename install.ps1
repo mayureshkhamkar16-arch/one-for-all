@@ -5,7 +5,7 @@
 # The download is the pinned release zip, checked against the release SHA256SUMS before it is unpacked.
 # Uses return, never exit, so a piped run (irm | iex) does not close your PowerShell window.
 # Env: OFA_SRC (local checkout, no download), OFA_VERSION=vX.Y.Z, OFA_NO_COMPANIONS=1, OFA_AGENTS=core,
-#      CLAUDE_CONFIG_DIR (Claude Code's own).
+#      OFA_NO_PYTHON=1 (no private Python in ~\.ofa-python when this PC has none), CLAUDE_CONFIG_DIR (Claude Code's own).
 
 [CmdletBinding()]
 param(
@@ -20,7 +20,11 @@ param(
   [string]$HookProfile = "standard"
 )
 
+# In a child scope: run through iex, this script must not change the preferences of the window it was pasted into.
+& {
 $ErrorActionPreference = "Stop"
+$ProgressPreference = "SilentlyContinue"   # Windows PowerShell downloads many times slower with the progress bar
+[Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
 $repo = "mayureshkhamkar16-arch/one-for-all"
 $version = if ($env:OFA_VERSION) { $env:OFA_VERSION } else { "v3.7.0" }
 if ($version -notmatch '^v\d+\.\d+\.\d+$') { throw "OFA_VERSION must look like v1.2.3" }
@@ -31,15 +35,41 @@ $skill = Join-Path (Join-Path $dest "skills") "one-for-all"
 if ($NoHooks) { $HookProfile = "off" }
 
 # Python 3.8+ runs the shared install engine (scripts/adapters.py); without it only Claude Code gets the skill.
-$py = $null
-foreach ($c in @("python", "python3", "py")) {
-  $cmd = Get-Command $c -ErrorAction SilentlyContinue
-  if ($cmd) {
-    # PowerShell 5.1 turns native stderr into an error under Stop; a broken interpreter is just skipped.
-    try { & $cmd.Source -c "import sys; sys.exit(sys.version_info < (3, 8))" 2>$null } catch { continue }
-    if ($LASTEXITCODE -eq 0) { $py = $cmd.Source; break }
+# Windows ships a python.exe that only opens the Store, so a candidate counts only when it runs.
+function Find-Python {
+  foreach ($name in @("python", "python3", "py", (Join-Path $h ".ofa-python\python.exe"))) {
+    foreach ($cmd in @(Get-Command $name -All -CommandType Application -ErrorAction SilentlyContinue)) {
+      # PowerShell 5.1 turns native stderr into an error under Stop; a broken interpreter is just skipped.
+      $v = try { & $cmd.Source -c "import sys;print(sys.version_info[0]*100+sys.version_info[1])" 2>$null } catch { "" }
+      if ("$v" -match '^\d+$' -and [int]"$v" -ge 308) { return $cmd.Source }
+    }
   }
 }
+# No Python on this PC: a private copy (pinned, checked by SHA-256, no admin rights, PATH untouched) runs everything.
+function Install-PrivatePython([string]$scripts) {
+  if ($env:OFA_NO_PYTHON -eq "1" -or $env:OFA_OFFLINE -eq "1" -or $env:OS -ne "Windows_NT") { return }
+  $arch = if ("$env:PROCESSOR_ARCHITECTURE $env:PROCESSOR_ARCHITEW6432" -match "ARM64") { "aarch64" } else { "x86_64" }
+  $target, $sha, $url = (Select-String -Path "$scripts\python_pins.txt" -Pattern "^$arch-pc-windows-msvc ").Line -split " "
+  $new = "$h\.ofa-python-new"
+  Write-Host "[python] None found; downloading a private copy to $h\.ofa-python (about 22 MB)..." -ForegroundColor Yellow
+  try {
+    if (Test-Path $new) { Remove-Item -Recurse -Force $new }
+    New-Item -ItemType Directory -Force -Path $new | Out-Null
+    foreach ($try in 1..3) {
+      try { Invoke-WebRequest -UseBasicParsing -Uri $url -OutFile "$new\python.tar.gz" -ErrorAction Stop; break }
+      catch { if ($try -eq 3) { throw }; Start-Sleep -Seconds 2 }
+    }
+    if ((Get-FileHash -Algorithm SHA256 "$new\python.tar.gz").Hash -ne $sha) { throw "checksum mismatch, nothing installed" }
+    Push-Location $new
+    try { & "$env:SystemRoot\System32\tar.exe" -xzf python.tar.gz } finally { Pop-Location }
+    & "$new\python\python.exe" -c "import ssl, json"
+    if ($LASTEXITCODE -ne 0) { throw "the downloaded Python does not run on this PC" }
+    if (Test-Path "$h\.ofa-python") { Remove-Item -Recurse -Force "$h\.ofa-python" -ErrorAction Stop }
+    Move-Item "$new\python" "$h\.ofa-python" -ErrorAction Stop
+  } catch { Write-Host "[python] could not add it: $_" -ForegroundColor Red }
+  finally { if (Test-Path $new) { Remove-Item -Recurse -Force $new } }
+}
+$py = Find-Python
 $toolArgs = @()
 if ($Tool.Count -gt 0) { $toolArgs = @("--tool", "claude-code") + ($Tool | ForEach-Object { @("--tool", $_) }) }
 
@@ -88,6 +118,8 @@ try {
   }
   if (-not $src -or -not (Test-Path (Join-Path $src "SKILL.md"))) { throw "download incomplete, SKILL.md missing" }
   $eng = Join-Path $src "scripts\adapters.py"
+  $pyNew = -not (Test-Path (Join-Path $h ".ofa-python"))
+  if (-not $py -and -not $List -and -not $DryRun) { Install-PrivatePython (Join-Path $src "scripts"); $py = Find-Python }
 
   if ($List) {
     if (-not $py) { throw "-List needs Python 3.8+" }
@@ -114,6 +146,15 @@ try {
     ".cursor/skills", ".config/opencode/skills", ".hermes/skills", ".local", ".local/bin", ".local/share")
   $newDirs = $candidates | Where-Object { -not (Test-Path (Join-Path $h $_)) }
 
+  # Backups made by older installers sit inside the skills folder and load as a duplicate skill.
+  $oldBak = Join-Path $dest "skills\one-for-all.bak"
+  if (Test-Path $oldBak) {
+    $bak = Join-Path $h ".ofa-backup\claude"
+    New-Item -ItemType Directory -Force -Path $bak | Out-Null
+    if (Test-Path (Join-Path $bak "one-for-all.bak")) { Remove-Item -Recurse -Force (Join-Path $bak "one-for-all.bak") }
+    Move-Item $oldBak $bak
+  }
+
   if (-not $py) {
     Write-Host "[OFA] Python 3.8+ not found: installing for Claude Code only"
     foreach ($d in @("skills", "commands", "agents")) { New-Item -ItemType Directory -Force -Path (Join-Path $dest $d) | Out-Null }
@@ -124,13 +165,19 @@ try {
       Move-Item $skill $bak
     }
     Copy-Item -Recurse -Force $src $skill
-    if (Test-Path (Join-Path $skill ".git")) { Remove-Item -Recurse -Force (Join-Path $skill ".git") }
+    # Claude Code loads a skills folder holding a plugin manifest as a plugin too, so everything would load twice.
+    foreach ($x in @(".git", ".claude-plugin\plugin.json", ".codex-plugin\skills")) {
+      if (Test-Path (Join-Path $skill $x)) { Remove-Item -Recurse -Force (Join-Path $skill $x) }
+    }
     Copy-Item -Force (Join-Path $src "commands\ofa-*.md") (Join-Path $dest "commands")
     Copy-Item -Force (Join-Path $src "dist\claude-agents\*.md") (Join-Path $dest "agents")
+    Write-Host "  Hooks, other AI tools, companions: NOT INSTALLED: no Python 3.8 or newer, and the private copy could not be added (see the [python] line above). Run this installer again, or first run: winget install -e --id Python.Python.3.13   and open a new window"
     Write-Host "[OFA] done. Restart Claude Code, then try /ofa-go build me a landing page"
     return
   }
 
+  # From here on a failing step is reported, never a PowerShell error that stops the install halfway.
+  $ErrorActionPreference = "Continue"
   & $py -I $eng install --src $src @toolArgs
   if ($LASTEXITCODE -ne 0) { throw "install engine failed (exit $LASTEXITCODE)" }
   if (-not (Test-Path (Join-Path $skill "SKILL.md"))) { throw "$skill\SKILL.md missing after copy" }
@@ -146,20 +193,23 @@ try {
   }
   $chatDir = Join-Path $h "Downloads"; if (-not (Test-Path $chatDir)) { $chatDir = $h }
   $chatMsg = "run python $skill\scripts\build_claude_ai.py, then upload the zip in your chat app's Skills settings"
-  & $py -I (Join-Path $skill "scripts\build_claude_ai.py") (Join-Path $chatDir "one-for-all.zip") | Out-Null
+  # From the checked source, not the installed copy: the chat app needs the plugin manifest a skills folder must not hold.
+  & $py -I (Join-Path $src "scripts\build_claude_ai.py") (Join-Path $chatDir "one-for-all.zip") | Out-Null
   if ($LASTEXITCODE -eq 0) { $chatMsg = "upload $(Join-Path $chatDir 'one-for-all.zip') once in Claude (Settings, Capabilities, Skills), ChatGPT or Gemini (Skills, Create, Upload)" }
   if ($env:OFA_AGENTS -eq "core") { & $py -I (Join-Path $skill "scripts\ofa_manage.py") profile core | Out-Null }
-  $created = (@($newDirs | Where-Object { Test-Path (Join-Path $h $_) }) + @(".one-for-all", ".ofa-backup")) -join " "
+  $mine = @(".one-for-all", ".ofa-backup") + @(if ($pyNew -and (Test-Path (Join-Path $h ".ofa-python"))) { ".ofa-python" })
+  $created = (@($newDirs | Where-Object { Test-Path (Join-Path $h $_) }) + $mine) -join " "
   & $py -I (Join-Path $skill "scripts\ofa_manage.py") record --created $created | Out-Null
 
   Write-Host ""
   Write-Host "  Installed one-for-all $version"
   Write-Host "  Hooks:     $hooksMsg"
   Write-Host "  Chat apps: $chatMsg"
-  Write-Host "  Check:     python $skill\scripts\doctor.py --install"
+  Write-Host "  Check:     $py $skill\scripts\doctor.py --install"
   Write-Host "  Remove:    & ([scriptblock]::Create((irm https://raw.githubusercontent.com/$repo/$version/install.ps1))) -Uninstall"
   Write-Host "  Next: restart your AI tool, then try /ofa-go build me a landing page"
   Write-Host ""
 } finally {
   if (Test-Path $tmp) { Remove-Item -Recurse -Force $tmp }
+}
 }

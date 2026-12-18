@@ -111,25 +111,25 @@ def mermaid(graph, cap=60):
 
 def load_prefs(d):
     p = d / "prefs.json"
-    return json.loads(p.read_text()) if p.is_file() else {}
+    return json.loads(p.read_text(encoding="utf-8")) if p.is_file() else {}
 
 
 def sync(root="."):
     d = brain_dir(root)
     g = code_graph(root)
-    (d / "graph.json").write_text(json.dumps(g, indent=1))
+    (d / "graph.json").write_text(json.dumps(g, indent=1), encoding="utf-8")
     hubs = sorted(g["nodes"], key=lambda n: -n["in"])[:10]
     (d / "code-map.md").write_text("# Code map\n\nMost-imported files first. Change these with extra care.\n\n"
                                    + "\n".join(f"- `{n['id']}` imported by {n['in']}" for n in hubs if n["in"])
-                                   + "\n\n```mermaid\n" + mermaid(g) + "\n```\n\nBack to [[index]].\n")
+                                   + "\n\n```mermaid\n" + mermaid(g) + "\n```\n\nBack to [[index]].\n", encoding="utf-8")
     prefs = load_prefs(d)
     profile = Path(root) / ".ofa" / "profile.json"
-    learned = json.loads(profile.read_text()) if profile.is_file() else {}
+    learned = json.loads(profile.read_text(encoding="utf-8")) if profile.is_file() else {}
     top = lambda k: ", ".join(f"{a} ({b})" for a, b in sorted((learned.get(k) or {}).items(), key=lambda x: -x[1])[:5]) or "none yet"
     (d / "user-model.md").write_text(
         "# User model\n\nHow this user works. Context, not policy: the current request always wins.\n\n## Stated preferences\n\n"
         + ("\n".join(f"- {k}: {v}" for k, v in sorted(prefs.items())) or "- none yet (record with `brain.py prefer KEY VALUE`)")
-        + f"\n\n## Learned from receipts\n\n- commands: {top('commands')}\n- agents: {top('agents')}\n- styles: {top('modes')}\n- stacks: {top('stacks')}\n\nBack to [[index]].\n")
+        + f"\n\n## Learned from receipts\n\n- commands: {top('commands')}\n- agents: {top('agents')}\n- styles: {top('modes')}\n- stacks: {top('stacks')}\n\nBack to [[index]].\n", encoding="utf-8")
     present = [(n, p) for n, p in STORES if (Path(root) / p).exists()]
     notes = sorted((d / "notes").glob("*.md"), key=lambda p: p.stat().st_mtime, reverse=True)
     rel_up = "../../"
@@ -138,7 +138,7 @@ def sync(root="."):
            "", "## Stores"]
     idx += [f"- {n}: [{p}]({rel_up}{p})" for n, p in present] or ["- none yet"]
     idx += ["", "## Recent notes"] + ([f"- [[notes/{p.stem}]]" for p in notes[:12]] or ["- none yet"])
-    (d / "index.md").write_text("\n".join(idx) + "\n")
+    (d / "index.md").write_text("\n".join(idx) + "\n", encoding="utf-8")
     return {"files": len(g["nodes"]), "edges": len(g["edges"]), "stores": [n for n, _ in present], "notes": len(notes)}
 
 
@@ -147,7 +147,7 @@ def note(root, title, body="", tags=(), links=()):
     p = d / "notes" / f"{slug(title)}.md"
     fm = f"---\ntitle: {title}\ndate: {dt.date.today().isoformat()}\ntags: [{', '.join(tags)}]\n---\n\n"
     rel = "".join(f"\n- [[notes/{slug(l)}|{l}]]" for l in links if l.strip())
-    p.write_text(fm + f"# {title}\n\n{body}\n" + (f"\n## Related\n{rel}\n" if rel else "") + "\nBack to [[index]].\n")
+    p.write_text(fm + f"# {title}\n\n{body}\n" + (f"\n## Related\n{rel}\n" if rel else "") + "\nBack to [[index]].\n", encoding="utf-8")
     return p
 
 
@@ -200,14 +200,14 @@ def main(argv):
         d = brain_dir(root)
         prefs = load_prefs(d)
         prefs[pos[0]] = " ".join(pos[1:])
-        (d / "prefs.json").write_text(json.dumps(prefs, indent=1))
+        (d / "prefs.json").write_text(json.dumps(prefs, indent=1), encoding="utf-8")
         sync(root)
         print(f"saved {pos[0]}")
     elif cmd == "index":
         p = brain_dir(root) / "index.md"
         if not p.is_file():
             sync(root)
-        print(p.read_text())
+        print(p.read_text(encoding="utf-8"))
     else:
         print(__doc__, file=sys.stderr)
         return 2
@@ -215,4 +215,5 @@ def main(argv):
 
 
 if __name__ == "__main__":
+    sys.stdout.reconfigure(encoding="utf-8")  # Windows pipes default to cp1252
     sys.exit(main(sys.argv[1:]))

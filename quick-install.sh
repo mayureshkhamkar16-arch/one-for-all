@@ -9,6 +9,7 @@
 # The download is the pinned release tarball, checked against the release SHA256SUMS before anything is unpacked.
 # Env: OFA_SRC=/path (use a local checkout, no download), OFA_VERSION=vX.Y.Z, OFA_NO_COMPANIONS=1,
 #      OFA_PROFILE=standard|minimal|off (hooks), OFA_AGENTS=core|full, CLAUDE_CONFIG_DIR (Claude Code's own).
+# No Python 3.8+ here? A private copy (pinned, SHA-256 checked) goes to ~/.ofa-python; OFA_NO_PYTHON=1 skips it.
 
 set -euo pipefail
 umask 022
@@ -34,13 +35,9 @@ done
 # Exact shape only: anything else could steer the download URL.
 printf '%s' "$VERSION" | grep -Eq '^v[0-9]{1,4}\.[0-9]{1,4}\.[0-9]{1,4}$' || { echo "error: OFA_VERSION must look like v1.2.3" >&2; exit 2; }
 
-PY=""
-for c in python3 python; do
-  if command -v "$c" >/dev/null 2>&1 && "$c" -c 'import sys; sys.exit(sys.version_info < (3, 8))' 2>/dev/null; then PY="$c"; break; fi
-done
-
 if [ "$MODE" = uninstall ]; then
   MANAGE="$DEST/skills/one-for-all/scripts/ofa_manage.py"
+  PY="$(sh "$DEST/skills/one-for-all/scripts/get_python.sh" --find 2>/dev/null)" || PY=""
   [ -n "$PY" ] || { echo "error: uninstall needs Python 3.8+" >&2; exit 1; }
   [ -f "$MANAGE" ] || { echo "one-for-all is not installed at $DEST/skills/one-for-all; nothing to remove"; exit 0; }
   if [ "$DRY" = 1 ]; then exec "$PY" -I "$MANAGE" uninstall --purge --dry-run; fi
@@ -82,6 +79,12 @@ else
 fi
 [ -f "$SRC/SKILL.md" ] || { echo "error: download incomplete, SKILL.md missing" >&2; exit 1; }
 
+# No Python 3.8+ on this machine: get_python.sh fetches a private one, so nothing in the skill is left out.
+# --list and --dry-run only look; neither downloads anything.
+PY_NEW=0; [ -e "$HOME/.ofa-python" ] || PY_NEW=1
+if [ "$MODE" = list ] || [ "$DRY" = 1 ]; then PY="$(sh "$SRC/scripts/get_python.sh" --find)" || PY=""
+else PY="$(sh "$SRC/scripts/get_python.sh")" || PY=""; fi
+
 if [ "$MODE" = list ]; then
   [ -n "$PY" ] || { echo "error: --list needs Python 3.8+" >&2; exit 1; }
   exec "$PY" -I "$SRC/scripts/adapters.py" list
@@ -121,6 +124,8 @@ if [ -z "$PY" ]; then
   cp -R "$SRC" "$DEST/skills/one-for-all" && rm -rf "$DEST/skills/one-for-all/.git"
   cp "$SRC/commands/"ofa-*.md "$DEST/commands/"
   cp "$SRC/dist/claude-agents/"*.md "$DEST/agents/"
+  rm -rf "$DEST/skills/one-for-all/.claude-plugin/plugin.json" "$DEST/skills/one-for-all/.codex-plugin/skills"
+  echo "  Hooks, other AI tools, companions: NOT INSTALLED: no Python 3.8 or newer, and the private copy could not be added (see the [python] line above). Run this installer again, or install Python 3 from python.org first"
   echo "[OFA] done. Restart Claude Code, then try /ofa-go build me a landing page"
   exit 0
 fi
@@ -132,6 +137,7 @@ SKILL="$DEST/skills/one-for-all"
 
 PROFILE="${OFA_PROFILE:-standard}"
 HOOKS="off (OFA_PROFILE=off)"
+[ "$PROFILE" = off ] || HOOKS="NOT INSTALLED (see the error above); retry: $PY $SKILL/scripts/install_hooks.py"
 if [ "$PROFILE" != off ]; then "$PY" -I "$SKILL/scripts/install_hooks.py" --profile "$PROFILE" >/dev/null && HOOKS="$PROFILE profile"; fi
 if [ "${OFA_NO_COMPANIONS:-0}" != 1 ]; then
   # Optional: a failed download is reported, never fatal; rtk falls back to token_saver.
@@ -139,13 +145,20 @@ if [ "${OFA_NO_COMPANIONS:-0}" != 1 ]; then
 fi
 CHAT_DIR="$HOME/Downloads"; [ -d "$CHAT_DIR" ] || CHAT_DIR="$HOME"
 CHAT="run $PY $SKILL/scripts/build_claude_ai.py, then upload the zip in your chat app's Skills settings"
-if "$PY" -I "$SKILL/scripts/build_claude_ai.py" "$CHAT_DIR/one-for-all.zip" >/dev/null; then
+# From the checked source, not the installed copy: the chat app needs the plugin manifest a skills folder must not hold.
+if "$PY" -I "$SRC/scripts/build_claude_ai.py" "$CHAT_DIR/one-for-all.zip" >/dev/null; then
   CHAT="upload $CHAT_DIR/one-for-all.zip once in Claude (Settings, Capabilities, Skills), ChatGPT or Gemini (Skills, Create, Upload); covers every chat on that account"
 fi
 [ "${OFA_AGENTS:-full}" = core ] && "$PY" -I "$SKILL/scripts/ofa_manage.py" profile core >/dev/null
 CREATED=""
 for d in $NEW_DIRS; do [ -e "$HOME/$d" ] && CREATED="$CREATED $d"; done
+[ "$PY_NEW" = 1 ] && [ -d "$HOME/.ofa-python" ] && CREATED="$CREATED .ofa-python"
 "$PY" -I "$SKILL/scripts/ofa_manage.py" record --created "$CREATED .one-for-all .ofa-backup" >/dev/null
+
+# Claude Code also loads a skills folder with this manifest as a plugin: every command, agent and hook twice.
+# ofa_manage.py record removes it too; this line covers a machine without Python.
+rm -f "$DEST/skills/one-for-all/.claude-plugin/plugin.json"
+rm -rf "$DEST/skills/one-for-all/.codex-plugin/skills"
 
 echo ""
 echo "  Installed one-for-all ${VERSION} ($(find "$SKILL" -type f | wc -l | tr -d ' ') files, checked)"

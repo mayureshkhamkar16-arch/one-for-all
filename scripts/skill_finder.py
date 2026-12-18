@@ -212,10 +212,10 @@ def selftest():
     assert clean("a\x1b[31mb\n c" + "x" * 300).startswith("a [31mb c")
     assert len(clean("y" * 300)) == 160
     with tempfile.TemporaryDirectory() as d:
-        os.environ["HOME"] = d
+        os.environ["HOME"] = os.environ["USERPROFILE"] = d
         s = Path(d, ".claude/skills/pdf-tools")
         s.mkdir(parents=True)
-        s.joinpath("SKILL.md").write_text("---\nname: pdf-tools\ndescription: Merge, split and fill PDF forms\n---\n")
+        s.joinpath("SKILL.md").write_text("---\nname: pdf-tools\ndescription: Merge, split and fill PDF forms\n---\n", encoding="utf-8")
         res = find("fill a pdf form and merge pdf files", online=False)
         assert res["installed"] and res["installed"][0]["name"] == "pdf-tools", res["installed"]
         assert "anthropic" not in res
@@ -246,4 +246,5 @@ def main(argv):
 
 
 if __name__ == "__main__":
+    sys.stdout.reconfigure(encoding="utf-8")  # Windows pipes default to cp1252
     sys.exit(main(sys.argv[1:]))

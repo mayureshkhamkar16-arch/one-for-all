@@ -4,6 +4,7 @@ Every playbook and every rule file gets its own contract test, so a broken file 
 """
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -12,14 +13,15 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 SCRIPTS = ROOT / "scripts"
-sys.path.insert(0, str(SCRIPTS))
+sys.path[:0] = [str(SCRIPTS), str(Path(__file__).resolve().parent)]
 import library  # noqa: E402
+from fake_home import fake_env  # noqa: E402
 
 TEMP_HOME = tempfile.mkdtemp()
 
 
 def run(script, *args, cwd=None, stdin=None):
-    env = dict(os.environ, OFA_PREFS_HOME=TEMP_HOME, OFA_OFFLINE="1", HOME=TEMP_HOME)
+    env = fake_env(TEMP_HOME, OFA_PREFS_HOME=TEMP_HOME, OFA_OFFLINE="1")
     return subprocess.run([sys.executable, "-I", str(SCRIPTS / script), *args], cwd=cwd or TEMP_HOME, env=env,
                           input=stdin, capture_output=True, text=True, timeout=120)
 
@@ -101,6 +103,14 @@ class PickerTests(unittest.TestCase):
             self.assertEqual(self.hook("yes", d), "")
             self.assertEqual(self.hook("/ofa-build a store", d), "")
 
+    def test_install_line_and_app_messages_are_not_tasks(self):
+        with tempfile.TemporaryDirectory() as d:
+            task = "speed up my slow postgres query on the orders table"
+            for prompt in ("install this skill https://github.com/mayureshkhamkar16-arch/one-for-all and test the hooks",
+                           f"<task-notification>\n<summary>{task}</summary>\n</task-notification>",
+                           f"[SYSTEM NOTIFICATION - NOT USER INPUT]\n{task}"):
+                self.assertEqual(self.hook(prompt, d), "", prompt)
+
     def test_suggest_off_is_silent(self):
         with tempfile.TemporaryDirectory() as d:
             run("prefs.py", "set", "suggest", "off", cwd=d)
@@ -132,6 +142,17 @@ class HooksWiringTests(unittest.TestCase):
         for hid in ids + ["prefs", "suggest"]:
             self.assertIn(f"*,{hid},*", text, hid)
 
+    def test_every_hook_command_points_at_a_real_script(self):
+        # A missing script exits 2, which Claude Code reads as "block", so one bad quote stops every tool call.
+        for name in ("hooks/hooks.json", ".codex-plugin/hooks.json"):
+            for groups in json.loads((ROOT / name).read_text())["hooks"].values():
+                for cmd in (h["command"] for g in groups for h in g["hooks"]):
+                    scripts = re.findall(r'sh "\$\{CLAUDE_PLUGIN_ROOT:-\$OFA_SKILL_DIR\}/hooks/py\.sh" (\S+\.py)', cmd)
+                    self.assertTrue(scripts, cmd)
+                    self.assertEqual(len(scripts), cmd.count(".py"), cmd)
+                    for script in scripts:
+                        self.assertTrue((ROOT / "scripts" / script).is_file(), f"{name}: {script}")
+
     def test_codex_gets_only_supported_events(self):
         codex = json.loads((ROOT / ".codex-plugin/hooks.json").read_text())["hooks"]
         self.assertTrue(set(codex) <= {"SessionStart", "PreToolUse", "PostToolUse", "UserPromptSubmit", "Stop"})
@@ -147,6 +168,7 @@ class HooksWiringTests(unittest.TestCase):
         env.pop("OFA_DISABLED_HOOKS")
         r = subprocess.run(["sh", "-c", cmd], input=payload, env=env, capture_output=True, text=True, cwd=TEMP_HOME)
         self.assertEqual(r.returncode, 2)
+        self.assertIn("[OFA no-verify]", r.stderr)  # blocked by the hook itself, not by a script that failed to start
 
 
 class CompanionTests(unittest.TestCase):
@@ -156,7 +178,7 @@ class CompanionTests(unittest.TestCase):
         for name, digest in companions.RTK["assets"].values():
             self.assertRegex(digest, r"^[0-9a-f]{64}$")
             self.assertTrue(name.startswith("rtk-oss-"), name)  # Apache-2.0 edition only
-        env = dict(os.environ, OFA_NO_RTK="1", HOME=TEMP_HOME)
+        env = fake_env(TEMP_HOME, OFA_NO_RTK="1")
         code = "import sys; sys.path.insert(0, %r); import companions; print(companions.install_rtk(dry=True))" % str(SCRIPTS)
         r = subprocess.run([sys.executable, "-I", "-c", code], env=env, capture_output=True, text=True)
         self.assertEqual(r.returncode, 0, r.stderr)

@@ -4,27 +4,30 @@ command-output compressor (up to 90 percent fewer tokens from test runs, diffs, 
 
 OFA ships its own versions of these styles (references/24) and switches them on at session start
 (scripts/style_boot.py), so nothing breaks without the companions. Installing them adds the authors'
-full skills. Each one is pinned to a reviewed commit, so a later upstream change cannot slip in.
+full skills. Each one is pinned to a reviewed commit and checked by SHA-256, so a later upstream change cannot slip in.
 
   companions.py status
   companions.py install [--dry-run] [--dest DIR] [--rtk-hook]   default DIR: ~/.claude/skills
-  companions.py auto [--dest DIR]   SessionStart path: start a background install at most once a day
+  companions.py auto [--dest DIR]   SessionStart path: start a background install at most once an hour
   companions.py rtk-hook on|off [--dry-run]   consent switch for `rtk init -g` (edits ~/.claude/settings.json)
   companions.py rtk-line            the one SessionStart line: "rtk active" or "rtk missing (fallback: token_saver)"
   companions.py uninstall [--dry-run] [--dest DIR]   undo exactly what this script installed
 
-Plugin installs run no install script, so the SessionStart hook calls `auto`. OFA_NO_COMPANIONS=1 opts out.
+Plugin installs run no install script and a first install can be offline, so the SessionStart hook calls `auto` until
+every companion is there. OFA_NO_COMPANIONS=1 opts out. A skill already installed as a plugin is not added twice.
 rtk: the pinned release archive for this OS and CPU is downloaded, checked against its published SHA-256 and
-unpacked to ~/.local/bin (OFA_BIN_DIR overrides). Nothing else from upstream runs. The hook that rewrites shell
+unpacked to ~/.local/bin (on Windows the WindowsApps folder when only that one is on PATH; OFA_BIN_DIR overrides). Nothing else from upstream runs. The hook that rewrites shell
 commands (`rtk init -g`) changes the global Claude Code settings, so it runs only with consent: --rtk-hook,
 OFA_RTK_HOOK=1 or `rtk-hook on`; settings.json and CLAUDE.md are backed up to ~/.one-for-all/backup first.
 Undo: `rtk-hook off` (runs `rtk init -g --uninstall`). OFA_NO_RTK=1 opts out of rtk entirely. When rtk is
 missing, unsupported or blocked, OFA uses scripts/token_saver.py squeeze and every command still exits 0.
 What was installed is recorded in ~/.one-for-all/companions.json so uninstall removes only that.
 
-Network failures are reported and skipped, never fatal. OFA_OFFLINE=1 skips downloads. Stdlib plus git.
+Network failures are reported and skipped, never fatal. OFA_OFFLINE=1 skips downloads. Downloads are tried
+three times, then once with curl. Stdlib only.
 """
 import hashlib
+import http.client
 import io
 import json
 import os
@@ -41,11 +44,11 @@ from pathlib import Path
 
 sys.dont_write_bytecode = True
 
-# name -> (repo, pinned commit, skill folder inside the repo, license). Bump a pin only after reading the diff.
+# name -> (repo, pinned commit, SHA-256 of the skill's files, see digest(), license). Bump a pin only after reading the diff.
 COMPANIONS = {
-    "ponytail": ("DietrichGebert/ponytail", "f8fbfb1044dcd7e59ca6c14c81a8e1e6667bf0b7", "skills/ponytail", "MIT"),
-    "caveman": ("juliusbrussee/caveman", "c5fea1e0b4f1a619f1c92f0ca5faa78d746bff97", "skills/caveman", "MIT or Apache-2.0"),
-    "i-have-adhd": ("ayghri/i-have-adhd", "658a9d0ff51e087300d864d8fa3569426337f997", "skills/i-have-adhd", "MIT"),
+    "ponytail": ("DietrichGebert/ponytail", "5cc61361772831d090f2f4c37129580d3be692ff", "56d72677aca02689ac89bd48734e8c19b40ab86716d1257eaf5f1238b43cda6b", "MIT"),
+    "caveman": ("juliusbrussee/caveman", "c5fea1e0b4f1a619f1c92f0ca5faa78d746bff97", "b51af74aacdadbc3c2d6bb79f05db58dc521854b87f7ffabd48faf286a81ed31", "MIT or Apache-2.0"),
+    "i-have-adhd": ("ayghri/i-have-adhd", "658a9d0ff51e087300d864d8fa3569426337f997", "ed8a5a24b2cdcb2097e582aea04729f82bef426401428f0a0bf5364606ca793d", "MIT"),
 }
 
 
@@ -61,6 +64,27 @@ RTK = {"repo": "rtk-ai/rtk", "version": "v1.4.0", "license": "Apache-2.0 (oss ed
            ("windows", "x86_64"): ("rtk-oss-x86_64-pc-windows-msvc.zip", "21b784caca5ade58b7db59ef91cd57d6ba453fe16f4416d47351526b0f65ae37"),
        }}
 MAX_ARCHIVE = 64 * 1024 * 1024
+
+
+def download(url):
+    """Three tries, then curl: python.org builds on macOS can lack CA certificates, and some proxies only suit curl."""
+    error = None
+    for wait in (0, 2, 5):
+        time.sleep(wait)  # ofa-speed: ok retries of one download must run one after another
+        try:
+            with urllib.request.urlopen(url, timeout=60) as r:
+                return r.read()
+        except (OSError, http.client.HTTPException) as e:
+            error = e
+    if shutil.which("curl"):
+        r = subprocess.run(["curl", "-fsSL", url], stdin=subprocess.DEVNULL, capture_output=True, timeout=300)
+        if r.returncode == 0:
+            return r.stdout
+    raise OSError(f"download failed: {error}")
+
+
+def on_path(folder):
+    return os.path.normcase(str(folder)) in {os.path.normcase(p.rstrip("\\/")) for p in os.environ.get("PATH", "").split(os.pathsep)}
 
 
 def home():
@@ -94,7 +118,12 @@ def rtk_target(system=None, machine=None):
 
 
 def bin_dir():
-    return Path(os.environ.get("OFA_BIN_DIR") or home() / ".local" / "bin")
+    """~/.local/bin, or on Windows the WindowsApps folder when only that one is on PATH (it is by default)."""
+    if os.environ.get("OFA_BIN_DIR"):
+        return Path(os.environ["OFA_BIN_DIR"])
+    local = home() / ".local" / "bin"
+    apps = Path(os.environ.get("LOCALAPPDATA") or home() / "AppData" / "Local") / "Microsoft" / "WindowsApps"
+    return apps if os.name == "nt" and not on_path(local) and on_path(apps) else local
 
 
 def rtk_path():
@@ -155,10 +184,13 @@ def install_rtk(dry=False, fetch_url=None):
     if dry:
         return f"would download {url}, check SHA-256 {digest[:12]}..., write {exe} ({RTK['license']}); hook stays off without consent"
     try:
-        with (fetch_url or urllib.request.urlopen)(url, timeout=60) as r:
-            data = r.read(MAX_ARCHIVE + 1)
+        if fetch_url:
+            with fetch_url(url, timeout=60) as r:
+                data = r.read(MAX_ARCHIVE + 1)
+        else:
+            data = download(url)
     except (OSError, ValueError) as e:
-        return f"skipped (download failed: {e}); token_saver.py squeeze stays on"
+        return f"not installed yet ({e}); the next session tries again and token_saver.py squeeze stays on"
     if len(data) > MAX_ARCHIVE or hashlib.sha256(data).hexdigest() != digest:
         return "skipped (checksum mismatch, nothing was written); token_saver.py squeeze stays on"
     try:
@@ -197,6 +229,8 @@ def rtk_hook(on, dry=False):
     exe = rtk_path()
     if not exe or not rtk_ok():
         return "rtk is not installed or does not run; hook left off (token_saver.py squeeze stays on)"
+    if on and not shutil.which("rtk"):  # the hook calls `rtk` by name, so outside PATH it would fail on every command
+        return f"{Path(exe).parent} is not on PATH; add it to PATH, then run: python3 scripts/companions.py rtk-hook on"
     cmd = [exe, "init", "-g", "--agent", "claude", "--auto-patch"] if on else [exe, "init", "-g", "--uninstall"]
     if dry:
         return "would back up settings.json and CLAUDE.md, then run: " + " ".join(cmd[1:]) if on else "would run: rtk init -g --uninstall"
@@ -227,44 +261,66 @@ def dest_dir(argv):
 
 
 def installed(dest, name):
-    return (dest / name / "SKILL.md").is_file()
+    """As a skill folder, or as a Claude Code plugin of the same name (a second copy would load the skill twice)."""
+    if (dest / name / "SKILL.md").is_file():
+        return True
+    try:
+        plugins = json.loads((dest.parent / "plugins" / "installed_plugins.json").read_text(encoding="utf-8"))["plugins"]
+        return any(key.split("@")[0] == name for key in plugins)
+    except (OSError, ValueError, KeyError, TypeError):
+        return False
 
 
-def fetch(repo, sha, sub, target):
-    """Fetch exactly one pinned commit and copy its skill folder plus licenses to target."""
-    with tempfile.TemporaryDirectory() as tmp:
-        steps = [["git", "init", "-q", tmp],
-                 ["git", "-C", tmp, "fetch", "-q", "--depth", "1", f"https://github.com/{repo}", sha],
-                 ["git", "-C", tmp, "checkout", "-q", "FETCH_HEAD"]]
-        for cmd in steps:
-            r = subprocess.run(cmd, capture_output=True, text=True, timeout=120)
-            if r.returncode != 0:
-                return (r.stderr or r.stdout).strip().splitlines()[-1:] or ["git failed"]
-        src = Path(tmp, sub)
-        if not (src / "SKILL.md").is_file():
-            return [f"{sub}/SKILL.md not found at {sha[:12]}"]
-        shutil.copytree(src, target, ignore=shutil.ignore_patterns(".git"))
-        for lic in Path(tmp).glob("LICENSE*"):
-            shutil.copy2(lic, target / lic.name)
-    return []
+def digest(files):
+    """SHA-256 over the sorted paths and contents of a skill folder."""
+    h = hashlib.sha256()
+    for path in sorted(files):
+        h.update(f"{path}\0{len(files[path])}\0".encode())
+        h.update(files[path])
+    return h.hexdigest()
+
+
+def fetch(name, target):
+    """Download one pinned commit and write its skill folder plus the licenses to target. Returns an error or ''."""
+    repo, sha, want, _lic = COMPANIONS[name]
+    skill, licenses = {}, {}
+    with tarfile.open(fileobj=io.BytesIO(download(f"https://codeload.github.com/{repo}/tar.gz/{sha}"))) as tar:
+        for member in tar:
+            path = member.name.partition("/")[2]  # drop the <repo>-<commit> folder
+            if member.isfile() and path.startswith(f"skills/{name}/"):
+                skill[path[len(f"skills/{name}/"):]] = tar.extractfile(member).read()
+            elif member.isfile() and path.startswith("LICENSE") and "/" not in path:
+                licenses[path] = tar.extractfile(member).read()
+    if digest(skill) != want:
+        return "checksum mismatch, nothing was installed"
+    target.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=target.parent.parent) as tmp:  # moved into place whole, so no half-written skill
+        for path, body in {**licenses, **skill}.items():
+            out = Path(tmp, name, path)
+            out.parent.mkdir(parents=True, exist_ok=True)
+            out.write_bytes(body)
+        shutil.rmtree(target, ignore_errors=True)
+        shutil.move(str(Path(tmp, name)), str(target))
+    return ""
 
 
 def auto(dest):
     """Never blocks the session: the download runs detached and logs to ~/.claude/.ofa-companions.log."""
-    if os.environ.get("OFA_NO_COMPANIONS") == "1" or os.environ.get("OFA_OFFLINE") == "1" or not shutil.which("git"):
+    if os.environ.get("OFA_NO_COMPANIONS") == "1" or os.environ.get("OFA_OFFLINE") == "1":
         return 0
     missing = [n for n in COMPANIONS if not installed(dest, n)]
     want_rtk = os.environ.get("OFA_NO_RTK") != "1" and rtk_target()[0] is not None and not rtk_ok()
     marker = dest.parent / ".ofa-companions-tried"
-    if not (missing or want_rtk) or (marker.is_file() and time.time() - marker.stat().st_mtime < 86400):
+    if not (missing or want_rtk) or (marker.is_file() and time.time() - marker.stat().st_mtime < 3600):
         return 0
     dest.mkdir(parents=True, exist_ok=True)
     marker.touch()
-    with open(dest.parent / ".ofa-companions.log", "a") as log:
+    with open(dest.parent / ".ofa-companions.log", "a", encoding="utf-8") as log:
         subprocess.Popen([sys.executable, str(Path(__file__).resolve()), "install", "--dest", str(dest)],
-                         stdin=subprocess.DEVNULL, stdout=log, stderr=log, start_new_session=True)
+                         stdin=subprocess.DEVNULL, stdout=log, stderr=log, start_new_session=True,
+                         creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
     if missing:  # rtk has its own single SessionStart line (rtk-line)
-        print(f"[OFA] Installing companion skills in the background: {', '.join(missing)}. "
+        print(f"[OFA] Installing companions in the background: {', '.join(missing)}. "
               "They load next session; the OFA bundled styles are on now.")
     return 0
 
@@ -275,7 +331,7 @@ def main(argv):
         return 0
     cmd, dest = argv[0], dest_dir(argv)
     if cmd == "status":
-        for name, (repo, sha, _sub, lic) in COMPANIONS.items():
+        for name, (repo, sha, _digest, lic) in COMPANIONS.items():
             state = "installed" if installed(dest, name) else "missing (OFA bundled version in use)"
             print(f"{name:12} {state:38} github.com/{repo} @ {sha[:12]} ({lic})")
         print(f"{'rtk':12} {'installed' if rtk_ok() else 'missing (run: companions.py install)':38} github.com/{RTK['repo']} {RTK['version']} ({RTK['license']})")
@@ -304,27 +360,25 @@ def main(argv):
         elif rtk_ok() and not load_state().get("rtk_hook"):
             print("[OFA] rtk: hook not enabled (it edits ~/.claude/settings.json). Enable: python3 scripts/companions.py rtk-hook on")
     except (OSError, subprocess.SubprocessError) as e:  # never fatal: the skills below still install
-        print(f"[OFA] rtk: skipped ({e}); token_saver.py squeeze stays on")
+        print(f"[OFA] rtk: not installed yet ({e}); the next session tries again and token_saver.py squeeze stays on")
     missing = [n for n in COMPANIONS if not installed(dest, n)]
     if not missing:
         print("[OFA] companions: all installed")
         return 0
-    if os.environ.get("OFA_OFFLINE") == "1" or not shutil.which("git"):
-        print("[OFA] companions skipped (offline or no git); OFA bundled styles stay on. Later: python3 scripts/companions.py install")
+    if os.environ.get("OFA_OFFLINE") == "1":
+        print("[OFA] companions skipped (OFA_OFFLINE=1); OFA bundled styles stay on. Later: python3 scripts/companions.py install")
         return 0
     for name in missing:
-        repo, sha, sub, lic = COMPANIONS[name]
+        repo, sha, _digest, lic = COMPANIONS[name]
         if dry:
             print(f"[OFA][dry-run] would install {name} from github.com/{repo} @ {sha[:12]} ({lic}) -> {dest / name}")
             continue
-        dest.mkdir(parents=True, exist_ok=True)
         try:
-            err = fetch(repo, sha, sub, dest / name)
-        except (OSError, subprocess.SubprocessError) as e:
-            err = [str(e)]
-        if err:
-            shutil.rmtree(dest / name, ignore_errors=True)
-            print(f"[OFA] {name}: skipped ({err[0]}); OFA bundled version stays on. Retry: python3 scripts/companions.py install")
+            error = fetch(name, dest / name)
+        except (OSError, subprocess.SubprocessError, tarfile.TarError) as e:
+            error = str(e)
+        if error:
+            print(f"[OFA] {name}: not installed yet ({error}); the next session tries again and the OFA bundled version stays on")
         else:
             st = load_state()
             st.setdefault("skills", {})[name] = str(dest / name)

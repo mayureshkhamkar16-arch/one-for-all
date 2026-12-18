@@ -20,7 +20,7 @@ One sentence.
 
 ## Environment
 
-- one-for-all version (`cat .claude-plugin/plugin.json | grep version`):
+- one-for-all version (`cat .codex-plugin/plugin.json | grep version`):
 - AI runtime (Claude Code, Codex, Gemini, Cursor, etc.):
 - Model (if known):
 - OS and shell:

@@ -407,7 +407,7 @@ def ref_files(spec):
     out, last_dir = [], "references"
     for tok in re.findall(r"[\w./-]+\.md|\b\d{2}\b", spec):
         if tok.isdigit():
-            out += sorted(os.path.relpath(p, base) for p in glob.glob(os.path.join(base, "references", f"{tok}-*.md")))
+            out += sorted(os.path.relpath(p, base).replace(os.sep, "/") for p in glob.glob(os.path.join(base, "references", f"{tok}-*.md")))
         elif "/" in tok:
             out.append(tok)
             last_dir = os.path.dirname(tok)
@@ -627,4 +627,5 @@ def main(argv):
 
 
 if __name__ == "__main__":
+    sys.stdout.reconfigure(encoding="utf-8")  # Windows pipes default to cp1252
     sys.exit(main(sys.argv[1:]))

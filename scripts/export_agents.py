@@ -65,6 +65,8 @@ def codex_plugin_files(claude):
     manifest.update({"skills": "./.codex-plugin/skills", "hooks": "./.codex-plugin/hooks.json"})
     # Codex runs only these hook events; the other events stay Claude Code only
     hooks = json.loads((ROOT / "hooks" / "hooks.json").read_text(encoding="utf-8"))["hooks"]
+    for hook in (h for groups in hooks.values() for g in groups for h in g["hooks"]):
+        hook.pop("onFailure", None)  # Claude Code only
     codex_hooks = {"hooks": {e: v for e, v in hooks.items() if e in CODEX_EVENTS}}
     head = (ROOT / "SKILL.md").read_text(encoding="utf-8").split("\n---\n", 1)[0]
     entry = (head + "\n---\n\nThis is the Codex entry of the one-for-all plugin. The full skill is `SKILL.md` at the plugin root, three "
@@ -121,8 +123,8 @@ def main(argv):
                 plugin.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
                 wrote += 1
     # Codex reads .codex-plugin/plugin.json before .claude-plugin/ and refuses the skill path "./", so it gets its own
-    # manifest and a short entry skill. The entry sits in a hidden folder: Codex scans ~/.agents/skills recursively but
-    # skips hidden folders, so a plain copy of the skill never shows two one-for-all skills.
+    # manifest and a short entry skill. The entry sits in a hidden folder, which Codex skips when it scans ~/.agents/skills.
+    # OpenCode does not skip it, so the installers leave the entry out of every skills folder.
     if plugin.is_file():
         for path, text in codex_plugin_files(json.loads(plugin.read_text(encoding="utf-8"))):
             if check:

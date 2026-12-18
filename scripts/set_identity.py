@@ -56,7 +56,7 @@ def main() -> int:
         if not path.exists():
             print(f"[OFA] skip (missing): {path}")
             continue
-        data = json.loads(path.read_text())
+        data = json.loads(path.read_text(encoding="utf-8"))
         before = json.dumps(data, sort_keys=True)
         # Claude Code rejects a plugin manifest whose author is a plain string.
         for entry in [data] + data.get("plugins", []):
@@ -74,7 +74,7 @@ def main() -> int:
         if args.dry_run:
             print(f"[OFA][dry-run] would update: {path}  author={author}")
         else:
-            path.write_text(json.dumps(data, indent=2) + "\n")
+            path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
             print(f"[OFA] updated: {path}")
     return 0
 

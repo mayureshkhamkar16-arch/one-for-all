@@ -27,7 +27,75 @@ This project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Requests such as "aparezca en ChatGPT" did not reach `/ofa-geo`.
 
 ### Changed
+- rtk moves from v1.3.0 (installer script) to v1.4.0 (release archive checked by SHA-256 per platform). Its Claude Code hook is no longer wired by a plain install, because `rtk init -g` edits your global settings: pass `--rtk-hook` (PowerShell: `-RtkHook`), set `OFA_RTK_HOOK=1`, or run `companions.py rtk-hook on`. The hook is refused while `rtk` is not on PATH.
+- Every skills folder now gets the skill without `.codex-plugin/skills` and `.claude-plugin/plugin.json` (3.6.6 rule), applied once in `scripts/adapters.py`.
+- `ofa_manage.py uninstall --purge` removes the hooks first and stops if that fails, and deletes `~/.ofa-python` only when this install fetched it.
 - THIRD_PARTY_NOTICES: rtk listed as downloaded at install (URL, Apache-2.0, pinned version); obra/superpowers and adewale/audit-skill credited (MIT, ideas rewritten).
+
+## [3.6.6] - 2026-12-14
+
+### Fixed
+- OpenCode loaded the short entry file made for the Codex plugin instead of the full skill, because it also searches hidden folders. The installers and `ofa_manage.py repair` now leave that file out of every skills folder. The Codex plugin is unchanged.
+- The README's chat zip link answered 404 for the first minutes of every release. A release is now published together with its zip.
+
+### Added
+- CI installs the real Codex, Gemini CLI, GitHub Copilot CLI, OpenCode and Qwen Code, runs the one-line installer and fails unless each tool finds the full skill. It also installs the Codex plugin.
+
+## [3.6.5] - 2026-12-14
+
+### Fixed
+- Updating by pasting the link on Mac or Linux: one-for-all's own safety guard blocks a download piped into a shell, which was the line the README gave the AI. The README and `self_update.py upgrade` now download the installer first and then run it, which the guard allows. The guard itself is unchanged.
+- Pasting the link in a Claude Code cloud session: the README now tells the AI to use the skill right away in that session and how to keep it for every cloud session. The short `/ofa-*` commands and hooks need a new session, which a cloud machine does not keep.
+- Release notes showed 490/491 suite checks on a clean release, because the tests ran first and left cache folders behind. The suite check now runs first. A later push to main keeps the release evidence in the notes instead of removing it.
+
+### Changed
+- CI uses 4 macOS machines per run instead of 8, half of them Intel, and runs a check again by itself when GitHub had no machine for it. GitHub cancels checks that wait 15 minutes. The same install routes still run on Linux, macOS and Windows, now checking every command and agent by name, plus one that installs as root on Ubuntu 24.04 like a cloud session.
+
+## [3.6.4] - 2026-12-14
+
+Update from 3.6.3 or older: run the one-line installer again, then start a new session.
+
+### Fixed
+- Claude Code loaded one-for-all twice after a one-line, npm or clone install: 106 commands as both `/ofa-*` and `/one-for-all:ofa-*`, every agent twice, every hook twice. Newer Claude Code versions also load a skills folder that holds `.claude-plugin/plugin.json` as a plugin. Every installer, and `ofa_manage.py repair`, now leaves that file out of the Claude Code skills folder. Plugin installs are unchanged.
+- `--no-hooks` and `OFA_PROFILE=off` had no effect on those versions, because the plugin copy still ran every hook.
+- The installer says so, with the command to run, when one-for-all is also installed as a plugin.
+- `npx one-for-all-suite` works where Python is named `python` or `py`, or where `python3` only opens the Windows Store.
+- `ofa_manage.py uninstall` left every hook in `settings.json` and still said they were removed. It now takes the hooks out first, and moves nothing when that fails.
+- The skill picker no longer answers the pasted `install this skill <link>` line or Claude Code's own background notices.
+
+### Changed
+- CI installs by every route on Linux, macOS and Windows, starts the real Claude Code and fails unless each command, agent and hook loads exactly once.
+
+## [3.6.3] - 2026-12-14
+
+### Fixed
+- Agents on machines without `python3`: subagents never saw which Python to use, so the scripts in their steps failed. The session start now gives every Bash command, subagents' included, a working `python3`, and every subagent is told where Python is.
+- Hooks skip a `python3` that exists but does not run (a version manager with no version set, for example) instead of failing on it.
+- Six tests that failed only on Windows (short folder names, spaces in paths, open files).
+
+### Changed
+- ponytail is pinned to its newest version.
+- CI installs the real rtk and the real plugin, hides Python on Linux, macOS and Windows, and runs the whole suite on the private Python.
+
+## [3.6.2] - 2026-12-14
+
+Update from 3.6.1 or older: run the one-line installer again in a normal terminal. 3.6.1 could block every prompt and command.
+
+### Fixed
+- 26 of the 35 hook commands in `hooks/hooks.json` (22 in `.codex-plugin/hooks.json`) had the hook id inside the quoted script path, so `python3` could not find the file and exited 2, which Claude Code reads as a block on prompts and tool calls. The id is now a separate argument, and a test checks that every hook command points at a real script.
+- Installing, reinstalling or uninstalling the hooks deleted every variable in the `env` block of the user's `settings.json`. Only `OFA_SKILL_DIR` and `OFA_PYTHON` are touched now, and settings with a BOM or non-English text survive.
+- Hooks no longer depend on a command named `python3`. The installers pick a Python 3.8+ that really runs (Windows ships one that only opens the Store), and `hooks/py.sh` uses it. A missing Python or script exits 0, so a broken install cannot block a tool call.
+- Windows without Git Bash: the installer writes all 35 hooks as direct Python calls instead of `sh` commands, which PowerShell could not run.
+- `install.ps1` works in Windows PowerShell 5.1 when a program writes to stderr, downloads much faster there, and no longer changes `$ErrorActionPreference` in the window it was pasted into.
+- Safety guards: recursive deletes of the home folder, a drive root, `C:\Windows` or a user folder are blocked in every flag order (`rm -fr`, `rm -r -f`, `Remove-Item -Recurse`, `rd /s`); the command guards also check the PowerShell tool; `.env`, secret and test-file rules understand backslash paths.
+- Scripts read and write text as UTF-8 on Windows, `route.py` prints `/` paths there, and `doctor.py` no longer reports 43 missing scripts on a healthy Windows install.
+- Tests and self-tests no longer touch the developer's real home folder. On Windows the fake home set only `HOME`, so `ofa_manage.py --selftest` removed the real hooks and the installer tests rewrote the real `settings.json` and `~/.gemini/commands`; on every system a set `CLAUDE_CONFIG_DIR` sent the installer tests to the real config. Tests now share `gold/tests/fake_home.py`, and `test_home_isolation.py` fails when a test or self-test fakes only half of the home or writes outside it.
+
+### Added
+- No Python needed. When a machine has none, both installers (and the session-start hook of plugin installs) download a private CPython 3.13 into `~/.ofa-python`, pinned and checked by SHA-256, with no admin rights and no change to PATH, so hooks, scripts, companions and workflows all run. `OFA_NO_PYTHON=1` skips it. Where `python3` does not run, the session start tells the AI which Python to use.
+
+### Changed
+- Companions (ponytail, caveman, i-have-adhd, rtk) install without git: pinned downloads checked by SHA-256, three tries plus curl, and another try at the next session start (at most once an hour) until all are there. On Windows rtk is the pinned release zip instead of winget. A skill already installed as a plugin is not added twice. rtk is wired in only when its folder is on PATH.
 
 ## [3.6.1] - 2026-12-13
 

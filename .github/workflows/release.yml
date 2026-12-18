@@ -29,6 +29,16 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.event.release.tag_name || inputs.tag || github.sha }}
+      - name: Build
+        run: |
+          python3 scripts/build_claude_ai.py one-for-all-claude-ai.zip
+          # The one-line installers download these two archives and refuse them unless SHA256SUMS matches,
+          # so they are built here and published with the release itself.
+          tag="v$(python3 -c 'import json;print(json.load(open(".claude-plugin/plugin.json"))["version"])')"
+          git archive --format=tar.gz --prefix="one-for-all-$tag/" -o "one-for-all-$tag.tar.gz" HEAD
+          git archive --format=zip --prefix="one-for-all-$tag/" -o "one-for-all-$tag.zip" HEAD
+          sha256sum "one-for-all-$tag.tar.gz" "one-for-all-$tag.zip" one-for-all-claude-ai.zip > SHA256SUMS
+          cat SHA256SUMS
       - name: Pick the release
         id: pick
         env:
@@ -44,24 +54,15 @@ jobs:
           [ -s notes.md ] || echo "See CHANGELOG.md" > notes.md
           if gh release view "$tag" >/dev/null 2>&1; then
             # A CHANGELOG fix for the current version reaches its release notes too; the zip stays as released.
+            { echo ""; gh release view "$tag" --json body --jq .body | sed -n '/^### Release evidence/,$p'; } >> notes.md
             gh release edit "$tag" --notes-file notes.md
             echo "release $tag exists; notes synced from CHANGELOG"
             echo "tag=" >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          gh release create "$tag" --target "$GITHUB_SHA" --title "$tag" --notes-file notes.md --latest
+          # Published together with its zip: the README's latest-release link must never answer 404.
+          gh release create "$tag" one-for-all-claude-ai.zip "one-for-all-$tag.tar.gz" "one-for-all-$tag.zip" SHA256SUMS --target "$GITHUB_SHA" --title "$tag" --notes-file notes.md --latest
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
-      - name: Build
-        if: steps.pick.outputs.tag != ''
-        env:
-          TAG: ${{ steps.pick.outputs.tag }}
-        run: |
-          python3 scripts/build_claude_ai.py one-for-all-claude-ai.zip
-          # The one-line installers download these two archives and refuse them unless SHA256SUMS matches.
-          git archive --format=tar.gz --prefix="one-for-all-$TAG/" -o "one-for-all-$TAG.tar.gz" HEAD
-          git archive --format=zip --prefix="one-for-all-$TAG/" -o "one-for-all-$TAG.zip" HEAD
-          sha256sum "one-for-all-$TAG.tar.gz" "one-for-all-$TAG.zip" one-for-all-claude-ai.zip > SHA256SUMS
-          cat SHA256SUMS
       - name: Release evidence
         # Every release states what was proven on the exact commit it ships, so users need not trust a claim.
         if: steps.pick.outputs.tag != ''
@@ -70,17 +71,19 @@ jobs:
           TAG: ${{ steps.pick.outputs.tag }}
         run: |
           # A failed check is written into the notes as it is, not hidden by a failed step.
-          tests="$( (PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s gold/tests 2>&1 || true) | grep -E '^(Ran|OK|FAILED)' | tr '\n' ' ')"
           suite="$( (python3 scripts/check_suite.py 2>&1 || true) | tail -1)"
           scan="$( (python3 scripts/agent_scan.py --path . 2>&1 || true) | tail -1)"
+          # After the suite check: the tests leave __pycache__ folders, which it counts as a failure.
+          tests="$( (PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s gold/tests 2>&1 || true) | grep -E '^(Ran|OK|FAILED)' | tr '\n' ' ')"
           mkdir -p evidence && cd evidence && unzip -q ../one-for-all-claude-ai.zip
           files="$(find one-for-all -type f | wc -l | tr -d ' ')"
           unpack="$( (python3 -I one-for-all/unpack.py "$RUNNER_TEMP/ofa-unpacked" 2>&1 || true) | tail -1)"
           cd ..
-          gh release view "$TAG" --json body --jq .body > notes.md
+          # A manual run for an old tag replaces the evidence instead of adding a second copy.
+          gh release view "$TAG" --json body --jq .body | sed '/^### Release evidence/,$d' > notes.md
           {
             echo ""
-            echo "### Release evidence (commit ${GITHUB_SHA::7})"
+            echo "### Release evidence (commit $(git rev-parse --short=7 HEAD))"
             echo "- Tests: $tests"
             echo "- Suite checks: $suite"
             echo "- Agent setup scan: $scan"
@@ -88,11 +91,11 @@ jobs:
           } >> notes.md
           gh release edit "$TAG" --notes-file notes.md
       - name: Attach to release
-        if: steps.pick.outputs.tag != ''
+        if: steps.pick.outputs.tag != '' && github.event_name != 'push'
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ steps.pick.outputs.tag }}
-        run: gh release upload "$TAG" one-for-all-claude-ai.zip "one-for-all-$TAG.tar.gz" "one-for-all-$TAG.zip" SHA256SUMS --clobber
+        run: gh release upload "$TAG" one-for-all-claude-ai.zip one-for-all-v*.tar.gz one-for-all-v*.zip SHA256SUMS --clobber
 
   npm-publish:
     # `npx one-for-all-suite install` installs the same suite; publishing needs the NPM_TOKEN repository secret.

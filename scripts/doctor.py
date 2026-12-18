@@ -31,7 +31,7 @@ def doctor():
     ))
     findings.append(check(
         "plugin.json present",
-        (ROOT / ".claude-plugin" / "plugin.json").exists(),
+        (ROOT / ".codex-plugin" / "plugin.json").exists(),
     ))
     findings.append(check(
         "agents/ folder",
@@ -75,7 +75,8 @@ def doctor():
         route_py.exists() and route_py.stat().st_size > 1000,
     ))
 
-    plugin_file = ROOT / ".claude-plugin" / "plugin.json"
+    # The installers take .claude-plugin/plugin.json out of the Claude Code skills folder; this one is in every copy.
+    plugin_file = ROOT / ".codex-plugin" / "plugin.json"
     if plugin_file.exists():
         try:
             plugin = json.loads(plugin_file.read_text(encoding="utf-8"))
@@ -111,7 +112,7 @@ def doctor():
                 scripts_referenced.add(token.strip("`"))
             elif token.startswith("scripts/") and token.endswith(".py"):
                 scripts_referenced.add(token)
-    existing = {str(p.relative_to(ROOT)) for p in (ROOT / "scripts").rglob("*.py")}
+    existing = {p.relative_to(ROOT).as_posix() for p in (ROOT / "scripts").rglob("*.py")}
     missing_scripts = sorted(scripts_referenced - existing)
     findings.append(check(
         f"all referenced scripts exist ({len(scripts_referenced)} referenced)",

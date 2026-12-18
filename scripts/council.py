@@ -71,11 +71,11 @@ def _build(question: str) -> int:
     rd.mkdir(parents=True, exist_ok=True)
     (rd / "QUESTION.md").write_text(
         f"# Question (round {r})\n\n{question}\n\nAsked: {dt.datetime.now().isoformat(timespec='seconds')}\n"
-    )
+    , encoding="utf-8")
     for seat, cls, _p, _m in SEATS:
         slot = rd / f"{seat}.md"
         if not slot.exists():
-            slot.write_text(f"<!-- answer for {seat}; run `council auto` or paste manually -->\n")
+            slot.write_text(f"<!-- answer for {seat}; run `council auto` or paste manually -->\n", encoding="utf-8")
     print(f"[OFA] council round {r} at {rd}")
     print("Run: python3 scripts/council.py auto")
     print("Or paste answers manually, then: python3 scripts/council.py tally --mode weighted")
@@ -159,11 +159,11 @@ def _auto(timeout: int) -> int:
             t0 = time.time()
             answer = PROVIDERS[provider](body, chosen, timeout)
             t1 = time.time()
-            slot.write_text(f"<!-- model={chosen} dur={t1-t0:.1f}s -->\n{answer}\n")
+            slot.write_text(f"<!-- model={chosen} dur={t1-t0:.1f}s -->\n{answer}\n", encoding="utf-8")
             print(f"[OFA] {seat} ({chosen}): {t1-t0:.1f}s, {len(answer)} chars")
             filled += 1
         except (urllib.error.HTTPError, urllib.error.URLError, RuntimeError, KeyError, TimeoutError) as e:
-            slot.write_text(f"<!-- skipped: {type(e).__name__}: {e} -->\n")
+            slot.write_text(f"<!-- skipped: {type(e).__name__}: {e} -->\n", encoding="utf-8")
             print(f"[OFA] {seat}: skipped ({type(e).__name__})")
             skipped += 1
     print(f"[OFA] auto done: filled={filled} skipped={skipped}")
@@ -211,7 +211,7 @@ def _tally(mode: str) -> int:
         verdict = "majority" if votes > len(seats) / 2 else "plurality"
         (rd / "VERDICT.md").write_text(
             f"# Verdict ({verdict})\n\nTop first line: {top}\nVotes: {votes} / {len(seats)}\n\n"
-        )
+        , encoding="utf-8")
         print(f"[OFA] verdict: {verdict}  {votes}/{len(seats)}")
         return 0
     if mode == "weighted":
@@ -220,7 +220,7 @@ def _tally(mode: str) -> int:
         for _s, c, a in seats:
             by[_vote_key(a)] += weights.get(c, 1)
         top, w = by.most_common(1)[0]
-        (rd / "VERDICT.md").write_text(f"# Verdict (weighted)\n\nTop: {top}\nWeight: {w}\n\n")
+        (rd / "VERDICT.md").write_text(f"# Verdict (weighted)\n\nTop: {top}\nWeight: {w}\n\n", encoding="utf-8")
         print(f"[OFA] weighted verdict: {top}  weight={w}")
         return 0
     if mode == "compose":
@@ -234,7 +234,7 @@ def _tally(mode: str) -> int:
         out.append("\n## Full answers\n")
         for s, c, a in seats:
             out.append(f"### {s} ({c})\n\n{a}\n")
-        (rd / "VERDICT.md").write_text("\n".join(out))
+        (rd / "VERDICT.md").write_text("\n".join(out), encoding="utf-8")
         print(f"[OFA] composed verdict at {rd / 'VERDICT.md'}")
         return 0
     print(f"unknown mode: {mode}", file=sys.stderr)

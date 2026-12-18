@@ -134,6 +134,10 @@ Binary companion (downloaded at install, never bundled; checked against a pinned
 | rtk (token compressor, OSS edition) | https://github.com/rtk-ai/rtk (release assets `rtk-oss-*`) | Apache-2.0 | v1.4.0 (digests in `scripts/companions.py`, from the release `checksums.txt`) | downloaded at install; hook only with consent (`--rtk-hook`); `rtk-proxy` (BUSL-1.1) is never installed |
 
 
+## Private Python (downloaded only when the machine has none, not bundled)
+
+`scripts/get_python.sh` and `install.ps1` fetch CPython from github.com/astral-sh/python-build-standalone (PSF license; the licenses of its parts come with it) into `~/.ofa-python`.
+
 ## Ideas credited
 
 These projects shaped ideas that one-for-all rewrote in its own words. They are named here as credit.

@@ -1,0 +1,32 @@
+name: retry
+
+# GitHub fails a job that waits 15 minutes for a machine, which happens to macOS jobs at busy hours. No test ran, so run
+# those jobs again by itself. A job that got a machine and failed is a real failure and is never retried.
+on:
+  workflow_run:
+    workflows: [tests]
+    types: [completed]
+
+permissions:
+  actions: write
+  contents: read
+
+jobs:
+  no-machine:
+    if: github.event.workflow_run.conclusion == 'failure' && github.event.workflow_run.run_attempt < 6
+    runs-on: ubuntu-latest
+    steps:
+      - name: Run the jobs that never got a machine again
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN: ${{ github.event.workflow_run.id }}
+          BRANCH: ${{ github.event.workflow_run.head_branch }}
+          SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          # A rerun for an old commit would cancel the checks of the newer one.
+          if [ "$(gh api "repos/$REPO/commits/$BRANCH" --jq .sha || true)" != "$SHA" ]; then echo "not the newest commit of this branch"; exit 0; fi
+          real="$(gh api "repos/$REPO/actions/runs/$RUN/jobs?per_page=100" \
+            --jq '[.jobs[] | select(.conclusion != "success" and .conclusion != "skipped" and (.runner_name // "") != "") | .name] | join(", ")')"
+          if [ -n "$real" ]; then echo "real failure, not retried: $real"; exit 0; fi
+          gh run rerun "$RUN" --repo "$REPO" --failed
