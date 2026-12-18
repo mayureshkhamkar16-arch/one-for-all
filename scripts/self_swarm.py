@@ -184,7 +184,13 @@ def s_hostile(p, rng):
         bad = rng.choice(["v3.7.0;id", "v3.7.0/../../x", "latest", "v1", "$(id)", "v3.7.0 --proxy evil"])
         env = dict(os.environ, OFA_VERSION=bad)
         env.pop("OFA_SRC", None)
-        if shutil.which("bash"):
+        ps = shutil.which("pwsh") or shutil.which("powershell")
+        if os.name == "nt" and ps:
+            # On Windows `bash` is often the WSL launcher (exit 1 with no distro), so test the installer that ships there.
+            r = subprocess.run([ps, "-NoProfile", "-File", str(SKILL / "install.ps1"), "-List"], env=env,
+                               capture_output=True, text=True, timeout=60)
+            check(r.returncode != 0 and "OFA_VERSION" in r.stdout + r.stderr, f"{bad!r} accepted: {r.returncode} {r.stderr}")
+        elif os.name != "nt" and shutil.which("bash"):
             r = subprocess.run(["bash", str(SKILL / "quick-install.sh"), "--list"], env=env, capture_output=True,
                                text=True, timeout=30)
             check(r.returncode == 2 and "OFA_VERSION" in r.stderr, f"{bad!r} accepted: {r.returncode} {r.stderr}")
