@@ -5,7 +5,7 @@ description: "Idea to tested, deployable product, or just one task done well. Wo
 
 # one-for-all: master production skill
 
-One skill that replaces attaching ten. It holds an operating system for how the model thinks, a lifecycle checklist that misses nothing, a design and psychology engine, domain references, 85 specialist agents, release gates, a legal advisor with regional packs, voice and video input tools, and a learning loop. It is market-neutral: any country, any stack, any language.
+One skill that replaces attaching ten. It holds an operating system for how the model thinks, a lifecycle checklist that misses nothing, a design and psychology engine, domain references, 86 specialist agents, release gates, a legal advisor with regional packs, voice and video input tools, and a learning loop. It is market-neutral: any country, any stack, any language.
 
 If only this SKILL.md is installed (no references, scripts or agents folders), say so once, follow the rules here, and ask the user to install the full package for the extra depth.
 

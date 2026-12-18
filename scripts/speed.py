@@ -515,7 +515,7 @@ if a["mode"] == "run":
             out.write(json.dumps(rec, ensure_ascii=False) + "\n")
 else:
     raw = [l for l in open(a["inputs"], encoding="utf-8") if l.strip()]
-    times = []
+    times, errors = [], 0
     for _ in range(a["runs"]):
         fresh = [call(json.loads(l)) for l in raw]
         sink = io.StringIO()
@@ -523,9 +523,9 @@ else:
         with contextlib.redirect_stdout(sink):
             for args, kwargs in fresh:
                 try: fn(*args, **kwargs)
-                except Exception: pass
+                except Exception: errors += 1  # recorded inputs may raise; the timing still counts them
         times.append(time.perf_counter() - t0)
-    json.dump({"seconds": times}, open(a["out"], "w"))
+    json.dump({"seconds": times, "errors": errors}, open(a["out"], "w"))
 '''
 
 JS_DRIVER = r'''
@@ -588,17 +588,18 @@ const enc = (x, seen = new Set()) => {
     fs.writeFileSync(a.out, out.join("\n") + (out.length ? "\n" : ""));
   } else {
     const times = [];
+    let errors = 0;
     for (let k = 0; k < a.runs; k++) {
       const fresh = lines.map((l) => argsOf(JSON.parse(l)));
       process.stdout.write = () => true;
       const t0 = process.hrtime.bigint();
       for (const args of fresh) {
-        try { const r = fn(...args); if (r && typeof r.then === "function") await r.catch(() => {}); } catch (e) {}
+        try { const r = fn(...args); if (r && typeof r.then === "function") await r.catch(() => { errors++; }); } catch (e) { errors++; }
       }
       times.push(Number(process.hrtime.bigint() - t0) / 1e9);
       process.stdout.write = realWrite;
     }
-    fs.writeFileSync(a.out, JSON.stringify({ seconds: times }));
+    fs.writeFileSync(a.out, JSON.stringify({ seconds: times, errors }));
   }
 })().catch((e) => { process.stderr.write(String(e && e.stack || e) + "\n"); process.exit(3); });
 '''
