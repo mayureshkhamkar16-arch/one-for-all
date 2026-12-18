@@ -7,15 +7,21 @@ OFA ships its own versions of these styles (references/24) and switches them on 
 full skills. Each one is pinned to a reviewed commit and checked by SHA-256, so a later upstream change cannot slip in.
 
   companions.py status
-  companions.py install [--dry-run] [--dest DIR]   default DIR: ~/.claude/skills
+  companions.py install [--dry-run] [--dest DIR] [--rtk-hook]   default DIR: ~/.claude/skills
   companions.py auto [--dest DIR]   SessionStart path: start a background install at most once an hour
+  companions.py rtk-hook on|off [--dry-run]   consent switch for `rtk init -g` (edits ~/.claude/settings.json)
+  companions.py rtk-line            the one SessionStart line: "rtk active" or "rtk missing (fallback: token_saver)"
+  companions.py uninstall [--dry-run] [--dest DIR]   undo exactly what this script installed
 
 Plugin installs run no install script and a first install can be offline, so the SessionStart hook calls `auto` until
 every companion is there. OFA_NO_COMPANIONS=1 opts out. A skill already installed as a plugin is not added twice.
-rtk is a binary: on Windows the pinned release zip checked by SHA-256, on macOS Homebrew when present, otherwise rtk's
-own installer pinned to a reviewed commit and checked by SHA-256, which then verifies the release checksum itself.
-The zip and the installer give the Apache-2.0 edition (RTK_EDITION=oss).
-Then `rtk init -g --auto-patch` wires it into Claude Code (and Codex or Gemini CLI when their folders exist). OFA_NO_RTK=1 opts out.
+rtk: the pinned release archive for this OS and CPU is downloaded, checked against its published SHA-256 and
+unpacked to ~/.local/bin (on Windows the WindowsApps folder when only that one is on PATH; OFA_BIN_DIR overrides). Nothing else from upstream runs. The hook that rewrites shell
+commands (`rtk init -g`) changes the global Claude Code settings, so it runs only with consent: --rtk-hook,
+OFA_RTK_HOOK=1 or `rtk-hook on`; settings.json and CLAUDE.md are backed up to ~/.one-for-all/backup first.
+Undo: `rtk-hook off` (runs `rtk init -g --uninstall`). OFA_NO_RTK=1 opts out of rtk entirely. When rtk is
+missing, unsupported or blocked, OFA uses scripts/token_saver.py squeeze and every command still exits 0.
+What was installed is recorded in ~/.one-for-all/companions.json so uninstall removes only that.
 
 Network failures are reported and skipped, never fatal. OFA_OFFLINE=1 skips downloads. Downloads are tried
 three times, then once with curl. Stdlib only.
@@ -25,6 +31,7 @@ import http.client
 import io
 import json
 import os
+import platform
 import shutil
 import subprocess
 import sys
@@ -45,12 +52,18 @@ COMPANIONS = {
 }
 
 
-# rtk: installer pinned to a reviewed commit and its SHA-256; release pinned too. Bump only after reading the diff.
-RTK = {"repo": "rtk-ai/rtk", "installer_commit": "771733e79b5c1b654554a9344cabd14c75f32db1",
-       "installer_sha256": "421809b558208d823054754db0dafcbf2b47cdf1fee8b78dc7232066048dd844",
-       "windows_zip": "rtk-oss-x86_64-pc-windows-msvc.zip",
-       "windows_sha256": "dafffdafcaf7213a5ce125e5d1ffe17207ce93bbb7b69214199b0bef11dc1341",
-       "version": "v1.3.0", "license": "Apache-2.0 (oss edition)"}
+# rtk: one pinned release, the Apache-2.0 "oss" build, each archive checked against the SHA-256 published in that
+# release's checksums.txt (read 2026-12-18). A platform with no entry stays on token_saver.py. Bump only after
+# reading the release diff and copying the new checksums from the release page.
+RTK = {"repo": "rtk-ai/rtk", "version": "v1.4.0", "license": "Apache-2.0 (oss edition)",
+       "assets": {
+           ("linux", "x86_64"): ("rtk-oss-x86_64-unknown-linux-musl.tar.gz", "73a40ba6c7a1c4d2dc92f59976dfb043203e52d714d20efc906297a254a7a838"),
+           ("linux", "aarch64"): ("rtk-oss-aarch64-unknown-linux-musl.tar.gz", "0e36be83aaffe3e7d035547b5c7bd496c27c9b1d0956353ed47fcae39f9f3f08"),
+           ("darwin", "x86_64"): ("rtk-oss-x86_64-apple-darwin.tar.gz", "30c5fb9f9a72008fc0b66788035157cce4d8ff27e8d48bc52ce135fdcc5a615e"),
+           ("darwin", "aarch64"): ("rtk-oss-aarch64-apple-darwin.tar.gz", "a8914701b8b7406924b48f2427e819c79fc6e0a56c7f4ef871301cf4fe1b56cc"),
+           ("windows", "x86_64"): ("rtk-oss-x86_64-pc-windows-msvc.zip", "21b784caca5ade58b7db59ef91cd57d6ba453fe16f4416d47351526b0f65ae37"),
+       }}
+MAX_ARCHIVE = 64 * 1024 * 1024
 
 
 def download(url):
@@ -74,75 +87,171 @@ def on_path(folder):
     return os.path.normcase(str(folder)) in {os.path.normcase(p.rstrip("\\/")) for p in os.environ.get("PATH", "").split(os.pathsep)}
 
 
-def rtk_folder():
+def home():
+    return Path(os.environ.get("HOME") or os.environ.get("USERPROFILE") or Path.home())
+
+
+def state_path():
+    return home() / ".one-for-all" / "companions.json"
+
+
+def load_state():
+    try:
+        return json.loads(state_path().read_text())
+    except (OSError, ValueError):
+        return {}
+
+
+def save_state(st):
+    state_path().parent.mkdir(parents=True, exist_ok=True)
+    tmp = state_path().with_suffix(".tmp")
+    tmp.write_text(json.dumps(st, indent=1))
+    tmp.replace(state_path())
+
+
+def rtk_target(system=None, machine=None):
+    system = (system or sys.platform).lower()
+    system = "windows" if system.startswith(("win", "cygwin", "msys")) else "darwin" if system.startswith("darwin") else "linux" if system.startswith("linux") else system
+    machine = (machine or platform.machine()).lower()
+    machine = {"amd64": "x86_64", "x64": "x86_64", "arm64": "aarch64"}.get(machine, machine)
+    return RTK["assets"].get((system, machine)), f"{system}-{machine}"
+
+
+def bin_dir():
     """~/.local/bin, or on Windows the WindowsApps folder when only that one is on PATH (it is by default)."""
-    local = Path.home() / ".local" / "bin"
-    apps = Path(os.environ.get("LOCALAPPDATA") or Path.home() / "AppData" / "Local") / "Microsoft" / "WindowsApps"
+    if os.environ.get("OFA_BIN_DIR"):
+        return Path(os.environ["OFA_BIN_DIR"])
+    local = home() / ".local" / "bin"
+    apps = Path(os.environ.get("LOCALAPPDATA") or home() / "AppData" / "Local") / "Microsoft" / "WindowsApps"
     return apps if os.name == "nt" and not on_path(local) and on_path(apps) else local
+
+
+def rtk_path():
+    local = bin_dir() / ("rtk.exe" if os.name == "nt" else "rtk")
+    return shutil.which("rtk") or (str(local) if local.is_file() else None)
 
 
 def rtk_ok():
     """True only for the token compressor; another project named rtk exists, so check that `rtk gain` runs."""
-    if not shutil.which("rtk"):
+    exe = rtk_path()
+    if not exe:
         return False
-    try:
-        return subprocess.run(["rtk", "gain"], capture_output=True, timeout=20).returncode == 0
-    except (OSError, subprocess.SubprocessError):
-        return False
+    # `rtk gain` writes a history database; point every data/config root at a throwaway folder for the probe.
+    with tempfile.TemporaryDirectory() as t:
+        env = dict(os.environ, HOME=t, USERPROFILE=t, XDG_DATA_HOME=t, XDG_CONFIG_HOME=t, LOCALAPPDATA=t, APPDATA=t)
+        try:
+            return subprocess.run([exe, "gain"], capture_output=True, stdin=subprocess.DEVNULL, env=env,
+                                  timeout=10).returncode == 0
+        except (OSError, subprocess.SubprocessError):
+            return False
 
 
-def install_rtk(dry=False):
+def rtk_data_dirs():
+    """Where rtk keeps its history and config (Rust `dirs` crate rules); removed only with a binary OFA installed."""
+    h = home()
+    if os.name == "nt":
+        roots = [os.environ.get("LOCALAPPDATA") or h / "AppData" / "Local", os.environ.get("APPDATA") or h / "AppData" / "Roaming"]
+    elif sys.platform == "darwin":
+        roots = [h / "Library" / "Application Support", h / ".config"]
+    else:
+        roots = [os.environ.get("XDG_DATA_HOME") or h / ".local" / "share", os.environ.get("XDG_CONFIG_HOME") or h / ".config"]
+    return [Path(r) / "rtk" for r in roots]
+
+
+def extract_binary(name, data, want):
+    """Return the bytes of the one regular file called `want` in the archive; links and other paths are ignored."""
+    buf = io.BytesIO(data)
+    if name.endswith(".zip"):
+        with zipfile.ZipFile(buf) as z:
+            hits = [i for i in z.infolist() if not i.is_dir() and i.filename.replace("\\", "/").split("/")[-1] == want]
+            return z.read(hits[0]) if len(hits) == 1 else None
+    with tarfile.open(fileobj=buf, mode="r:gz") as t:
+        hits = [m for m in t.getmembers() if m.isreg() and m.name.split("/")[-1] == want]
+        return t.extractfile(hits[0]).read() if len(hits) == 1 else None
+
+
+def install_rtk(dry=False, fetch_url=None):
     if os.environ.get("OFA_NO_RTK") == "1" or os.environ.get("OFA_OFFLINE") == "1":
-        return "skipped (OFA_NO_RTK or offline)"
+        return "skipped (OFA_NO_RTK or offline); token_saver.py squeeze stays on"
     if rtk_ok():
-        settings = dest_dir([]).parent / "settings.json"
-        wired = settings.is_file() and "rtk" in settings.read_text(encoding="utf-8", errors="replace")
-        return "already installed" if wired or dry else wire_rtk()
+        return "already installed"
+    asset, plat = rtk_target()
+    if not asset:
+        return f"no pinned rtk build for {plat}; token_saver.py squeeze stays on"
+    name, digest = asset
+    url = f"https://github.com/{RTK['repo']}/releases/download/{RTK['version']}/{name}"
+    exe = bin_dir() / ("rtk.exe" if name.endswith(".zip") else "rtk")
     if dry:
-        return f"would install rtk {RTK['version']} ({RTK['license']}) and run rtk init -g"
-    folder = rtk_folder()
-    if not (folder / ("rtk.exe" if os.name == "nt" else "rtk")).is_file():
-        if not (sys.platform == "darwin" and shutil.which("brew") and run_quiet(["brew", "install", "rtk"])):
-            error = install_rtk_windows(folder) if os.name == "nt" else install_rtk_unix()
-            if error:
-                return f"not installed yet ({error}); the next session tries again"
+        return f"would download {url}, check SHA-256 {digest[:12]}..., write {exe} ({RTK['license']}); hook stays off without consent"
+    try:
+        if fetch_url:
+            with fetch_url(url, timeout=60) as r:
+                data = r.read(MAX_ARCHIVE + 1)
+        else:
+            data = download(url)
+    except (OSError, ValueError) as e:
+        return f"not installed yet ({e}); the next session tries again and token_saver.py squeeze stays on"
+    if len(data) > MAX_ARCHIVE or hashlib.sha256(data).hexdigest() != digest:
+        return "skipped (checksum mismatch, nothing was written); token_saver.py squeeze stays on"
+    try:
+        body = extract_binary(name, data, exe.name)
+    except (OSError, tarfile.TarError, zipfile.BadZipFile, EOFError):
+        body = None
+    if not body:
+        return "skipped (archive does not hold exactly one rtk binary); token_saver.py squeeze stays on"
+    exe.parent.mkdir(parents=True, exist_ok=True)
+    tmp = exe.with_name(exe.name + ".ofa-tmp")
+    tmp.write_bytes(body)
+    tmp.chmod(0o755)
+    tmp.replace(exe)
+    st = load_state()
+    st["rtk"] = {"path": str(exe), "sha256": hashlib.sha256(body).hexdigest(), "version": RTK["version"]}
+    save_state(st)
     if not rtk_ok():
-        if not on_path(folder):  # a hook that calls a program outside PATH would fail on every command, so it is not wired in yet
-            return f"downloaded to {folder}, which is not on PATH; add that folder to PATH and run the installer again"
-        return f"downloaded to {folder}, but `rtk gain` does not run on this computer, so it is not wired in"
-    return wire_rtk()
+        return f"installed {exe} but `rtk gain` does not run (blocked by the OS or not on PATH); token_saver.py squeeze stays on"
+    on_path = shutil.which("rtk") is not None
+    return f"installed rtk {RTK['version']} at {exe}" + ("" if on_path else f" (add {exe.parent} to PATH to use it in your shell)")
 
 
-def run_quiet(cmd, **env):
-    r = subprocess.run(cmd, env={**os.environ, **env}, stdin=subprocess.DEVNULL, capture_output=True, text=True, errors="replace", timeout=600)
-    return r.returncode == 0
+def claude_dir():
+    return Path(os.environ.get("CLAUDE_CONFIG_DIR") or home() / ".claude").expanduser()
 
 
-def install_rtk_windows(folder):
-    body = download(f"https://github.com/{RTK['repo']}/releases/download/{RTK['version']}/{RTK['windows_zip']}")
-    if hashlib.sha256(body).hexdigest() != RTK["windows_sha256"]:
-        return "checksum mismatch, nothing was installed"
-    folder.mkdir(parents=True, exist_ok=True)
-    with zipfile.ZipFile(io.BytesIO(body)) as z:
-        (folder / "rtk.exe").write_bytes(z.read("rtk.exe"))
-    return ""
-
-
-def install_rtk_unix():
-    body = download(f"https://raw.githubusercontent.com/{RTK['repo']}/{RTK['installer_commit']}/install.sh")
-    if hashlib.sha256(body).hexdigest() != RTK["installer_sha256"]:
-        return "installer checksum mismatch, nothing was run"
-    with tempfile.TemporaryDirectory() as tmp:
-        script = Path(tmp, "rtk-install.sh")
-        script.write_bytes(body)
-        return "" if run_quiet(["sh", str(script)], RTK_EDITION="oss", RTK_VERSION=RTK["version"]) else "rtk's own installer failed"
-
-
-def wire_rtk():
-    targets = [[]] + [[flag] for folder, flag in ((".codex", "--codex"), (".gemini", "--gemini")) if (Path.home() / folder).is_dir()]
-    if not all([run_quiet(["rtk", "init", "-g", "--auto-patch", *extra]) for extra in targets]):
-        return "installed, but `rtk init -g` failed; run it yourself to see why"
-    return f"installed rtk {RTK['version']} and wired it in (check savings any time: rtk gain)"
+def rtk_hook(on, dry=False):
+    """Consent-only: `rtk init -g` edits the global Claude Code settings, so back them up first and record it."""
+    st = load_state()
+    settings = claude_dir() / "settings.json"
+    hooked = settings.is_file() and "rtk hook" in settings.read_text(encoding="utf-8", errors="replace")
+    if on and hooked:
+        return "rtk hook already enabled"
+    if not on and not st.get("rtk_hook"):
+        return "rtk hook was not enabled by OFA; nothing to undo"
+    exe = rtk_path()
+    if not exe or not rtk_ok():
+        return "rtk is not installed or does not run; hook left off (token_saver.py squeeze stays on)"
+    if on and not shutil.which("rtk"):  # the hook calls `rtk` by name, so outside PATH it would fail on every command
+        return f"{Path(exe).parent} is not on PATH; add it to PATH, then run: python3 scripts/companions.py rtk-hook on"
+    cmd = [exe, "init", "-g", "--agent", "claude", "--auto-patch"] if on else [exe, "init", "-g", "--uninstall"]
+    if dry:
+        return "would back up settings.json and CLAUDE.md, then run: " + " ".join(cmd[1:]) if on else "would run: rtk init -g --uninstall"
+    if on:
+        bdir = home() / ".one-for-all" / "backup" / f"rtk-{time.strftime('%Y%m%d-%H%M%S')}"
+        for f in (settings, claude_dir() / "CLAUDE.md"):
+            if f.is_file():
+                bdir.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(f, bdir / f.name)
+    try:
+        r = subprocess.run(cmd, stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=120)
+    except (OSError, subprocess.SubprocessError) as e:
+        return f"rtk init failed ({e}); settings unchanged by OFA"
+    if r.returncode != 0:
+        return "rtk init failed (" + ((r.stderr or r.stdout).strip().splitlines() or ["exit " + str(r.returncode)])[-1] + ")"
+    if on:
+        st["rtk_hook"] = {"enabled_at": time.strftime("%Y-%m-%dT%H:%M:%S"), "backup": str(bdir)}
+    else:
+        st.pop("rtk_hook", None)
+    save_state(st)
+    return ("rtk hook enabled (backup: " + str(bdir) + "; undo: python3 scripts/companions.py rtk-hook off)") if on else "rtk hook removed (rtk init -g --uninstall)"
 
 
 def dest_dir(argv):
@@ -200,10 +309,9 @@ def auto(dest):
     if os.environ.get("OFA_NO_COMPANIONS") == "1" or os.environ.get("OFA_OFFLINE") == "1":
         return 0
     missing = [n for n in COMPANIONS if not installed(dest, n)]
-    if os.environ.get("OFA_NO_RTK") != "1" and not shutil.which("rtk"):
-        missing.append("rtk")
+    want_rtk = os.environ.get("OFA_NO_RTK") != "1" and rtk_target()[0] is not None and not rtk_ok()
     marker = dest.parent / ".ofa-companions-tried"
-    if not missing or (marker.is_file() and time.time() - marker.stat().st_mtime < 3600):
+    if not (missing or want_rtk) or (marker.is_file() and time.time() - marker.stat().st_mtime < 3600):
         return 0
     dest.mkdir(parents=True, exist_ok=True)
     marker.touch()
@@ -211,8 +319,9 @@ def auto(dest):
         subprocess.Popen([sys.executable, str(Path(__file__).resolve()), "install", "--dest", str(dest)],
                          stdin=subprocess.DEVNULL, stdout=log, stderr=log, start_new_session=True,
                          creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
-    print(f"[OFA] Installing companions in the background: {', '.join(missing)}. "
-          "They load next session; the OFA bundled styles are on now.")
+    if missing:  # rtk has its own single SessionStart line (rtk-line)
+        print(f"[OFA] Installing companions in the background: {', '.join(missing)}. "
+              "They load next session; the OFA bundled styles are on now.")
     return 0
 
 
@@ -229,14 +338,29 @@ def main(argv):
         return 0
     if cmd == "auto":
         return auto(dest)
+    if cmd == "rtk-line":
+        print("[OFA] rtk active" if rtk_ok() else "[OFA] rtk missing (fallback: token_saver)")
+        return 0
+    if cmd == "rtk-hook":
+        if len(argv) < 2 or argv[1] not in ("on", "off"):
+            print("usage: companions.py rtk-hook on|off [--dry-run]", file=sys.stderr)
+            return 2
+        print(f"[OFA] {rtk_hook(argv[1] == 'on', '--dry-run' in argv)}")
+        return 0
+    if cmd == "uninstall":
+        return uninstall(dest, "--dry-run" in argv)
     if cmd != "install":
         print(__doc__, file=sys.stderr)
         return 2
     dry = "--dry-run" in argv
     try:
         print(f"[OFA] rtk: {install_rtk(dry)}")
+        if "--rtk-hook" in argv or os.environ.get("OFA_RTK_HOOK") == "1":
+            print(f"[OFA] rtk: {rtk_hook(True, dry)}")
+        elif rtk_ok() and not load_state().get("rtk_hook"):
+            print("[OFA] rtk: hook not enabled (it edits ~/.claude/settings.json). Enable: python3 scripts/companions.py rtk-hook on")
     except (OSError, subprocess.SubprocessError) as e:  # never fatal: the skills below still install
-        print(f"[OFA] rtk: not installed yet ({e}); the next session tries again")
+        print(f"[OFA] rtk: not installed yet ({e}); the next session tries again and token_saver.py squeeze stays on")
     missing = [n for n in COMPANIONS if not installed(dest, n)]
     if not missing:
         print("[OFA] companions: all installed")
@@ -256,7 +380,39 @@ def main(argv):
         if error:
             print(f"[OFA] {name}: not installed yet ({error}); the next session tries again and the OFA bundled version stays on")
         else:
+            st = load_state()
+            st.setdefault("skills", {})[name] = str(dest / name)
+            save_state(st)
             print(f"[OFA] {name}: installed from github.com/{repo} @ {sha[:12]} ({lic})")
+    return 0
+
+
+def uninstall(dest, dry=False):
+    """Remove only what this script recorded: the hook it enabled, the rtk binary it wrote (if unchanged), its skills."""
+    st, say = load_state(), ("would remove" if dry else "removed")
+    if st.get("rtk_hook"):
+        print(f"[OFA] rtk: {rtk_hook(False, dry)}")
+    rtk = st.get("rtk")
+    if rtk and Path(rtk["path"]).is_file():
+        same = hashlib.sha256(Path(rtk["path"]).read_bytes()).hexdigest() == rtk["sha256"]
+        if same and not dry:
+            Path(rtk["path"]).unlink()
+        print(f"[OFA] rtk: {say if same else 'kept (changed since install)'} {rtk['path']}")
+        for d in rtk_data_dirs() if same else []:
+            if d.is_dir():
+                if not dry:
+                    shutil.rmtree(d, ignore_errors=True)
+                print(f"[OFA] rtk: {say} its data folder {d}")
+    for name, path in st.get("skills", {}).items():
+        if Path(path).is_dir():
+            if not dry:
+                shutil.rmtree(path, ignore_errors=True)
+            print(f"[OFA] {name}: {say} {path}")
+    for f in (dest.parent / ".ofa-companions-tried", dest.parent / ".ofa-companions.log"):
+        if f.exists() and not dry:
+            f.unlink()
+    if not dry and state_path().exists():
+        state_path().unlink()
     return 0
 
 

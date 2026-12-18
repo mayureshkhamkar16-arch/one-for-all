@@ -30,6 +30,17 @@ git worktree remove ../project-feature-a
 
 Failed experiments are deleted with their worktree; nothing else is touched.
 
+Before creating one: check whether you are already isolated (`git rev-parse --show-toplevel` differs from the main checkout, or the tool gives each agent its own workspace) and reuse it. A worktree folder inside the repo must be git-ignored (`git check-ignore -q <dir>`), or it gets committed. After creating it, install dependencies and run the test suite once, so later failures are known to be new.
+
+## Finish a branch
+
+Run when the work on a branch is complete (`/ofa-finish`).
+1. Verify: the full test suite and the branch audit (`/ofa-audit`, verdict Clean or Minor) on the branch. A failure stops here; report it.
+2. Find the base branch (`git merge-base` against the default branch) and list the commits that will land.
+3. Offer exactly these choices, recommended first: open a pull request (push, then PR), merge locally into the base and re-run the tests on the merged result, keep the branch as it is, or discard it.
+4. Discard deletes work: show the commits and files that would be lost and require the user to type the branch name. Never discard files that were never committed by this work.
+5. Clean up only what this work created: its worktree and, after a merge or discard, its local branch.
+
 ## Save point pattern
 
 Change, test. Pass: commit and continue. Fail: return to the last commit and investigate. Returning means discarding uncommitted work (`git reset --hard HEAD`): confirm with the user first unless the work is yours and disposable (`scripts/guard_destructive.py` exists for exactly this class of command).

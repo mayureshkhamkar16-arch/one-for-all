@@ -5,16 +5,18 @@
   ofa_manage.py list                      every installed piece: present, missing or changed since install
   ofa_manage.py repair [--force] [--dry-run]
                                           restore missing pieces; --force also restores changed ones (old copy backed up)
-  ofa_manage.py uninstall [--keep-skill] [--dry-run]
-                                          move every OFA piece to ~/.ofa-backup/uninstall-<time>/, remove the hooks
+  ofa_manage.py uninstall [--keep-skill] [--dry-run] [--purge]
+                                          move every OFA piece to ~/.ofa-backup/uninstall-<time>/, remove the hooks;
+                                          --purge deletes instead and leaves zero files behind (companions, rtk,
+                                          OFA's own backups and state, the chat zip, folders the installer created)
   ofa_manage.py profile core|full [--dry-run]
                                           core keeps the agents most tasks need (agents/profiles.json); full installs all
   ofa_manage.py consult "<task>"          which mode, specialists, commands and references fit a task
   ofa_manage.py --selftest
 
 Ownership is exact: a file counts as OFA's only when its name is one this skill ships (commands/ofa-*.md,
-dist/claude-agents, dist/codex-agents) or it is a one-for-all skill folder. Nothing is deleted: removed pieces
-are moved to a backup folder. HOME comes from the environment, so tests run against a fake home. Stdlib only.
+dist/claude-agents, dist/codex-agents) or it is a one-for-all skill folder. Without --purge nothing is deleted:
+removed pieces are moved to a backup folder. A user file OFA backed up before writing is put back either way. HOME comes from the environment, so tests run against a fake home. Stdlib only.
 """
 import hashlib
 import json
@@ -85,7 +87,9 @@ def core_agents():
     return set(json.loads((SKILL / "agents/profiles.json").read_text(encoding="utf-8"))["core"])
 
 
-def record(_args):
+def record(args):
+    # --created lists folders that did not exist before this install, so --purge can remove them when empty.
+    created = args[args.index("--created") + 1].split() if "--created" in args else load_state().get("created", [])
     # Claude Code also loads a skills folder with this manifest as a plugin: every command, agent and hook twice.
     (claude_home() / "skills/one-for-all/.claude-plugin/plugin.json").unlink(missing_ok=True)
     # The Codex plugin's short entry skill; OpenCode finds it in any of these folders and loads it instead of the skill.
@@ -96,7 +100,8 @@ def record(_args):
               for t, d in skill_folders()]
     version = json.loads((SKILL / ".codex-plugin/plugin.json").read_text(encoding="utf-8")).get("version", "?")
     data = {"version": version, "skill": str(SKILL), "recorded_at": time.strftime("%Y-%m-%dT%H:%M:%S"),
-            "profile": load_state().get("profile", "full"), "skills": skills, "items": items}
+            "profile": load_state().get("profile", "full"), "skills": skills, "items": items,
+            "created": sorted(set(created) | set(load_state().get("created", [])))}
     state_file().parent.mkdir(parents=True, exist_ok=True)
     state_file().write_text(json.dumps(data, indent=1), encoding="utf-8")
     print(f"recorded {len(items)} files and {len(skills)} skill folders in {state_file()}")
@@ -198,8 +203,70 @@ def repair(args):
     return 0
 
 
+def chat_zips():
+    out = []
+    for d in (home() / "Downloads", home()):
+        z = d / "one-for-all.zip"
+        try:
+            import zipfile
+            with zipfile.ZipFile(z) as f:
+                if "one-for-all/MANIFEST.txt" in f.namelist():
+                    out.append(z)
+        except (OSError, ValueError, Exception):  # absent or not our zip: leave it
+            pass
+    return out
+
+
+def purge(dry):
+    """Delete every OFA piece; only files OFA wrote and folders it created (when empty) go."""
+    st = load_state()
+    run = lambda *a: subprocess.run([sys.executable, *map(str, a)] + (["--dry-run"] if dry else []), check=False)
+    # Hooks first: the script that removes them can sit in a skill folder that is deleted below.
+    if run(SKILL / "scripts/install_hooks.py", "--uninstall").returncode:
+        print("purge: the hooks could not be removed (see above), so nothing was deleted", file=sys.stderr)
+        return 1
+    run(SKILL / "scripts/companions.py", "uninstall")
+    sys.path.insert(0, str(SKILL / "scripts"))
+    import adapters
+    adapters.uninstall(None, dry)
+    gem = [home() / ".gemini/commands" / (f.stem + ".toml") for f in (SKILL / "commands").glob("ofa-*.md")]
+    n = 0
+    for kind, src, dest in shipped():
+        if dest.is_file() and sha(dest) == sha(src):  # an edited copy is the user's now: keep it
+            n += 1
+            None if dry else dest.unlink()
+    for dest in gem:
+        if dest.is_file():
+            n += 1
+            None if dry else dest.unlink()
+    for z in chat_zips():
+        n += 1
+        None if dry else z.unlink()
+    for _, d in skill_folders():
+        n += 1
+        None if dry else shutil.rmtree(d, ignore_errors=True)
+    # The private Python goes only when this install fetched it (recorded as created), never one the user had.
+    for d in [home() / ".ofa-backup", home() / ".one-for-all"] + ([home() / ".ofa-python"] if ".ofa-python" in st.get("created", []) else []):
+        if d.is_dir() and not d.is_symlink():
+            print(f"{'would delete' if dry else 'delete'} {d}")
+            None if dry else shutil.rmtree(d, ignore_errors=True)
+    for rel in sorted(st.get("created", []), key=lambda r: -r.count("/")):
+        d = home() / rel
+        try:
+            None if dry else d.rmdir()  # only an empty folder goes
+        except OSError:
+            pass
+    print(f"purge: {n} piece(s) {'would be deleted' if dry else 'deleted'}; hooks removed; state and backups gone")
+    return 0
+
+
 def uninstall(args):
     dry, keep = "--dry-run" in args, "--keep-skill" in args
+    if "--purge" in args and not keep:
+        return purge(dry)
+    sys.path.insert(0, str(SKILL / "scripts"))
+    import adapters
+    adapters.uninstall(None, dry, remove_skills=False)  # skill folders are moved to the backup below
     bdir, moved = backup_dir("uninstall"), 0
     # Hooks first: the script that removes them can sit in a skill folder that is moved away below.
     cmd = [sys.executable, str(SKILL / "scripts/install_hooks.py"), "--uninstall"] + (["--dry-run"] if dry else [])

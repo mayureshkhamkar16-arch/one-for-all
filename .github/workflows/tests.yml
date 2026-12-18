@@ -124,6 +124,8 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
       - name: rtk installs, runs and leaves every other setting alone
+        # The hook edits global settings, so it is wired only with consent (OFA_RTK_HOOK=1, --rtk-hook or -RtkHook).
+        env: { OFA_RTK_HOOK: "1" }
         run: |
           export PATH="$HOME/.local/bin:$PATH"
           mkdir -p ~/.claude

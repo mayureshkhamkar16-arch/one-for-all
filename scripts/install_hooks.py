@@ -35,25 +35,66 @@ def _load(p: Path) -> dict:
     if not p.exists():
         return {}
     try:
-        return json.loads(p.read_text(encoding="utf-8-sig") or "{}")  # Notepad saves a BOM
-    except json.JSONDecodeError:
-        raise SystemExit(f"[OFA] settings file is not valid JSON: {p}")
+        data = json.loads(p.read_text(encoding="utf-8-sig") or "{}")  # Notepad saves a BOM
+    except (json.JSONDecodeError, UnicodeDecodeError):
+        raise SystemExit(f"[OFA] settings file is not valid JSON, left unchanged: {p}")
+    # A shape Claude Code would reject is the user's to fix; never rewrite it.
+    if not isinstance(data, dict) or not isinstance(data.get("hooks", {}), dict) or not isinstance(data.get("env", {}), dict) \
+            or any(not isinstance(v, list) for v in data.get("hooks", {}).values()):
+        raise SystemExit(f"[OFA] settings file has an unexpected shape (hooks must map events to lists), left unchanged: {p}")
+    return data
+
+
+def _ofa_home() -> Path:
+    return Path(os.environ.get("HOME") or os.environ.get("USERPROFILE") or Path.home()) / ".one-for-all"
+
+
+def _created_marker() -> Path:
+    # Lists settings files OFA created from nothing, so uninstall can remove them instead of leaving "{}".
+    return _ofa_home() / "settings-created.json"
+
+
+def _created() -> list:
+    try:
+        return json.loads(_created_marker().read_text())
+    except (OSError, ValueError):
+        return []
 
 
 def _save(p: Path, data: dict, dry_run: bool = False) -> None:
     if dry_run:
         print(f"[OFA][dry-run] would write: {p}")
         print(f"[OFA][dry-run] payload keys: {sorted(data.keys())}")
+        for event, entries in sorted(data.get("hooks", {}).items()):
+            for e in entries:
+                if isinstance(e, dict) and e.get(OFA_TAG):
+                    cmds = [h.get("command", "") for h in e.get("hooks", []) if isinstance(h, dict)]
+                    print(f"[OFA][dry-run] hook {event} matcher={e.get('matcher', '*')}: {'; '.join(cmds)}")
         return
     p.parent.mkdir(parents=True, exist_ok=True)
     if p.exists():
-        backup = p.with_suffix(p.suffix + f".bak-{int(time.time())}")
+        # Backups live in OFA's own folder so uninstall leaves nothing next to the user's settings.
+        bdir = _ofa_home() / "backup"
+        bdir.mkdir(parents=True, exist_ok=True)
+        backup = bdir / f"{p.name}.bak-{time.strftime('%Y%m%d-%H%M%S')}-{time.time_ns() % 10**6}"
         shutil.copy2(p, backup)
         print(f"[OFA] backup: {backup}")
+    elif data:
+        made = _created()
+        if str(p) not in made:
+            _created_marker().parent.mkdir(parents=True, exist_ok=True)
+            _created_marker().write_text(json.dumps(made + [str(p)]))
     tmp = p.with_suffix(p.suffix + ".tmp")
     tmp.write_text(json.dumps(data, indent=2, ensure_ascii=False), encoding="utf-8")
     tmp.replace(p)
     print(f"[OFA] wrote: {p}")
+
+
+def _same_json(path: Path, data: dict) -> bool:
+    try:
+        return json.loads(path.read_text(encoding="utf-8-sig") or "{}") == data
+    except (OSError, ValueError):
+        return False
 
 
 def _tag_ofa(hooks_block: dict) -> dict:
@@ -153,7 +194,26 @@ def _uninstall(project: bool, dry_run: bool = False) -> None:
     settings_path = _settings_path(project)
     settings = _load(settings_path)
     settings = _strip_ofa(settings)
-    _save(settings_path, settings, dry_run=dry_run)
+    made = _created()
+    if not settings and str(settings_path) in made and settings_path.exists():
+        # OFA created this file and nothing else is in it now: remove it rather than leave "{}" behind.
+        if dry_run:
+            print(f"[OFA][dry-run] would remove: {settings_path}")
+        else:
+            settings_path.unlink()
+            made.remove(str(settings_path))
+            _created_marker().write_text(json.dumps(made)) if made else _created_marker().unlink()
+    elif settings_path.exists():
+        # Put the user's own bytes back when an OFA backup holds exactly what is left after removing OFA.
+        same = [b for b in sorted((_ofa_home() / "backup").glob(settings_path.name + ".bak-*"))
+                if _same_json(b, settings)]
+        if same and not dry_run:
+            tmp = settings_path.with_suffix(settings_path.suffix + ".tmp")
+            shutil.copy2(same[0], tmp)
+            tmp.replace(settings_path)
+            print(f"[OFA] restored your settings from {same[0]}")
+        else:
+            _save(settings_path, settings, dry_run=dry_run)
     verb = "would uninstall" if dry_run else "uninstalled"
     print(f"[OFA] {verb} at {settings_path}")
 

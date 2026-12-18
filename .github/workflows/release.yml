@@ -30,7 +30,15 @@ jobs:
         with:
           ref: ${{ github.event.release.tag_name || inputs.tag || github.sha }}
       - name: Build
-        run: python3 scripts/build_claude_ai.py one-for-all-claude-ai.zip
+        run: |
+          python3 scripts/build_claude_ai.py one-for-all-claude-ai.zip
+          # The one-line installers download these two archives and refuse them unless SHA256SUMS matches,
+          # so they are built here and published with the release itself.
+          tag="v$(python3 -c 'import json;print(json.load(open(".claude-plugin/plugin.json"))["version"])')"
+          git archive --format=tar.gz --prefix="one-for-all-$tag/" -o "one-for-all-$tag.tar.gz" HEAD
+          git archive --format=zip --prefix="one-for-all-$tag/" -o "one-for-all-$tag.zip" HEAD
+          sha256sum "one-for-all-$tag.tar.gz" "one-for-all-$tag.zip" one-for-all-claude-ai.zip > SHA256SUMS
+          cat SHA256SUMS
       - name: Pick the release
         id: pick
         env:
@@ -53,7 +61,7 @@ jobs:
             exit 0
           fi
           # Published together with its zip: the README's latest-release link must never answer 404.
-          gh release create "$tag" one-for-all-claude-ai.zip --target "$GITHUB_SHA" --title "$tag" --notes-file notes.md --latest
+          gh release create "$tag" one-for-all-claude-ai.zip "one-for-all-$tag.tar.gz" "one-for-all-$tag.zip" SHA256SUMS --target "$GITHUB_SHA" --title "$tag" --notes-file notes.md --latest
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
       - name: Release evidence
         # Every release states what was proven on the exact commit it ships, so users need not trust a claim.
@@ -87,7 +95,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ steps.pick.outputs.tag }}
-        run: gh release upload "$TAG" one-for-all-claude-ai.zip --clobber
+        run: gh release upload "$TAG" one-for-all-claude-ai.zip one-for-all-v*.tar.gz one-for-all-v*.zip SHA256SUMS --clobber
 
   npm-publish:
     # `npx one-for-all-suite install` installs the same suite; publishing needs the NPM_TOKEN repository secret.

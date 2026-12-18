@@ -40,7 +40,7 @@ Draft the AG2 plan to the plan canvas (`.ofa/plan-canvas.md`) with:
 3. Architecture: a labelled list of the components and how they connect.
 4. Data model: tables or shapes, with primary keys and indexes.
 5. File map: one owner per file.
-6. Task list: each task names the proving command (`pytest tests/foo`, `curl ...`, `playwright test ...`).
+6. Task list: each task names the exact files it creates or edits (repo-relative paths), the decision ids it implements (from the grill decision log in `docs/decisions/`), and one verification command (`pytest tests/foo`, `curl ...`, `playwright test ...`) with the result that counts as pass. A task is small enough for one sub-agent to finish and be reviewed alone.
 7. Risks: three to seven, with mitigation.
 8. Rollout: percentage flag or phase plan.
 9. Rollback: the exact command sequence to revert.

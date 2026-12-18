@@ -44,7 +44,8 @@ class OfaManageTests(unittest.TestCase):
                                 "uninstall"], env=env, capture_output=True, text=True)
             self.assertEqual((r.returncode, r.stderr), (0, ""))
             self.assertFalse(Path(h, ".claude/skills/one-for-all").exists())
-            self.assertNotIn("OFA_", Path(h, ".claude/settings.json").read_text(encoding="utf-8"))
+            settings = Path(h, ".claude/settings.json")  # OFA created it, so it goes; otherwise only OFA's lines go
+            self.assertFalse(settings.exists() and "OFA_" in settings.read_text(encoding="utf-8"))
 
 
 if __name__ == "__main__":

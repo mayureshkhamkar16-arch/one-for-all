@@ -88,6 +88,15 @@ Loaded on demand. `scripts/route.py` names the rows a task needs; read only thos
 | project brain, Obsidian vault, code graph, remember preferences | references/58-project-brain.md, `project-brain`, `scripts/brain.py`, `/ofa-brain` |
 | AI slop in UI or code, duplicate code, reuse check, interaction floor, combined design skills | references/59-design-layer.md, `slop-guard`, `scripts/slop_scan.py`, `/ofa-slop` |
 | keyword research, competitor content gap, outrank | `seo-gap`, `scripts/seo_gap.py`, `/ofa-seo-gap` |
+| full search visibility: technical SEO, schema, international (hreflang), local for a {{place}}, G6a to G6d | references/68-search-visibility.md, `seo-playbook`, `/ofa-seo` |
+| answer engines, featured snippets, FAQ and HowTo reality, voice | references/68 section 3, `/ofa-aeo` |
+| cited by ChatGPT, Claude, Perplexity, Gemini; crawler policy per bot; llms.txt; AI visibility check | references/68 sections 4 and 6, `templates/ai-visibility-prompts.md`, `/ofa-geo` |
+| Google AI Overviews and AI Mode, snippet controls, Search Console limits | references/68 section 5, `/ofa-aio` |
+| branch audit before push (Clean, Minor, Blocking), project-wide deep dives | `audit`, `scripts/audit_branch.py`, references/67, `/ofa-audit`, `/ofa-audit deep` |
+| plan to finish: worktree, task-by-task review, finish branch (PR, merge, keep, discard) | references/67-dev-workflow-map.md, `git-workflow`, `spec-runner`, `/ofa-finish` |
+| grill modes (new idea, change, pre-launch, business), decision log for AG2 | `grill-me`, `templates/decision-log.md`, `/ofa-grill` |
+| rtk token compressor (pinned, consent for its hook, token_saver fallback) | `scripts/companions.py` (status, rtk-hook on or off), references/56 |
+| which AI coding tools OFA supports, tiers, per-tool install | references/69-tool-adapters.md, `scripts/adapters.py` |
 | keep OFA current, stale facts, package drift, new release | references/61-self-update.md, `self-update`, `scripts/self_update.py`, `/ofa-update` |
 | token economy, compress logs/JSON/traces, auto-wire caveman/ponytail/adhd/headroom | references/56-token-economy.md, `scripts/token_saver.py`, `/ofa-squeeze` |
 | pick the right model per subtask, save tokens | references/25-model-routing.md, `model-router`, `scripts/model_pick.py` |
@@ -148,6 +157,12 @@ Install with `python3 scripts/install_commands.py` (user-level) or add `--projec
 - `/ofa-issue [numbers|label]` - triage GitHub issues: verdict, evidence, failing test for bugs, draft reply; posts only on a yes
 - `/ofa-slop [path]` - deterministic slop and duplicate-code scan, fixed by slop-guard (reference 59)
 - `/ofa-seo-gap <yours> <competitors>` - keyword and competitor gap
+- `/ofa-seo [url|path]` - full search visibility pass, gates G6a to G6d (reference 68)
+- `/ofa-aeo [url|path]` - answer engines and snippets (gate G6c)
+- `/ofa-geo [url|path]` - generative engines: citations, entities, crawler policy, AI visibility baseline (gate G6d)
+- `/ofa-aio [url|path]` - Google AI Overviews and AI Mode (gate G6d)
+- `/ofa-audit [branch|deep]` - branch audit before push (Clean, Minor, Blocking) or project-wide deep dives
+- `/ofa-finish [branch]` - verify, then PR, merge, keep or discard, then clean up the worktree
 - `/ofa-update` - self-update check and verified patch loop (reference 61)
 - `/ofa-squeeze <file|detect|plan>` - compress tool output, detect installed token savers (reference 56)
 - `/ofa-grill <plan>` - relentless interview until every decision is settled (agent grill-me)

@@ -41,8 +41,10 @@ class SettingsTests(unittest.TestCase):
                 self.assertEqual((now["env"]["MY_KEY"], now["note"]), ("keep-me", name))
                 self.assertEqual(now["env"]["OFA_SKILL_DIR"], str(ROOT))
                 self.assertIn(mine["hooks"]["Stop"][0], now["hooks"]["Stop"])
+            original = Path(home, "original.json")
+            original.write_text(json.dumps(mine, ensure_ascii=False), encoding="utf-8-sig")
             self.run_hooks(home, "--uninstall")
-            self.assertEqual(json.loads(settings.read_text(encoding="utf-8")), mine)
+            self.assertEqual(settings.read_bytes(), original.read_bytes())  # the user's own bytes, BOM included
 
 
     def test_marketplace_plugin_next_to_the_installer_is_named(self):
