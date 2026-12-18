@@ -6,6 +6,10 @@ This project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Fixed
+- Specialist count: SKILL.md, the plugin and package descriptions and the site meta tags said 85; the roster has 86.
+- `scripts/speed.py` timing harness no longer swallows errors silently: it counts them and writes `errors` next to `seconds`, so `slop_scan.py scripts` reports 0 errors as the README states.
+
 ## [3.7.0] - 2026-12-18
 
 ### Added
