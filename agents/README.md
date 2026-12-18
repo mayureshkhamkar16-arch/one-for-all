@@ -85,7 +85,8 @@ Dispatch prompt = **COMMON (below) + `agents/<id>.md` + context packet** (refere
 | deep-modules.md | Shared vocabulary and method for designing deep modules |
 | doubt-reviewer.md | Fresh-context adversarial reviewer for one non-trivial decision |
 | git-workflow.md | Git discipline for agent-speed changes |
-| grill-me.md | Relentless interview that stress-tests a plan, design or idea |
+| grill-me.md | Relentless interview that stress-tests a plan, design or idea; modes, repo evidence, exit gate, decision log |
+| audit.md | Branch audit before push (Clean, Minor, Blocking via scripts/audit_branch.py) and project-wide deep dives |
 | slice-builder.md | Delivers multi-file changes in thin vertical slices |
 | source-verifier.md | Grounds framework-specific code in official documentation for the exact versions in use |
 | spec-runner.md | Implements a spec and its tickets on one integration branch |

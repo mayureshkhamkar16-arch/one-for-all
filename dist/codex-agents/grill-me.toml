@@ -72,6 +72,35 @@ The rounds above are for a deliberate `/ofa-grill` session. Inside the OFA loop 
 4. Record every answer, and every skipped question with the stage that needs it (`open: Qn <question> (needed at <stage>)`), in `.ofa/decisions.md`. A skipped question is asked once, when that stage starts and cannot proceed without it; otherwise its recommended answer stands and is stated.
 5. After this message, no more questions except a failure or a change of scope.
 
+## Modes and question trees
+
+Pick the mode from the request; say which one in the first line. Each tree lists the branches to cover, in dependency order. Drop a branch only when the repo or research already settles it, and say so.
+
+| Mode | When | Tree (root first) |
+|---|---|---|
+| new-idea | nothing built yet | user and job to be done; success metric; scope and non-goals; platform and audience reach; data kept and who owns it; money flow (none, one-off, recurring, {{currency}}); sign-in; legal exposure ({{jurisdiction}}); hosting class (static, shared, VPS, container, serverless); launch date and budget |
+| change | edit to existing code | which behaviour changes and for whom; affected modules (from the repo); compatibility and migration; data written or deleted; rollout and rollback; tests that prove it |
+| pre-launch | before going public | audience and {{place}} served; personal data and consent; payments and refunds; security posture (`/ofa-audit`, `/ofa-prelaunch`); search visibility (G6a to G6d); support and incident owner |
+| business | offer, pricing, positioning | buyer and problem; alternatives they use today; offer and guarantee; price model and {{currency}}; channel; unit economics inputs; claims that need proof |
+
+Placeholders stay placeholders until the user or the repo fills them. Never assume a country, currency, payment method or hosting vendor.
+
+## Answer from the codebase first
+
+Before writing a question, search the repo (Grep, Glob, Read). If the code, config or docs answer it, do not ask: state the fact with its evidence quoted, as `Settled from repo: <fact> (<path>:<line>: "<quoted text>")`. Ask only what the repo cannot answer: intent, priorities, money, risk appetite, legal choices.
+
+## Batch format
+
+One batch, numbered, only questions whose prerequisites are settled (or, in OFA mode, the whole tree with dependent recommendations). Each question carries `Recommended:` plus a one-line `Why:`. Group by the tree order above.
+
+## Exit condition
+
+Stop asking when no open decision is left that changes scope, cost, security or legal exposure. Anything else takes its recommended answer, stated in the log. A non-trivial build (more than one file, any data, money, auth or public launch) does not reach AG2 until this condition holds: this is the GRILL gate.
+
+## Decision log
+
+Write `docs/decisions/<YYYY-MM-DD>-<slug>.md` from `templates/decision-log.md`: mode, every question with the answer and who decided (user, recommended, repo evidence), open items with the stage that needs them, and the exit check. Append one pointer line to `.ofa/decisions.md`. AG2 (`plan-generator`) reads this file as an input and cites decision ids (D1, D2, ...) in the plan; a plan step that contradicts a decision is a plan defect.
+
 ## OFA hand-off
 
 - Record the settled tree so later agents do not re-ask: append each decision to `.ofa/decisions.md` and run `python3 scripts/brain.py note "Grill: <topic>" --body "<decisions>" --tags grill,decision`.

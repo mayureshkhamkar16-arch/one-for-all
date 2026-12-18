@@ -283,6 +283,30 @@
         "speed-engineer",
         "backend-data-master"
       ]
+    },
+    {
+      "prompt": "audit my branch before I push",
+      "expect": [
+        "audit"
+      ]
+    },
+    {
+      "prompt": "how do I show up in Perplexity answers",
+      "expect": [
+        "seo-playbook"
+      ]
+    },
+    {
+      "prompt": "haz que mi sitio aparezca en las respuestas de ChatGPT",
+      "expect": [
+        "seo-playbook"
+      ]
+    },
+    {
+      "prompt": "wrap up this branch, merge or discard",
+      "expect": [
+        "git-workflow"
+      ]
     }
   ]
 }

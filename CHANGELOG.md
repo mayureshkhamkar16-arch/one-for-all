@@ -6,6 +6,29 @@ This project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [3.7.0] - 2026-12-18
+
+### Added
+- Pinned, checked install: `quick-install.sh` and `install.ps1` download the release archive for their own version and refuse it unless it matches the release `SHA256SUMS`; `--dry-run` lists every file, hook and setting, `--list`, `--tool X`, `--uninstall` and `--rtk-hook` (PowerShell: `-DryRun`, `-List`, `-Tool`, `-Uninstall`, `-RtkHook`). The release workflow now builds the tarball, the zip and `SHA256SUMS`.
+- One install engine for every AI tool: `scripts/adapters.py` (one table: list, plan, install, uninstall, doctor per tool) with tiers A, B and C and a dated source per path in references/69. UNVERIFIED tools get a manual step, never a write. A user's file at an OFA path is kept aside and put back on uninstall; links are never followed; one install at a time per home folder.
+- `ofa_manage.py uninstall --purge` (used by both one-liners) leaves the home folder as it was: companions, rtk, OFA's backups and state, the chat zip and the folders the install created go; settings come back byte for byte.
+- `doctor.py --install`: PASS or FAIL per component and per tool, a one-line fix for each FAIL, exit 1 on any failure.
+- rtk as a startup companion: pinned v1.4.0 with SHA-256 per platform, verified before write; one SessionStart line (`rtk active` or `rtk missing (fallback: token_saver)`); its Claude Code hook only with consent, backed up first, undone with `companions.py rtk-hook off`.
+- Branch audit: `agents/audit.md`, `/ofa-audit` (branch, default) and `/ofa-audit deep`, and the stdlib `scripts/audit_branch.py` (8 checks, Clean, Minor or Blocking, exit 1 on Blocking).
+- Search visibility suite: references/68 (SEO, AEO, GEO, AIO; every claim dated and graded A to X or UNVERIFIED), `/ofa-seo`, `/ofa-aeo`, `/ofa-geo`, `/ofa-aio`, the AI visibility prompt set template, gate G6 split into G6a to G6d.
+- grill-me modes (new idea, change, pre-launch, business), answers from the codebase with quoted evidence, an exit condition that gates planning, and a decision log template; references/67 maps the dev workflow (worktree check, per-task spec then quality review, finish a branch with `/ofa-finish`).
+- Self swarm: `scripts/self_swarm.py`, 500 seeded personas in 12 groups (first-time, senior, locale and RTL, accessibility, low-spec, hostile, chaos, perf, fuzz, regression, contract, 30 AI-tool personas), each in its own temp home; `--tags install` for CI. `gold/lifecycle.sh` and `gold/lifecycle.ps1` run install, doctor, uninstall, a zero-leftover check and reinstall; the `lifecycle` workflow runs them on Ubuntu, macOS, Intel macOS, Windows (PowerShell 7, 5.1, Git Bash), Debian, Fedora and Alpine with SHA-pinned actions.
+
+### Fixed
+- The installers accepted any version text that only started like a version; now only `vX.Y.Z` passes, before any download.
+- A settings file with an unexpected shape (hooks as a list) crashed the hook installer; it is now left unchanged with a message.
+- Hook uninstall left `settings.json.bak-*` files and an empty `settings.json` behind; backups now live in `~/.one-for-all/backup/` and a file OFA created is removed.
+- The rtk presence probe wrote rtk's history database into the user's home; it now runs in a throwaway folder.
+- Requests such as "aparezca en ChatGPT" did not reach `/ofa-geo`.
+
+### Changed
+- THIRD_PARTY_NOTICES: rtk listed as downloaded at install (URL, Apache-2.0, pinned version); obra/superpowers and adewale/audit-skill credited (MIT, ideas rewritten).
+
 ## [3.6.1] - 2026-12-13
 
 ### Changed

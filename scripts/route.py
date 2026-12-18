@@ -63,7 +63,8 @@ SPECIALISTS = {
     "skill-finder":           ("skill-finder", True, "agents/skill-finder.md + library/INDEX.md"),
     "devops-master":          ("devops-master", True, "references/domains/devops-deployment.md"),
     "qa-perf-a11y-master":    ("qa-perf-a11y-master", True, "references/01c-checklist-performance-seo-a11y.md + 01d"),
-    "seo-playbook":           ("seo-playbook", True, "references/domains/seo-master.md"),
+    "seo-playbook":           ("seo-playbook", True, "references/domains/seo-master.md + 68"),
+    "audit":                  ("audit", True, "agents/audit.md + 67"),
     "docs-master":            ("docs-master", True, "references/domains/sdlc-docs.md"),
     "motion-master":          ("motion-master", True, "references/06-motion-3d-sfx-playbook.md"),
     "creative-studio":        ("creative-studio", True, "references/domains/graphics.md"),
@@ -170,6 +171,7 @@ HOME_STAGE = {
     "source-verifier": "build",
     "deprecation-planner": "build",
     "devtools-check": "harden",
+    "audit": "harden",
 }
 GATE_STAGE = {  # specialists that run a second time as a gate
     "security-master": "harden",
@@ -226,6 +228,10 @@ K = {
     ],
     "seo-gap": [
         (r"\b(keyword (research|gap)|competitor keywords?|content gap|serp|rank (higher|better|on google)|outrank\w*)\b", 2),
+        (r"\brank (my|our|the|this) (site|website|page|store|shop|blog|app)\b", 2),
+    ],
+    "audit": [
+        (r"\b(branch audit|pre[- ]?push|before (i |we )?push(ing)?|ready to (push|merge)|audit (my|the|this|our) (branch|code|codebase|repo\w*|project|changes)|deep[- ]?dive audit|code audit|audit deep)\b", 2),
     ],
     "grill-me": [
         (r"\b(grill (me|my|this|the)|stress[- ]test (my|the|this) (plan|idea|design)|poke holes|challenge my (plan|idea|design)|interview me)\b", 2),
@@ -316,7 +322,7 @@ K = {
         (r"\b(cross[- ]browser|device matrix|i18n|l10n|localis\w*|localiz\w*)\b", 1),
     ],
     "seo-playbook": [
-        (r"\b(seo|rank\w*|traffic|serp|google search|search console|gsc|sitemap|robots\.?txt|schema|json-?ld|backlink\w*|keyword\w*|geo|aeo|ai overview\w*|local seo|google business)\b", 2),
+        (r"\b(seo|rank\w*|traffic|serp|google search|search console|gsc|sitemap|robots\.?txt|schema|json-?ld|backlink\w*|keyword\w*|geo|aeo|aio|ai overview\w*|ai mode|answer engine\w*|generative engine\w*|llms\.txt|ai visibility|local seo|google business)\b", 2),
         (r"\b(meta tags?|og tags?|canonical|hreflang|core update|indexing|indexed)\b", 2),
     ],
     "docs-master": [
@@ -357,6 +363,34 @@ WHOLE_RX = re.compile(r"\b(entire|whole|complete|full|end[- ]to[- ]end|from scra
 PRODUCT_RX = re.compile(r"\b(web ?app|mobile app|android app|ios app|apps?|website|saas|platform|store|shop|marketplace|portal|product|startup|game)\b", re.I)
 MAKE_PRODUCT_RX = re.compile(r"\b(build|make|create|develop|want|need)\b.{0,40}\b(web ?app|mobile app|android app|ios app|app|website|saas|platform|store|marketplace|portal|game)\b"
                              r"|\b(web ?app|mobile app|app|website|saas|platform|store|marketplace|portal|game)\b.{0,30}\b(built|from scratch)\b", re.I)
+
+
+# Commands to offer, in order: (pattern, commands). Brand and engine names are language-neutral, and the rank words
+# cover common languages, so the same request in another language reaches the same commands.
+RANK_WORDS = (r"rank\w*|outrank\w*|seo|posicion\w*|clasific\w*|classement|r[eé]f[eé]rencement|ranking|platzierung|"
+              r"posizion\w*|ranqueamento|ranquear|\u0440\u0435\u0439\u0442\u0438\u043d\u0433|\u6392\u540d|\u30e9\u30f3\u30ad\u30f3\u30b0|\u0930\u0948\u0902\u0915|\u062a\u0631\u062a\u064a\u0628")
+ASSISTANTS = r"chat ?gpt|claude|perplexity|gemini|copilot|ai answers?|ai assistants?|answer engines?|generative engines?|llms?|geo"
+CMD_RULES = [
+    (rf"({RANK_WORDS}).*\b(google|bing|search|{ASSISTANTS})\b|\b(google|bing|{ASSISTANTS})\b.*({RANK_WORDS})|keyword (research|gap)|competitor keywords?|content gap|outrank", ["/ofa-seo-gap"]),
+    (rf"\b({ASSISTANTS})\b.*\b(answers?|cite\w*|citation\w*|mention\w*|visib\w*|appear\w*|show up|recommend\w*)\b"
+     rf"|({RANK_WORDS}|cite\w*|visib\w*|appear\w*|show(?:s|ing)? up|apare[cz]\w*|appara\w*|erschein\w*).*\b({ASSISTANTS})\b|\b(generative engine optimi[sz]ation|ai visibility|llms\.txt)\b", ["/ofa-geo"]),
+    (rf"\b(ai overviews?|ai mode|aio)\b|({RANK_WORDS}).*\bgoogle\b|\bgoogle\b.*({RANK_WORDS})", ["/ofa-aio"]),
+    (r"\b(featured snippets?|people also ask|voice search|answer[- ]first|aeo|faq schema)\b", ["/ofa-aeo"]),
+    (r"\b(technical seo|seo audit|sitemap|robots\.?txt|hreflang|canonical|structured data|schema markup|core web vitals)\b", ["/ofa-seo"]),
+    (r"\b(branch audit|pre[- ]?push|before (i |we )?push(ing)?|ready to (push|merge)|audit (my|the|this|our) (branch|code|codebase|repo\w*|project|changes)|code audit)\b", ["/ofa-audit"]),
+    (r"\b(deep[- ]?dive audit|audit deep|project[- ]wide audit)\b", ["/ofa-audit deep"]),
+    (r"\b(finish (the |this |my )?branch|wrap up (the |this )?branch|merge or discard|done with (the |this )?branch)\b", ["/ofa-finish"]),
+    (r"\b(grill (me|my|this|the)|stress[- ]test (my|the|this) (plan|idea|design)|poke holes|interview me)\b", ["/ofa-grill"]),
+    (r"\b(pre[- ]?launch|before (i |we )?launch|go live|launch checklist|launch(ing)? (next|this|tomorrow))\b", ["/ofa-prelaunch"]),
+]
+
+
+def suggest_commands(text):
+    out = []
+    for rx, cmds in CMD_RULES:
+        if re.search(rx, text, re.I):
+            out += [c for c in cmds if c not in out]
+    return out
 
 
 def detect_scope(text, mode):
@@ -413,6 +447,11 @@ def plan(text, stack=None, installed=None):
             picked[sid] = s
             why[sid] = "keywords: " + ", ".join(h for h in hits if h)
     codey = bool(CODE_HINT.search(text))
+    for cmd, sid in (("/ofa-seo-gap", "seo-gap"), ("/ofa-geo", "seo-playbook"), ("/ofa-aio", "seo-playbook"),
+                     ("/ofa-aeo", "seo-playbook"), ("/ofa-seo", "seo-playbook"), ("/ofa-audit", "audit"),
+                     ("/ofa-audit deep", "audit"), ("/ofa-finish", "git-workflow"), ("/ofa-grill", "grill-me")):
+        if cmd in suggest_commands(text) and sid not in picked:  # multilingual command rules reach the specialist too
+            picked[sid], why[sid] = THRESHOLD, f"command match: {cmd}"
 
     # --- always-on rules (the 'never miss' guarantees) ---
     if incident:
@@ -513,7 +552,7 @@ def plan(text, stack=None, installed=None):
         lib = []
     load += lib[:2]
     return {
-        "input": text, "mode": mode, "scope": scope, "library": lib, "load": [f for f in dict.fromkeys(load) if os.path.isfile(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", f))],
+        "input": text, "mode": mode, "scope": scope, "library": lib, "commands": suggest_commands(text), "load": [f for f in dict.fromkeys(load) if os.path.isfile(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", f))],
         "incident": incident, "stack": stack,
         "specialists": [e["id"] for e in entries],
         "stages": stages,
@@ -526,6 +565,7 @@ def plan(text, stack=None, installed=None):
 def render(p, explain=False):
     lines = [f"SCOPE: {p['scope']}" + ("  (run the staged pipeline: scripts/pipeline.py; load each stage's files when it starts)" if p["scope"] == "PIPELINE" else "  (load only the files below, nothing else)"),
              "LOAD: " + (", ".join(p["load"]) or "SKILL.md rules only"),
+             *(["COMMANDS: " + ", then ".join(p["commands"])] if p.get("commands") else []),
              f"MODE: {p['mode']}" + ("  [INCIDENT - containment first]" if p["incident"] else "") + (f"  stack={p['stack']}" if p["stack"] else "")]
     for st in p["stages"]:
         lines.append(f"\n[{st['stage'].upper()}]")

@@ -1,144 +1,158 @@
 #!/usr/bin/env bash
-# one-for-all: one-line Mac/Linux installer for Claude Code and every other AI tool found on this machine
-# Usage: curl -sSL https://raw.githubusercontent.com/mayureshkhamkar16-arch/one-for-all/main/quick-install.sh | bash
-# Skip the companion skills (ponytail, caveman, i-have-adhd): ... | OFA_NO_COMPANIONS=1 bash
-# Install from a local checkout instead of downloading (install.sh and the tests): OFA_SRC=/path/to/one-for-all
-# Hook profile: OFA_PROFILE=standard (default), minimal or off
+# one-for-all: one-line installer for macOS, Linux, WSL and other POSIX shells (bash 3.2+).
+#   curl -fsSL https://raw.githubusercontent.com/mayureshkhamkar16-arch/one-for-all/v3.7.0/quick-install.sh | bash
+#   ... | bash -s -- --dry-run          print every file, hook and setting it would touch, change nothing
+#   ... | bash -s -- --uninstall        remove everything OFA put here (settings keep every non-OFA entry)
+#   ... | bash -s -- --list             AI tools this installer knows, tier, found here or not
+#   ... | bash -s -- --tool gemini      only these tools (repeat --tool); Claude Code is the default target
+#   ... | bash -s -- --rtk-hook         also let rtk patch Claude Code (consent; backed up; undo: companions.py rtk-hook off)
+# The download is the pinned release tarball, checked against the release SHA256SUMS before anything is unpacked.
+# Env: OFA_SRC=/path (use a local checkout, no download), OFA_VERSION=vX.Y.Z, OFA_NO_COMPANIONS=1,
+#      OFA_PROFILE=standard|minimal|off (hooks), OFA_AGENTS=core|full, CLAUDE_CONFIG_DIR (Claude Code's own).
 
 set -euo pipefail
+umask 022
 
 REPO="mayureshkhamkar16-arch/one-for-all"
-BRANCH="main"
-DEST="${CLAUDE_CONFIG_DIR:-$HOME/.claude}"  # Claude Code reads CLAUDE_CONFIG_DIR when set
+VERSION="${OFA_VERSION:-v3.7.0}"
+DEST="${CLAUDE_CONFIG_DIR:-$HOME/.claude}"
+MODE=install DRY=0 TOOLS="" RTK_HOOK=0
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --dry-run) DRY=1 ;;
+    --uninstall) MODE=uninstall ;;
+    --list) MODE=list ;;
+    --rtk-hook) RTK_HOOK=1 ;;
+    --tool) [ $# -ge 2 ] || { echo "error: --tool needs a name (see --list)" >&2; exit 2; }; TOOLS="$TOOLS --tool $2"; shift ;;
+    -h|--help) sed -n '2,12p' "$0" 2>/dev/null || true; exit 0 ;;
+    *) echo "error: unknown option $1 (try --help)" >&2; exit 2 ;;
+  esac
+  shift
+done
+# Claude Code's folder always holds the master copy the manager and hooks run from.
+[ -n "$TOOLS" ] && TOOLS="--tool claude-code$TOOLS"
+# Exact shape only: anything else could steer the download URL.
+printf '%s' "$VERSION" | grep -Eq '^v[0-9]{1,4}\.[0-9]{1,4}\.[0-9]{1,4}$' || { echo "error: OFA_VERSION must look like v1.2.3" >&2; exit 2; }
+
+PY=""
+for c in python3 python; do
+  if command -v "$c" >/dev/null 2>&1 && "$c" -c 'import sys; sys.exit(sys.version_info < (3, 8))' 2>/dev/null; then PY="$c"; break; fi
+done
+
+if [ "$MODE" = uninstall ]; then
+  MANAGE="$DEST/skills/one-for-all/scripts/ofa_manage.py"
+  [ -n "$PY" ] || { echo "error: uninstall needs Python 3.8+" >&2; exit 1; }
+  [ -f "$MANAGE" ] || { echo "one-for-all is not installed at $DEST/skills/one-for-all; nothing to remove"; exit 0; }
+  if [ "$DRY" = 1 ]; then exec "$PY" -I "$MANAGE" uninstall --purge --dry-run; fi
+  # Run from a copy: the purge deletes the folder this script lives in.
+  RUN="$(mktemp -d)"; trap 'rm -rf "$RUN"' EXIT
+  cp -R "$DEST/skills/one-for-all/scripts" "$DEST/skills/one-for-all/commands" "$DEST/skills/one-for-all/dist" \
+        "$DEST/skills/one-for-all/hooks" "$DEST/skills/one-for-all/.claude-plugin" "$RUN/" 2>/dev/null || true
+  cp "$DEST/skills/one-for-all/SKILL.md" "$RUN/" 2>/dev/null || true
+  "$PY" -I "$RUN/scripts/ofa_manage.py" uninstall --purge
+  echo "one-for-all removed. Restart your AI tool."
+  exit 0
+fi
+
 TMP="$(mktemp -d)"
-
-echo ""
-echo "================================================"
-echo "  one-for-all: skill installer (Claude Code + other AI tools)"
-echo "================================================"
-echo ""
-
 trap 'rm -rf "$TMP"' EXIT
+sha256() { if command -v sha256sum >/dev/null 2>&1; then sha256sum "$1"; else shasum -a 256 "$1"; fi | awk '{print $1}'; }
 
 if [ -n "${OFA_SRC:-}" ]; then
-  echo "[1/4] Using local copy $OFA_SRC"
   SRC="$OFA_SRC"
+  echo "[OFA] source: local copy $SRC"
 else
-  echo "[1/4] Downloading from github.com/$REPO..."
-  curl -fsSL "https://github.com/$REPO/archive/refs/heads/$BRANCH.tar.gz" -o "$TMP/ofa.tar.gz"
-  echo "[2/4] Extracting..."
-  tar -xzf "$TMP/ofa.tar.gz" -C "$TMP"
-  SRC="$(find "$TMP" -maxdepth 1 -type d -name 'one-for-all-*' | head -1)"
+  BASE="https://github.com/$REPO/releases/download/$VERSION"
+  ASSET="one-for-all-$VERSION.tar.gz"
+  echo "[OFA] downloading $ASSET ($VERSION, pinned)"
+  curl -fsSL --proto '=https' --tlsv1.2 --retry 3 "$BASE/$ASSET" -o "$TMP/$ASSET" \
+    || { echo "error: download failed: $BASE/$ASSET (offline, proxy or version not released?)" >&2; exit 1; }
+  curl -fsSL --proto '=https' --tlsv1.2 --retry 3 "$BASE/SHA256SUMS" -o "$TMP/SHA256SUMS" \
+    || { echo "error: could not fetch SHA256SUMS; refusing to install an unchecked download" >&2; exit 1; }
+  WANT="$(awk -v f="$ASSET" '$2==f || $2=="*"f {print $1}' "$TMP/SHA256SUMS" | head -1)"
+  GOT="$(sha256 "$TMP/$ASSET")"
+  if [ -z "$WANT" ] || [ "$WANT" != "$GOT" ]; then
+    echo "error: checksum mismatch for $ASSET (want ${WANT:-none}, got $GOT); nothing installed" >&2; exit 1
+  fi
+  echo "[OFA] checksum ok: $GOT"
+  # The archive is ours and checked; still refuse absolute or parent paths before unpacking.
+  if tar -tzf "$TMP/$ASSET" | grep -Eq '(^/|(^|/)\.\.(/|$))'; then echo "error: unsafe path in archive" >&2; exit 1; fi
+  mkdir "$TMP/x" && tar -xzf "$TMP/$ASSET" -C "$TMP/x"
+  SRC="$(find "$TMP/x" -mindepth 1 -maxdepth 1 -type d | head -1)"
 fi
 [ -f "$SRC/SKILL.md" ] || { echo "error: download incomplete, SKILL.md missing" >&2; exit 1; }
 
-# Old copies go outside every skills folder; a backup inside one loads as a second skill with the same name.
-BACKUP="$HOME/.ofa-backup"
-count_files() { find "$1" -type f -not -path '*/.git/*' | wc -l | tr -d ' '; }
-WANT="$(count_files "$SRC")"
-# Every copy is checked file for file against the source; a short copy stops the install loudly.
-check_copy() {
-  got="$(count_files "$1")"
-  if [ "$got" != "$WANT" ]; then echo "error: $1 has $got of $WANT files; rerun the installer" >&2; exit 1; fi
-}
-put_skill() {
-  # A checkout cloned straight into this skills folder is already installed; never move or strip it.
-  if [ -d "$1/one-for-all" ] && [ "$(cd "$1/one-for-all" && pwd -P)" = "$(cd "$SRC" && pwd -P)" ]; then return 0; fi
-  if [ -d "$1/one-for-all" ]; then
-    mkdir -p "$BACKUP/$2"
-    rm -rf "$BACKUP/$2/one-for-all"
-    mv "$1/one-for-all" "$BACKUP/$2/one-for-all"
-  fi
-  mkdir -p "$1"
-  cp -R "$SRC" "$1/one-for-all"
-  rm -rf "$1/one-for-all/.git"
-  check_copy "$1/one-for-all"
-}
+if [ "$MODE" = list ]; then
+  [ -n "$PY" ] || { echo "error: --list needs Python 3.8+" >&2; exit 1; }
+  exec "$PY" -I "$SRC/scripts/adapters.py" list
+fi
 
-echo "[3/4] Preparing .claude folders..."
-mkdir -p "$DEST/skills" "$DEST/commands" "$DEST/agents"
+if [ "$DRY" = 1 ]; then
+  echo "[OFA] dry run: nothing below is written"
+  if [ -z "$PY" ]; then echo "[claude-code] skill   would copy: $DEST/skills/one-for-all (Python 3.8+ missing: Claude Code only)"; exit 0; fi
+  # shellcheck disable=SC2086
+  "$PY" -I "$SRC/scripts/adapters.py" plan --src "$SRC" $TOOLS
+  if [ "${OFA_PROFILE:-standard}" != off ]; then
+    OFA_SKILL_DIR="$DEST/skills/one-for-all" "$PY" -I "$SRC/scripts/install_hooks.py" --profile "${OFA_PROFILE:-standard}" --dry-run
+  fi
+  [ "${OFA_NO_COMPANIONS:-0}" = 1 ] || "$PY" -I "$SRC/scripts/companions.py" install --dry-run $([ "$RTK_HOOK" = 1 ] && echo --rtk-hook) || true
+  echo "[OFA] would write: $HOME/.one-for-all/ (install state), ${HOME}/Downloads/one-for-all.zip or $HOME/one-for-all.zip (chat app upload)"
+  exit 0
+fi
+
+# Folders this install creates are recorded so a purge can remove them again when empty.
+REL_DEST="${DEST#"$HOME"/}"
+CANDIDATES="$REL_DEST $REL_DEST/skills $REL_DEST/commands $REL_DEST/agents .agents .agents/skills .codex/agents .gemini/commands .qwen/skills .qwen/commands .copilot/skills .cline/skills .cursor/skills .config/opencode/skills .hermes/skills .local .local/bin .local/share"
+NEW_DIRS=""
+for d in $CANDIDATES; do [ -e "$HOME/$d" ] || NEW_DIRS="$NEW_DIRS $d"; done
+
 # Backups made by older installers sit inside the skills folder and load as a duplicate skill.
 if [ -d "$DEST/skills/one-for-all.bak" ]; then
-  mkdir -p "$BACKUP/claude"
-  rm -rf "$BACKUP/claude/one-for-all.bak"
-  mv "$DEST/skills/one-for-all.bak" "$BACKUP/claude/one-for-all.bak"
+  mkdir -p "$HOME/.ofa-backup/claude"
+  rm -rf "$HOME/.ofa-backup/claude/one-for-all.bak"
+  mv "$DEST/skills/one-for-all.bak" "$HOME/.ofa-backup/claude/one-for-all.bak"
 fi
 
-echo "[4/4] Installing skill, commands, agents..."
-put_skill "$DEST/skills" claude
-cp -R "$DEST/skills/one-for-all/commands/." "$DEST/commands/"
-if [ -d "$DEST/skills/one-for-all/dist/claude-agents" ]; then
-  cp -R "$DEST/skills/one-for-all/dist/claude-agents/." "$DEST/agents/"
+if [ -z "$PY" ]; then
+  # Without Python only Claude Code gets the skill; hooks, other tools and the manager need Python 3.8+.
+  echo "[OFA] Python 3.8+ not found: installing for Claude Code only"
+  if [ -d "$DEST/skills/one-for-all" ]; then mkdir -p "$HOME/.ofa-backup/claude"; rm -rf "$HOME/.ofa-backup/claude/one-for-all"; mv "$DEST/skills/one-for-all" "$HOME/.ofa-backup/claude/"; fi
+  mkdir -p "$DEST/skills" "$DEST/commands" "$DEST/agents"
+  cp -R "$SRC" "$DEST/skills/one-for-all" && rm -rf "$DEST/skills/one-for-all/.git"
+  cp "$SRC/commands/"ofa-*.md "$DEST/commands/"
+  cp "$SRC/dist/claude-agents/"*.md "$DEST/agents/"
+  echo "[OFA] done. Restart Claude Code, then try /ofa-go build me a landing page"
+  exit 0
 fi
 
-# Other AI tools read the same SKILL.md folder (Agent Skills format). Install only for tools present here.
-OTHERS=""
-# Kimi Code, OpenClaw, CodeBuddy and Qoder read ~/.agents/skills too (checked in each CLI's source).
-SHARED=""
-for t in kimi-code:Kimi openclaw:OpenClaw codebuddy:CodeBuddy qoder:Qoder; do
-  [ -d "$HOME/.${t%%:*}" ] && SHARED="$SHARED ${t#*:}"
-done
-if [ -d "$HOME/.codex" ] || [ -d "$HOME/.gemini" ] || [ -d "$HOME/.agents/skills" ]; then
-  put_skill "$HOME/.agents/skills" agents   # Codex and Gemini CLI both read ~/.agents/skills
-  OTHERS="$OTHERS Codex/Gemini-CLI"
-elif [ -n "$SHARED" ]; then
-  put_skill "$HOME/.agents/skills" agents
-fi
-if [ -d "$HOME/.codex" ]; then
-  mkdir -p "$HOME/.codex/agents"
-  cp "$SRC/dist/codex-agents/"*.toml "$HOME/.codex/agents/"
-fi
-if [ -d "$HOME/.cursor" ]; then put_skill "$HOME/.cursor/skills" cursor; OTHERS="$OTHERS Cursor"; fi
-if [ -d "$HOME/.copilot" ]; then put_skill "$HOME/.copilot/skills" copilot; OTHERS="$OTHERS Copilot"; fi
-if [ -d "$HOME/.config/opencode" ]; then put_skill "$HOME/.config/opencode/skills" opencode; OTHERS="$OTHERS OpenCode"; fi
-# Qwen Code reads ~/.qwen/skills and Markdown commands in ~/.qwen/commands; Hermes reads ~/.hermes/skills.
-if [ -d "$HOME/.qwen" ]; then
-  put_skill "$HOME/.qwen/skills" qwen
-  mkdir -p "$HOME/.qwen/commands" && cp "$SRC/commands/"ofa-*.md "$HOME/.qwen/commands/"
-  OTHERS="$OTHERS Qwen"
-fi
-if [ -d "$HOME/.hermes" ]; then put_skill "$HOME/.hermes/skills" hermes; OTHERS="$OTHERS Hermes"; fi
-OTHERS="$OTHERS$SHARED"
+# shellcheck disable=SC2086
+"$PY" -I "$SRC/scripts/adapters.py" install --src "$SRC" $TOOLS
+SKILL="$DEST/skills/one-for-all"
+[ -f "$SKILL/SKILL.md" ] || { echo "error: $SKILL/SKILL.md missing after copy" >&2; exit 1; }
 
-# Hooks switch the output style on at session start and set OFA_SKILL_DIR for the scripts.
 PROFILE="${OFA_PROFILE:-standard}"
-HOOKS="skipped (python3 not found; run scripts/install_hooks.py later)"
-[ "$PROFILE" = off ] && HOOKS="off (OFA_PROFILE=off)"
-if command -v python3 >/dev/null 2>&1; then
-  if [ "$PROFILE" != off ]; then
-    python3 "$DEST/skills/one-for-all/scripts/install_hooks.py" --profile "$PROFILE" && HOOKS="$PROFILE profile"
-  fi
-  # Companion skills are optional; a failed download is reported, never fatal.
-  if [ "${OFA_NO_COMPANIONS:-0}" != "1" ]; then
-    python3 "$DEST/skills/one-for-all/scripts/companions.py" install || true
-  fi
-  # Chat app skills (Claude, ChatGPT, Gemini) can only be added by upload, so leave the ready file where the user looks.
-  CHAT_DIR="$HOME/Downloads"; [ -d "$CHAT_DIR" ] || CHAT_DIR="$HOME"
-  if python3 "$DEST/skills/one-for-all/scripts/build_claude_ai.py" "$CHAT_DIR/one-for-all.zip" >/dev/null; then
-    CHAT="upload $CHAT_DIR/one-for-all.zip once in Claude (Settings, Capabilities, Skills), ChatGPT or Gemini (Skills, Create, Upload); covers every chat on that account"
-  fi
-  # Gemini CLI reads its own command format (TOML), so /ofa-<verb> works there too.
-  [ -d "$HOME/.gemini" ] && python3 "$DEST/skills/one-for-all/scripts/install_commands.py" --gemini-only >/dev/null
-  # OFA_AGENTS=core installs the agents most tasks need; the skill still runs every other agent from its spec.
-  [ "${OFA_AGENTS:-full}" = core ] && python3 "$DEST/skills/one-for-all/scripts/ofa_manage.py" profile core >/dev/null
-  # The record lets list, repair and uninstall find every piece later.
-  python3 "$DEST/skills/one-for-all/scripts/ofa_manage.py" record >/dev/null && MANAGE="python3 $DEST/skills/one-for-all/scripts/ofa_manage.py list|repair|uninstall"
+HOOKS="off (OFA_PROFILE=off)"
+if [ "$PROFILE" != off ]; then "$PY" -I "$SKILL/scripts/install_hooks.py" --profile "$PROFILE" >/dev/null && HOOKS="$PROFILE profile"; fi
+if [ "${OFA_NO_COMPANIONS:-0}" != 1 ]; then
+  # Optional: a failed download is reported, never fatal; rtk falls back to token_saver.
+  "$PY" -I "$SKILL/scripts/companions.py" install $([ "$RTK_HOOK" = 1 ] && echo --rtk-hook) || true
 fi
+CHAT_DIR="$HOME/Downloads"; [ -d "$CHAT_DIR" ] || CHAT_DIR="$HOME"
+CHAT="run $PY $SKILL/scripts/build_claude_ai.py, then upload the zip in your chat app's Skills settings"
+if "$PY" -I "$SKILL/scripts/build_claude_ai.py" "$CHAT_DIR/one-for-all.zip" >/dev/null; then
+  CHAT="upload $CHAT_DIR/one-for-all.zip once in Claude (Settings, Capabilities, Skills), ChatGPT or Gemini (Skills, Create, Upload); covers every chat on that account"
+fi
+[ "${OFA_AGENTS:-full}" = core ] && "$PY" -I "$SKILL/scripts/ofa_manage.py" profile core >/dev/null
+CREATED=""
+for d in $NEW_DIRS; do [ -e "$HOME/$d" ] && CREATED="$CREATED $d"; done
+"$PY" -I "$SKILL/scripts/ofa_manage.py" record --created "$CREATED .one-for-all .ofa-backup" >/dev/null
 
 echo ""
-echo "================================================"
-echo "  Install done"
-echo "================================================"
-echo ""
-echo "  Skill:    $DEST/skills/one-for-all ($WANT files, all checked)"
-echo "  Commands: $DEST/commands  (/ofa-plan, /ofa-build, ...)"
-echo "  Agents:   $DEST/agents"
-echo "  Hooks:    $HOOKS"
-echo "  Chat apps: ${CHAT:-run python3 $DEST/skills/one-for-all/scripts/build_claude_ai.py, then upload the zip once in Claude (Settings, Capabilities, Skills), ChatGPT or Gemini (Skills, Create, Upload)}"
+echo "  Installed one-for-all ${VERSION} ($(find "$SKILL" -type f | wc -l | tr -d ' ') files, checked)"
+echo "  Hooks:     $HOOKS"
 echo "  Agents profile: ${OFA_AGENTS:-full}"
-echo "  Manage:   ${MANAGE:-needs python3}"
-echo "  Also in: ${OTHERS:- (no other AI tool found; rerun after installing one)}"
-echo ""
+echo "  Chat apps: $CHAT"
+echo "  Check:     $PY $SKILL/scripts/doctor.py --install"
+echo "  Remove:    curl -fsSL https://raw.githubusercontent.com/$REPO/$VERSION/quick-install.sh | bash -s -- --uninstall"
 echo "  Next: restart your AI tool, then try /ofa-go build me a landing page"
-echo "        (tools without slash commands: ask it to use the one-for-all skill)"
 echo ""

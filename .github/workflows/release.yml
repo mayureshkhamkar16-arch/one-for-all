@@ -53,7 +53,15 @@ jobs:
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
       - name: Build
         if: steps.pick.outputs.tag != ''
-        run: python3 scripts/build_claude_ai.py one-for-all-claude-ai.zip
+        env:
+          TAG: ${{ steps.pick.outputs.tag }}
+        run: |
+          python3 scripts/build_claude_ai.py one-for-all-claude-ai.zip
+          # The one-line installers download these two archives and refuse them unless SHA256SUMS matches.
+          git archive --format=tar.gz --prefix="one-for-all-$TAG/" -o "one-for-all-$TAG.tar.gz" HEAD
+          git archive --format=zip --prefix="one-for-all-$TAG/" -o "one-for-all-$TAG.zip" HEAD
+          sha256sum "one-for-all-$TAG.tar.gz" "one-for-all-$TAG.zip" one-for-all-claude-ai.zip > SHA256SUMS
+          cat SHA256SUMS
       - name: Release evidence
         # Every release states what was proven on the exact commit it ships, so users need not trust a claim.
         if: steps.pick.outputs.tag != ''
@@ -84,7 +92,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ steps.pick.outputs.tag }}
-        run: gh release upload "$TAG" one-for-all-claude-ai.zip --clobber
+        run: gh release upload "$TAG" one-for-all-claude-ai.zip "one-for-all-$TAG.tar.gz" "one-for-all-$TAG.zip" SHA256SUMS --clobber
 
   npm-publish:
     # `npx one-for-all-suite install` installs the same suite; publishing needs the NPM_TOKEN repository secret.

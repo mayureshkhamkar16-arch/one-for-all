@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """OFA Doctor: honest health check. What is installed, what is missing, what is broken, what should be deleted.
 
-Usage: python3 scripts/doctor.py [--verbose]
+Usage: python3 scripts/doctor.py [--verbose]        health of this skill folder (repo checks)
+       python3 scripts/doctor.py --install          health of the install on this machine: one PASS or FAIL
+                                                    line per component, a one-line fix for each FAIL
 
 Exit codes: 0 = healthy, 1 = broken (S1 findings), 2 = usage error.
 Stdlib only.
@@ -135,5 +137,51 @@ def doctor():
     return 1
 
 
+def install_doctor():
+    """Per-component install health; exit 1 when any component fails."""
+    import subprocess
+    import tempfile
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import adapters
+    me = f"python3 {ROOT / 'scripts'}"
+    rows = []
+
+    def row(name, ok, fix, info=""):
+        rows.append(ok)
+        print(f"[{'PASS' if ok else 'FAIL'}] {name}" + (f" ({info})" if info else "") + ("" if ok else f"; fix: {fix}"))
+    row("python 3.8+", sys.version_info >= (3, 8), "install Python 3.8 or newer", sys.version.split()[0])
+    row("skill folder", (ROOT / "SKILL.md").is_file() and (ROOT / "scripts/route.py").is_file(),
+        "rerun the installer", str(ROOT))
+    r = subprocess.run([sys.executable, "-I", str(ROOT / "scripts/route.py"), "build a landing page"],
+                       capture_output=True, text=True, timeout=60)
+    row("router answers", r.returncode == 0 and "MODE:" in r.stdout, f"{me}/route.py --explain \"test\"")
+    sp = adapters.claude_home() / "settings.json"
+    try:
+        hooks = json.loads(sp.read_text(encoding="utf-8")).get("hooks", {}) if sp.exists() else {}
+        valid, ofa = True, any(isinstance(e, dict) and e.get("__ofa__") for v in hooks.values() for e in v)
+    except (OSError, ValueError, AttributeError):
+        valid, ofa = False, False
+    row("settings.json is valid JSON", valid, f"fix the JSON in {sp}, then {me}/install_hooks.py")
+    row("hooks", ofa or os.environ.get("OFA_PROFILE") == "off", f"{me}/install_hooks.py",
+        "installed" if ofa else "not installed")
+    try:
+        with tempfile.NamedTemporaryFile(dir=adapters.claude_home()):
+            writable = True
+    except OSError:
+        writable = False
+    row("config folder writable", writable, f"check permissions on {adapters.claude_home()}")
+    c = subprocess.run([sys.executable, "-I", str(ROOT / "scripts/companions.py"), "rtk-line"],
+                       capture_output=True, text=True, timeout=30)
+    line = c.stdout.strip()
+    # rtk is optional: missing is a pass because token_saver.py is the documented fallback.
+    row("rtk companion", c.returncode == 0 and line.startswith("[OFA] rtk"), f"{me}/companions.py install", line)
+    row("token_saver fallback", (ROOT / "scripts/token_saver.py").is_file(), "rerun the installer")
+    print("tools:")
+    bad = adapters.doctor(adapters.pick([]))
+    ok = all(rows) and not bad
+    print("All components pass." if ok else "Some components fail; run the fix on each FAIL line.")
+    return 0 if ok else 1
+
+
 if __name__ == "__main__":
-    sys.exit(doctor())
+    sys.exit(install_doctor() if "--install" in sys.argv[1:] else doctor())

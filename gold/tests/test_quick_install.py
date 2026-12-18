@@ -39,7 +39,7 @@ class QuickInstallTests(unittest.TestCase):
             self.assertEqual(Path(h, ".ofa-backup/claude/one-for-all/SKILL.md").read_text(), "old\n")
             self.assertTrue(Path(h, ".ofa-backup/claude/one-for-all.bak").is_dir())
             self.assertTrue(Path(h, ".claude/commands/ofa-speed.md").is_file())
-            self.assertIn("Codex/Gemini-CLI Cursor Copilot OpenCode Qwen Hermes Kimi", r.stdout)
+            self.assertIn("tools: claude-code codex gemini copilot qwen cursor opencode hermes agent-skills\n", r.stdout)
             self.assertTrue(Path(h, ".qwen/commands/ofa-go.md").is_file())
             # The Claude app chat gets the same skill from one upload of the zip the installer leaves behind.
             chat = Path(h, "Downloads/one-for-all.zip")
@@ -74,8 +74,7 @@ class QuickInstallTests(unittest.TestCase):
             r = self.run_install(h)
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
             self.assertTrue(Path(h, ".agents/skills/one-for-all/SKILL.md").is_file())
-            self.assertIn("OpenClaw", r.stdout)
-            self.assertNotIn("Codex/Gemini-CLI", r.stdout)
+            self.assertIn("tools: claude-code agent-skills\n", r.stdout)
 
     def test_claude_only_machine_gets_no_other_folders(self):
         with tempfile.TemporaryDirectory() as h:
@@ -84,7 +83,7 @@ class QuickInstallTests(unittest.TestCase):
             self.assertTrue(Path(h, ".claude/skills/one-for-all/SKILL.md").is_file())
             for d in (".agents", ".cursor", ".copilot", ".config"):
                 self.assertFalse(Path(h, d).exists(), d)
-            self.assertIn("no other AI tool found", r.stdout)
+            self.assertIn("tools: claude-code\n", r.stdout)
             self.assertTrue(Path(h, "one-for-all.zip").is_file())  # no Downloads folder: the zip goes to home
 
     def test_clone_install_sh_is_as_complete_as_one_line(self):
@@ -103,6 +102,39 @@ class QuickInstallTests(unittest.TestCase):
             self.assertIn("speed.py", Path(h, ".claude/settings.json").read_text())
             self.assertTrue(Path(h, ".agents/skills/one-for-all/scripts/speed.py").is_file())
             self.assertFalse(Path(h, ".agents/skills/one-for-all/.git").exists())
+
+    def test_uninstall_leaves_the_home_folder_as_it_was(self):
+        with tempfile.TemporaryDirectory() as h:
+            Path(h, ".gemini").mkdir()
+            Path(h, ".claude").mkdir()
+            Path(h, ".claude/settings.json").write_text('{"theme": "mine"}')
+            before = sorted(str(p) for p in Path(h).rglob("*"))
+            self.assertEqual(self.run_install(h).returncode, 0)
+            env = dict(os.environ, HOME=h)
+            r = subprocess.run(["bash", str(ROOT / "quick-install.sh"), "--uninstall"], env=env, capture_output=True,
+                               text=True, timeout=300)
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            self.assertEqual(sorted(str(p) for p in Path(h).rglob("*")), before)
+            self.assertEqual(Path(h, ".claude/settings.json").read_text(), '{"theme": "mine"}')
+
+    def test_dry_run_writes_nothing_and_bad_versions_stop_early(self):
+        with tempfile.TemporaryDirectory() as h:
+            Path(h, ".qwen").mkdir()
+            r = self.run_install(h, OFA_PROFILE="standard")
+            env = dict(os.environ, HOME=h, OFA_SRC=str(ROOT))
+            with tempfile.TemporaryDirectory() as h2:
+                Path(h2, ".qwen").mkdir()
+                env["HOME"] = h2
+                d = subprocess.run(["bash", str(ROOT / "quick-install.sh"), "--dry-run"], env=env, capture_output=True,
+                                   text=True, timeout=120)
+                self.assertEqual(d.returncode, 0, d.stderr)
+                self.assertEqual([p.name for p in Path(h2).iterdir()], [".qwen"])
+                self.assertIn("ofa-go.md", d.stdout)
+                self.assertIn("hook SessionStart", d.stdout)
+                bad = subprocess.run(["bash", str(ROOT / "quick-install.sh")], env=dict(env, OFA_VERSION="v3.7.0/../x"),
+                                     capture_output=True, text=True, timeout=60)
+                self.assertEqual(bad.returncode, 2, bad.stderr)
+            self.assertEqual(r.returncode, 0)
 
     def test_profile_off_installs_no_hooks(self):
         with tempfile.TemporaryDirectory() as h:

@@ -53,9 +53,10 @@ def main(argv):
           "with `scripts/token_saver.py squeeze` before reading them; never compress deliverables (code, docs, legal text).")
     # Plugin installs run no install script, so companion skills are fetched from here, detached.
     try:
-        r = subprocess.run([sys.executable, str(Path(__file__).resolve().parent / "companions.py"), "auto"],
-                           capture_output=True, text=True, timeout=10)
-        print(r.stdout.strip()) if r.stdout.strip() else None
+        for sub in ("auto", "rtk-line"):  # rtk-line prints exactly one line: rtk active, or the token_saver fallback
+            r = subprocess.run([sys.executable, str(Path(__file__).resolve().parent / "companions.py"), sub],
+                               capture_output=True, text=True, timeout=15)
+            print(r.stdout.strip()) if r.stdout.strip() else None
     except (OSError, subprocess.SubprocessError):
         pass
     return 0

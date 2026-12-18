@@ -152,8 +152,10 @@ class HooksWiringTests(unittest.TestCase):
 class CompanionTests(unittest.TestCase):
     def test_rtk_is_pinned_and_skippable(self):
         import companions
-        self.assertRegex(companions.RTK["installer_sha256"], r"^[0-9a-f]{64}$")
-        self.assertRegex(companions.RTK["installer_commit"], r"^[0-9a-f]{40}$")
+        self.assertRegex(companions.RTK["version"], r"^v\d+\.\d+\.\d+$")
+        for name, digest in companions.RTK["assets"].values():
+            self.assertRegex(digest, r"^[0-9a-f]{64}$")
+            self.assertTrue(name.startswith("rtk-oss-"), name)  # Apache-2.0 edition only
         env = dict(os.environ, OFA_NO_RTK="1", HOME=TEMP_HOME)
         code = "import sys; sys.path.insert(0, %r); import companions; print(companions.install_rtk(dry=True))" % str(SCRIPTS)
         r = subprocess.run([sys.executable, "-I", "-c", code], env=env, capture_output=True, text=True)

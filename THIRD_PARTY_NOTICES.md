@@ -8,7 +8,7 @@ one-for-all includes material adapted from the MIT-licensed projects below. Each
 - License: MIT (LICENSE file in the repository)
 - Copyright line: see the license text below
 - Derived files:
-  - agents/grill-me.md (skills/productivity/grill-me/SKILL.md, skills/productivity/grilling/SKILL.md)
+  - agents/grill-me.md (skills/productivity/grill-me/SKILL.md, skills/productivity/grilling/SKILL.md; the modes, codebase-first answers and decision log were added here in 3.7)
   - agents/tdd-loop.md (skills/engineering/tdd/SKILL.md, tests.md, mocking.md)
   - agents/debug-loop.md (skills/engineering/diagnosing-bugs/SKILL.md)
   - agents/spec-runner.md (skills/engineering/implement-spec/SKILL.md, skills/engineering/implement/SKILL.md)
@@ -127,6 +127,12 @@ SOFTWARE.
 | caveman | github.com/juliusbrussee/caveman | MIT or Apache-2.0 |
 | i-have-adhd | github.com/ayghri/i-have-adhd | MIT |
 
+Binary companion (downloaded at install, never bundled; checked against a pinned SHA-256 before it is written):
+
+| Tool | Source | License | Pinned version | Status |
+|---|---|---|---|---|
+| rtk (token compressor, OSS edition) | https://github.com/rtk-ai/rtk (release assets `rtk-oss-*`) | Apache-2.0 | v1.4.0 (digests in `scripts/companions.py`, from the release `checksums.txt`) | downloaded at install; hook only with consent (`--rtk-hook`); `rtk-proxy` (BUSL-1.1) is never installed |
+
 
 ## Ideas credited
 
@@ -147,6 +153,8 @@ These projects shaped ideas that one-for-all rewrote in its own words. They are 
 | ConardLi/web-design-skill (MIT) | brief read as dials (variance, motion, density), early v0 before full build |
 | Vanszs/Anti-AI-UI (MIT) | severity gate, written overrides, variety rules, logo-swap test |
 | samber/cc-skills frontend-design-deslop (MIT) | essence first, structure test, token limits, designed dark mode |
+| obra/superpowers (MIT, Copyright (c) 2025 Jesse Vincent), https://github.com/obra/superpowers | isolated worktree with an ignore check and a baseline run, spec-compliance then code-quality review per task, plans with exact paths and one verification command per task, finish-a-branch options; adapted in references/67, agents/git-workflow.md, spec-runner.md, plan-generator.md, commands/ofa-finish.md (rewritten, no text copied) |
+| adewale/audit-skill (MIT, Copyright (c) 2026 Ade Oshineye), https://github.com/adewale/audit-skill | branch audit with a Clean, Minor or Blocking verdict and a findings table, plus deep-dive areas run by sub-agents; adapted in agents/audit.md, commands/ofa-audit.md, scripts/audit_branch.py (rewritten, no text copied) |
 
 Also credited for ideas: impeccable, taste-skill, frontend-design, emilkowalski/skills, vercel-labs/web-interface-guidelines, ui-ux-pro-max, caveman, ponytail, headroom, claude-mem, superpowers, trailofbits skills, Claude-BugHunter, obsidian-skills, last30days-skill, rtk, rea, agent-reach, system-design-primer, the-book-of-secret-knowledge, public-apis, awesome-design-md.
 

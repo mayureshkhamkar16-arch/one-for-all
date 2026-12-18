@@ -88,6 +88,7 @@ Stages, waves, dependencies and mode rules are encoded in `scripts/route.py` (un
 | `skill-finder` | best skills for a need from this repo, installed skills, Anthropic and GitHub, scanned before install (`scripts/skill_finder.py`) | intake |
 | `self-update` | keeps OFA's own references and versions current, verified | intake (weekly) |
 | `grill-me` | relentless interview that stress-tests a plan until every decision is settled | intake |
+| `audit` | branch audit before push and as a release gate; deep dives per area | harden |
 | `spec-writer` | gated spec before code: assumptions, success criteria, boundaries | discover |
 | `spec-synth` | turns the conversation and codebase into a spec without interviewing | discover |
 | `ticket-slicer` | tracer-bullet tickets with blocking edges | design |
