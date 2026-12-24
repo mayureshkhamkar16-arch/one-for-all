@@ -2,6 +2,7 @@
 name: understand-anything
 description: Maps a codebase as a knowledge graph in Markdown. Nodes are files and exported symbols; edges are imports, calls, inheritance, and configuration references. Produces `.ofa/maps/graph.md` (human readable) and `.ofa/maps/graph.json` (machine readable) with per-node summaries that fit in 200 tokens each. Lets the orchestrator answer "where is X defined and who depends on it" without re-reading the whole repo.
 tools: Read, Grep, Glob, Bash, Write
+model: haiku
 ---
 
 # understand-anything

@@ -114,7 +114,7 @@ Loaded on demand. `scripts/route.py` names the rows a task needs; read only thos
 | ledger search, progressive recall | `scripts/ledger_search.py` |
 | narrow focus, load only the topic | `/ofa-only <topic>` |
 | diagrams, UML (class, object, component, sequence, activity, use case, state, deployment, package, timing, composite, communication, interaction overview, profile), C4, ERD, DFD, BPMN, flowchart, Gantt, journey, mindmap, sitemap | references/33-diagrams.md, `diagram-maker`, `/ofa-diagram` |
-| pair with Claude Code `/advisor` for runtime model swap (Sonnet main, Opus on hard parts, Haiku for search); 60 to 75% cheaper plans at same quality | references/35-advisor-setup.md |
+| run small work on small models in Claude Code (`/advisor` is deprecated, off 2027-01-05): one strong main model, Haiku subagents for search, maps and receipts | references/35-advisor-setup.md |
 | professional docs (BRD, PRD, SRS, HLD, LLD, ADR, RFC, Runbook, Postmortem, API spec, release notes, onboarding) | references/34-professional-docs.md, `docs-master`, `/ofa-doc` |
 | GSAP, Lenis, React Bits, web 3D | `lenisap-bits` |
 | motion-graphics video, static creatives | `motion-master`, `creative-studio` |

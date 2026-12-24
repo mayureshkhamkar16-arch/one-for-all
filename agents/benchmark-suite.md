@@ -2,6 +2,7 @@
 name: benchmark-suite
 description: Runs OFA's self-measurement scripts and reports deterministic numbers (routing speed, agent plan size, context tokens saved, gate pass rate, lint speed, pack size). Never compares with other skills by name; only self-measurement. Numbers for README and release notes.
 tools: Read, Grep, Glob, Bash
+model: haiku
 ---
 
 # benchmark-suite

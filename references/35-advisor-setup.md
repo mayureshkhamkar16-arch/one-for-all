@@ -1,102 +1,30 @@
-# 35 - Pair one-for-all with Claude Code /advisor
+# 35 - Model routing in Claude Code (the /advisor change)
 
-`/advisor` is a native Claude Code CLI feature (not a skill) that lets a cheap main model run the session and call a stronger advisor model only on hard parts. one-for-all's class-based routing (reference 25) tells you **which** class each task needs; `/advisor` executes the swap at runtime.
+## Status (checked 2026-12-24 on code.claude.com/docs/en/advisor)
+- Claude Code's `/advisor` (a cheaper main model that consults a stronger one) is **deprecated**.
+- It turns off on 2027-01-05 for subscriptions and Console accounts.
+- It turns off on 2027-01-20 for Enterprise organizations billed through AWS Marketplace, and for Claude Platform on AWS or Google Cloud.
+- The vendor's advice is to run one strong model, picked with `/model`.
+- On the Anthropic API, Claude Platform on AWS or Google Cloud, `CLAUDE_CODE_ENABLE_DEPRECATED_ADVISOR=1` (Claude Code v2.1.353 or later) keeps it on. Treat that as a bridge, not a plan.
+- If your settings still hold `"advisorModel"`, remove it.
 
-Together they cut tokens the most.
+## What one-for-all does instead
+The goal is unchanged: big brain for hard calls, small model for small work, fewer tokens. It is now reached with features that are not deprecated.
 
-## What /advisor does
+| Task class (reference 25) | Where it runs in Claude Code |
+|---|---|
+| XL (plan, architecture, security, legal) | the main session on one strong model (`/model`); high-stakes calls also go to the `council` agent |
+| L (code, review, tests) | the main session, or a subagent with `model: inherit` |
+| M and S (search, read, map, receipts, benchmarks) | subagents pinned to `model: haiku`: `archify`, `understand-anything`, `visual-receipts`, `benchmark-suite`, `skill-finder` |
 
-- Main model = Sonnet (runs the whole session cheaply)
-- Advisor model = Opus (called only when): before committing to an approach, when the same error keeps coming back, before calling the task done
-- Explore subagent = Haiku (search, read, fetch)
+How it is set:
+- Subagent `model` takes `sonnet`, `opus`, `haiku`, `fable`, a full model id, or `inherit`.
+- Order of precedence: a model named in the call, then the agent's `model` field, then `CLAUDE_CODE_SUBAGENT_MODEL`, then the parent's model.
+- To change one agent, edit `model:` in `agents/<id>.md` and run `python3 scripts/export_agents.py`.
+- The docs also name `CLAUDE_CODE_SUBAGENT_MODEL_FORCE` (v2.1.257 or later); check that page for its exact effect before relying on it.
 
-## Setup in five minutes
-
-### 1. Update Claude Code
-
-```
-claude update
-```
-
-### 2. Start a session with both
-
-```
-claude --model sonnet --advisor opus
-```
-
-Or inside a running session:
-
-```
-/model sonnet
-/advisor opus
-```
-
-### 3. Make it your default
-
-Add to `~/.claude/settings.json`:
-
-```json
-{
-  "model": "sonnet",
-  "advisorModel": "opus"
-}
-```
-
-### 4. Haiku for search and reads
-
-Create `~/.claude/agents/explore.md`:
-
-```
----
-name: Explore
-description: Fast read-only search and reading.
-tools: Read, Grep, Glob, WebFetch, WebSearch
-model: haiku
----
-Search, read and summarize. Never edit files. Report what you found, with file paths.
-```
-
-Restart Claude Code. Run `/agents` to confirm Explore shows Haiku.
-
-### 5. Verify
-
-- Type `/advisor` to see which advisor is on
-- Watch for `Advising...` then `Reviewed` in the session
-- Press `Ctrl+O` to read the advice Opus gave
-- `/usage` to see where tokens went
-- `/advisor off` to disable
-
-## How it pairs with OFA
-
-| Task class (reference 25) | OFA says | /advisor runtime |
-|---|---|---|
-| S (search, read, fetch) | Smallest model | Explore subagent runs on Haiku |
-| M (deterministic scoring, lint, rubrics) | Haiku or Sonnet | Sonnet main handles this |
-| L (code writing, refactoring, review) | Sonnet | Sonnet main handles this |
-| XL (plan generation, novel architecture, critical decisions) | Opus | Sonnet asks Opus as advisor |
-
-So an OFA `/ofa-plan` run looks like:
-- Sonnet does the clarify gate, research, draft
-- When the `plan-generator` XL step hits a hard architectural choice, Sonnet consults Opus
-- `plan-evaluator` M rubric scoring stays on Sonnet
-- Result: XL quality on the few hard turns, Sonnet cost on the rest
-
-## Price per 1M tokens (Anthropic API list, Dec 2026)
-
-| Model | Input | Output | vs Opus |
-|---|---|---|---|
-| Opus 5.5 | $4 | $20 | - |
-| Sonnet 5.5 | $2 | $10 | 50% less |
-| Haiku 5.5 | $0.10 | $0.50 | 97.5% less |
-
-Rough OFA savings when paired with `/advisor`: a plan that would have cost 6xOpus runs now costs 1xOpus advice + 5xSonnet writes + a few Haiku searches. Roughly 60 to 75% cheaper, same output quality.
-
-## When not to pair
-
-- Pro and Max plans: advisor calls still count toward the plan's usage limits. Pair if you hit limits often; skip if your plan has plenty of headroom and session latency matters more.
-- Local-only models (Qwen, Llama via Ollama): `/advisor` is Claude-only. Use OFA's class routing directly on your local models instead.
-- Any other AI runtime (Codex, Gemini, Cursor, Zed): no `/advisor` equivalent. OFA's class routing is the full answer there.
-
-## Credit
-
-Setup guide pattern from Shashwat Agarwal (`@shashwat___agarwal`). `/advisor` is an Anthropic Claude Code CLI feature.
+## Other tools
+- Codex: set a default subagent model in the `[agents]` section of `config.toml`.
+- Gemini CLI: give each subagent its own `model`.
+- Everywhere else: run one model and let reference 25's classes decide how much context each step gets.
+- Delegation rules (when to spawn, worktrees, retries, compaction): reference 14, OF-11.

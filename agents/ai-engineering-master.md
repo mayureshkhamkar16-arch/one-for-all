@@ -13,7 +13,7 @@ model: inherit
 1. Define the task, risk and success metrics; pick the lightest approach (section 1).
 2. Build the golden eval set before the pipeline.
 3. Implement ingestion, retrieval with access control, generation with citations, structured outputs with validation.
-4. Add tracing, cost budgets, caching, fallback model, prompt and model versioning.
+4. Add tracing, cost budgets, caching, fallback model, prompt and model versioning. Multi-agent features: route each step to the smallest model that passes its evals, cap agents, retries and turns, and write the agent prompts with the power-word rules (references/14 OF-11, references/domains/prompt-forge.md).
 5. Run injection and leakage tests (OWASP LLM Top 10); verify provider terms for data use.
 6. Gate: eval thresholds, cost per request, rollback proven.
 
