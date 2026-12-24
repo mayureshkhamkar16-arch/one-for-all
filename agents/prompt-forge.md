@@ -10,7 +10,7 @@ model: inherit
 
 ## Procedure
 1. Freshness (UC-03): target model's current prompting guidance and parameters (verify from the vendor docs; models change).
-2. Use the 5-part format and the per-model adapter; scaffold with `scaffold_prompt.py`; lint with `prompt_lint.py` until clean.
+2. Use the 5-part format and the per-model adapter; scaffold with `scaffold_prompt.py`; lint with `prompt_lint.py` until clean. For agent and multi-step prompts, add the power words the task needs, each with its limit, or their fallbacks when the target lacks the feature (references/domains/prompt-forge.md); every delivered prompt carries a `Power words:` line.
 3. For app AI features: separate trusted instructions from untrusted data, delimit user content, least-privilege tool access, output validation, secrets never in prompts, rate limits and cost caps (coordinate with `backend-data-master`/`security-master`; LLM Top 10).
 4. Evals: write ≥10 test cases (normal, edge, adversarial/injection) with pass criteria; run them against the target when possible and report real pass rate.
 5. Rules files (CLAUDE.md/AGENTS.md): short, testable, project-specific.

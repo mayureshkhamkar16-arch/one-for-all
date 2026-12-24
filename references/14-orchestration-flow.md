@@ -19,7 +19,8 @@ INTAKE  → ROUTE → [DISCOVER] → [DESIGN] → [BUILD] → [HARDEN] → [SHIP
  "audience":{"devices":"mobile-first; phones to 4K, iOS, Android, Windows, macOS, Linux; low-end devices included","age":""},
  "brand":{"assets":[],"direction":""}, "constraints":{"deadline":"","budget":"","must_use":[],"must_avoid":[]},
  "repo":{"path":"","owned_files":[],"read_only_files":[]}, "prior_reports":[], "contracts":["references/15-universal-contracts.md"],
- "freshness":{"today":"YYYY-MM-DD"}, "profile":"contents of profile/profile.local.md if present"}
+ "freshness":{"today":"YYYY-MM-DD"}, "profile":"contents of profile/profile.local.md if present",
+ "budget":{"model_class":"S|M|L|XL (references/25)","may_spawn":false,"max_fix_loops":3}}
 ```
 
 ## OF-03 Agent report schema (JSON; one file per agent: `reports/<stage>-<agent>.json`)
@@ -104,5 +105,7 @@ Each word is a rule with a limit and a proof, not a label. The orchestrator appl
 | Compaction | state lives on disk: `.ofa/handoff.md` (rewritten every turn), `.ofa/decisions.md`, the bus; the PreCompact hook saves it | resume from files, not memory | handoff file is current |
 | Evals | `route_eval.py`, `test-swarm`, the unit suite, prompt test cases | a fixed case list per change | pass rate in the report |
 | RSI (recursive self-improvement) | `self-update` and `session_learn.py` propose skill changes | applied only on a branch, after the suite passes and the user approves | `check_suite.py` green |
+
+The orchestrator sets `budget` in each context packet (OF-02): `model_class` from reference 25, `may_spawn` true only for an agent whose part splits into independent large pieces, `max_fix_loops` 3. Agents read it from the packet; the user never has to name a word.
 
 Where a tool has no sub-agents, the same rules run in sequence in the main context (OF-08): roles become phases, worktrees become "one writer at a time", model routing becomes context budgeting.

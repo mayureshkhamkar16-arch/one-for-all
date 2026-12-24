@@ -10,6 +10,7 @@ This project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Agent power words (references/14 OF-11): orchestrator, factory, spawn, swarm, roles, worktree, model routing, advisor, token efficiency, self-healing, compaction, evals and RSI, each mapped to the one-for-all mechanism that does it, with a limit and a proof. The orchestrator follows them: spawn only for independent parts, at most 5 agents a wave, a worktree per same-wave code writer, max 3 self-heal loops.
 - Small models for small work in Claude Code: `archify`, `understand-anything`, `visual-receipts`, `benchmark-suite` and `skill-finder` run on `model: haiku`.
 - Bundled prompt-forge summary gains the power-word rules and five ready lines.
+- Built into the process, no command needed: the shared agent brain (all 85 exported agents) carries the spend rules, every context packet gets a `budget` (model class, may_spawn, max_fix_loops) set by the orchestrator, and the prompt-forge and ai-engineering-master agents apply the power words on their own.
 
 ### Changed
 - Reference 35: Claude Code `/advisor` is deprecated and turns off on 2027-01-05 (2027-01-20 for some enterprise and cloud accounts); the reference now routes by model class with one strong main model plus small-model subagents. Removed a third-party credit line.
