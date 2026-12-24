@@ -2,6 +2,7 @@
 name: visual-receipts
 description: Attaches a PNG screenshot to every design, landing-page, or scaffold receipt so the audit trail shows what shipped, not only what was written. Headless chromium via `scripts/receipts_visual.py`. Works on a local HTML file or `http://localhost`; refuses an external URL when `OFA_OFFLINE=1`.
 tools: Read, Grep, Glob, Bash
+model: haiku
 ---
 
 # visual-receipts

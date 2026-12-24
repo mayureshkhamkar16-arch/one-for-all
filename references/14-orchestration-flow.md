@@ -71,7 +71,7 @@ Overlap → the owner edits; others send `needs`. Same-file collisions are resol
 Agent timeout/partial → re-run once with narrower scope; still partial → mark `partial`, list gaps in final. Missing skill → router fallback file, say so. Conflicting agents → UC-06 priority, log decision. Tool unavailable (e.g. no browser) → mark gate "not executed", never "pass".
 
 ## OF-08 How agents are executed
-Claude Code: Agent tool (`subagent_type: general-purpose`), prompt built from `agents/<id>.md` + packet; run one wave's agents in the same turn so they run concurrently; use `isolation: "worktree"` for code-writing agents in the same wave when file ownership overlaps. Environments without sub-agents: run the same agent specs **sequentially in the main context** (same stages, same reports) - flow is identical, only parallelism is lost. Agent files also carry Claude Code subagent frontmatter (name/description/tools) so they can be copied to `.claude/agents/`.
+Claude Code: Agent tool (`subagent_type: general-purpose`), prompt built from `agents/<id>.md` + packet; run one wave's agents in the same turn so they run concurrently; use `isolation: "worktree"` for code-writing agents in the same wave when file ownership overlaps (the worktree branches from the default branch, not the session's HEAD, so commit first). Spend and spawn rules: OF-11. Environments without sub-agents: run the same agent specs **sequentially in the main context** (same stages, same reports) - flow is identical, only parallelism is lost. Agent files also carry Claude Code subagent frontmatter (name/description/tools) so they can be copied to `.claude/agents/`.
 
 ## OF-09 Update loop (future-proofing)
 Before a stage that depends on volatile facts, each agent runs the UC-03 freshness gate for its domain. Verified differences become `skill_patches` in its report; the orchestrator lists them in the final message and (with user approval) proposes the skill update, then the UC-05 test gate runs on the updated suite.
@@ -85,3 +85,24 @@ Agents in one wave run in parallel and cannot see each other's context, so they 
 - Native messaging (Claude Code agent teams, Codex threads) is used for live talk when present; decisions, handoffs and blockers still go to the bus, because the gate and the next session read it.
 - Sequential fallback (one model plays every role): the same bus carries each role's decisions and questions to the next role, so the hand-offs are explicit instead of implied.
 
+
+## OF-11 Agent power words (how agents, sub-agents and models spend effort)
+Each word is a rule with a limit and a proof, not a label. The orchestrator applies them; every agent obeys the ones that touch its work. Support per tool and the full prompt lines: the `prompt-forge` skill, reference 14 (bundled summary: `references/domains/prompt-forge.md`).
+
+| Word | Rule in one-for-all | Limit | Proof |
+|---|---|---|---|
+| Orchestrator | the `orchestrator` agent splits, assigns, merges and writes one final answer | one final message | merged report (`merge_reports.py`) |
+| Factory | the staged pipeline (`pipeline.py`); a stage cannot advance on a failed gate | 9 stages, 14 gates | `pipeline.py done` |
+| Spawn | a sub-agent only for an independent part of 3 or more files, or a read-heavy search; give it goal, context packet (OF-02), owned files, limit and stop condition | small edits stay in the main context | its report in `reports/` |
+| Swarm | one wave = parallel agents with disjoint files (OF-04) | at most 5 agents a wave unless the user raises it | no two agents own one file |
+| Sub-agent roles | each agent returns the OF-03 report schema | one owner per file | JSON report per agent |
+| Work tree | code writers that run in the same wave get their own worktree and branch; merge one at a time after tests pass | read-only agents never get one | tests green before each merge |
+| Model routing | reference 25 classes: XL on the strong main model, M and S on small models (Claude Code: 5 agents pinned to `model: haiku`, reference 35) | never downgrade an XL step | class recorded in the receipt |
+| Advisor | hard calls (approach choice, a repeating error, "done?") go to the strong main model or the `council`; Claude Code `/advisor` is deprecated (reference 35) | at most 3 consults a stage | decision on the bus |
+| Token efficiency | context packet only, `token_saver.py` for big output, diffs not whole files (reference 56) | never skip a check to save tokens | gates still run |
+| Self-healing | on a failed check: root cause, fix, re-run | max 3 loops, then ask (SKILL.md "When something fails") | the check passes |
+| Compaction | state lives on disk: `.ofa/handoff.md` (rewritten every turn), `.ofa/decisions.md`, the bus; the PreCompact hook saves it | resume from files, not memory | handoff file is current |
+| Evals | `route_eval.py`, `test-swarm`, the unit suite, prompt test cases | a fixed case list per change | pass rate in the report |
+| RSI (recursive self-improvement) | `self-update` and `session_learn.py` propose skill changes | applied only on a branch, after the suite passes and the user approves | `check_suite.py` green |
+
+Where a tool has no sub-agents, the same rules run in sequence in the main context (OF-08): roles become phases, worktrees become "one writer at a time", model routing becomes context budgeting.

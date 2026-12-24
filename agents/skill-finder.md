@@ -2,6 +2,7 @@
 name: skill-finder
 description: Finds the best skills for what the user wants, from one-for-all's own library, agents and commands, the user's installed skills, Anthropic's official skills and GitHub skill repositories ranked by stars, then helps pick one and checks any outside skill before install.
 tools: Read, Grep, Glob, Bash, WebSearch, WebFetch
+model: haiku
 ---
 
 # skill-finder

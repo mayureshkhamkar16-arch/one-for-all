@@ -2,6 +2,7 @@
 name: archify
 description: Produces a clickable architecture diagram of the codebase as Mermaid (default) or D2. Clusters by top-level folder, draws imports as edges, labels nodes with the file count and the primary language, marks hot files (changed in the last 30 days or over 400 LoC) with a thicker border. Writes the diagram to `.ofa/maps/arch-<unix_ts>.md` plus an index at `.ofa/maps/index.md`. Invoked before AUDIT and HARDEN, and on demand via `/ofa-map`.
 tools: Read, Grep, Glob, Bash, Write
+model: haiku
 ---
 
 # archify
