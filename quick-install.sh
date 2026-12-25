@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # one-for-all: one-line installer for macOS, Linux, WSL and other POSIX shells (bash 3.2+).
-#   curl -fsSL https://raw.githubusercontent.com/mayureshkhamkar16-arch/one-for-all/v3.7.0/quick-install.sh | bash
+#   curl -fsSL https://raw.githubusercontent.com/mayureshkhamkar16-arch/one-for-all/v3.8.0/quick-install.sh | bash
 #   ... | bash -s -- --dry-run          print every file, hook and setting it would touch, change nothing
 #   ... | bash -s -- --uninstall        remove everything OFA put here (settings keep every non-OFA entry)
 #   ... | bash -s -- --list             AI tools this installer knows, tier, found here or not
@@ -15,7 +15,7 @@ set -euo pipefail
 umask 022
 
 REPO="mayureshkhamkar16-arch/one-for-all"
-VERSION="${OFA_VERSION:-v3.7.0}"
+VERSION="${OFA_VERSION:-v3.8.0}"
 DEST="${CLAUDE_CONFIG_DIR:-$HOME/.claude}"
 MODE=install DRY=0 TOOLS="" RTK_HOOK=0
 while [ $# -gt 0 ]; do

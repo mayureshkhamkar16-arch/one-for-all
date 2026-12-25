@@ -1,6 +1,6 @@
 # one-for-all: one-line installer for Windows PowerShell 5.1+ and PowerShell 7+ (Windows, macOS, Linux).
-#   irm https://raw.githubusercontent.com/mayureshkhamkar16-arch/one-for-all/v3.7.0/install.ps1 | iex
-#   & ([scriptblock]::Create((irm https://raw.githubusercontent.com/mayureshkhamkar16-arch/one-for-all/v3.7.0/install.ps1))) -DryRun
+#   irm https://raw.githubusercontent.com/mayureshkhamkar16-arch/one-for-all/v3.8.0/install.ps1 | iex
+#   & ([scriptblock]::Create((irm https://raw.githubusercontent.com/mayureshkhamkar16-arch/one-for-all/v3.8.0/install.ps1))) -DryRun
 #   same with -Uninstall, -List, -Tool gemini,qwen, -RtkHook, -NoCompanions, -HookProfile minimal|off
 # The download is the pinned release zip, checked against the release SHA256SUMS before it is unpacked.
 # Uses return, never exit, so a piped run (irm | iex) does not close your PowerShell window.
@@ -26,7 +26,7 @@ $ErrorActionPreference = "Stop"
 $ProgressPreference = "SilentlyContinue"   # Windows PowerShell downloads many times slower with the progress bar
 [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
 $repo = "mayureshkhamkar16-arch/one-for-all"
-$version = if ($env:OFA_VERSION) { $env:OFA_VERSION } else { "v3.7.0" }
+$version = if ($env:OFA_VERSION) { $env:OFA_VERSION } else { "v3.8.0" }
 if ($version -notmatch '^v\d+\.\d+\.\d+$') { throw "OFA_VERSION must look like v1.2.3" }
 # Same order as the Python scripts use, so both agree on the home folder.
 $h = if ($env:HOME) { $env:HOME } else { $env:USERPROFILE }

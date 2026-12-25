@@ -6,6 +6,8 @@ This project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [3.8.0] - 2026-12-25
+
 ### Added
 - Agent power words (references/14 OF-11): orchestrator, factory, spawn, swarm, roles, worktree, model routing, advisor, token efficiency, self-healing, compaction, evals and RSI, each mapped to the one-for-all mechanism that does it, with a limit and a proof. The orchestrator follows them: spawn only for independent parts, at most 5 agents a wave, a worktree per same-wave code writer, max 3 self-heal loops.
 - Small models for small work in Claude Code: `archify`, `understand-anything`, `visual-receipts`, `benchmark-suite` and `skill-finder` run on `model: haiku`.
